@@ -4,15 +4,18 @@ extends "res://scripts/mission_station.gd"
 ## Sent when the player finishes, so the door logic can listen for it.
 signal trial_completed(step: int, hit_count: int)
 
-const RING_RADIUS := 0.075
+const RING_RADIUS := 0.06
 const RING_TUBE := 0.01
-const WIRE_RADIUS := 0.014
+const WIRE_RADIUS := 0.01
 const SAMPLES := 600
 const MOUSE_SPEED := 0.001
-# The joints of the wire already on the table.
+# Shape of the wire: x = left/right, y = height, z = near (+) or far (-).
 const WIRE: Array[Vector3] = [
-	Vector3(-0.46, 1.18, -0.05), Vector3(-0.24, 1.46, -0.05), Vector3(0.0, 1.14, -0.05),
-	Vector3(0.24, 1.48, -0.05), Vector3(0.46, 1.18, -0.05)]
+	Vector3(-0.46, 1.18, -0.05), Vector3(-0.40, 1.38, -0.05), Vector3(-0.33, 1.20, 0.06),
+	Vector3(-0.25, 1.46, 0.02), Vector3(-0.17, 1.28, -0.14), Vector3(-0.09, 1.14, -0.04),
+	Vector3(-0.03, 1.40, 0.07), Vector3(0.05, 1.50, -0.06), Vector3(0.10, 1.26, -0.15),
+	Vector3(0.18, 1.17, 0.04), Vector3(0.25, 1.44, 0.08), Vector3(0.31, 1.30, -0.10),
+	Vector3(0.37, 1.48, -0.08), Vector3(0.42, 1.34, 0.02), Vector3(0.46, 1.18, -0.05)]
 
 var points := PackedVector3Array()
 var ring: MeshInstance3D
@@ -35,6 +38,7 @@ func _ready() -> void:
 	$ProbeRing.visible = false
 	$ProbeHandle.visible = false
 	_build_points()
+	_build_wire()
 	_build_ring()
 	_build_decorations()
 	_build_screen()
@@ -164,7 +168,14 @@ func _update_info() -> void:
 	if finished:
 		text += "Success!  R: play again   E: leave"
 	else:
-		text += "Mouse: move ring   W/S or scroll: depth   R: restart   E: leave"
+		# Depth is hard to see from the front, so say which way to go.
+		var gap := points[progress].z - ring.position.z
+		var depth_hint := "Depth: good"
+		if gap < -0.012:
+			depth_hint = "Depth: push away (W)"
+		elif gap > 0.012:
+			depth_hint = "Depth: pull closer (S)"
+		text += depth_hint + "\nMouse: move ring   W/S or scroll: depth   R: restart   E: leave"
 	info.text = text
 
 
@@ -191,17 +202,37 @@ func _play(notes: Array, length: float) -> void:
 
 # ---------- Building ----------
 func _build_points() -> void:
-	var total := 0.0
-	for i in WIRE.size() - 1:
-		total += WIRE[i].distance_to(WIRE[i + 1])
-	for s in SAMPLES + 1:
-		var left := total * s / SAMPLES
-		var segment := 0
-		while segment < WIRE.size() - 2 and left > WIRE[segment].distance_to(WIRE[segment + 1]):
-			left -= WIRE[segment].distance_to(WIRE[segment + 1])
-			segment += 1
-		var length := WIRE[segment].distance_to(WIRE[segment + 1])
-		points.append(WIRE[segment].lerp(WIRE[segment + 1], clampf(left / length, 0.0, 1.0)))
+	# A smooth curve through all the WIRE positions, split into equal steps.
+	var curve := Curve3D.new()
+	for i in WIRE.size():
+		var before := WIRE[maxi(0, i - 1)]
+		var after := WIRE[mini(WIRE.size() - 1, i + 1)]
+		var handle := (after - before) / 6.0
+		curve.add_point(WIRE[i], -handle, handle)
+	var total := curve.get_baked_length()
+	for i in SAMPLES + 1:
+		points.append(curve.sample_baked(total * i / SAMPLES))
+
+
+func _build_wire() -> void:
+	# Hide the old straight wire pieces on the table.
+	for i in range(1, 5):
+		get_node("WireSeg%d" % i).visible = false
+	for i in range(1, 6):
+		get_node("Joint%d" % i).visible = false
+	var copper := _flat(Color(0.85, 0.5, 0.28))
+	copper.metallic = 0.6
+	copper.roughness = 0.35
+	for i in range(0, SAMPLES, 4):
+		var from := points[i]
+		var to := points[i + 4]
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = WIRE_RADIUS
+		mesh.bottom_radius = WIRE_RADIUS
+		mesh.height = from.distance_to(to) + 0.004
+		mesh.radial_segments = 10
+		var piece := _add_mesh(mesh, copper, (from + to) * 0.5)
+		piece.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
 
 
 func _add_mesh(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
