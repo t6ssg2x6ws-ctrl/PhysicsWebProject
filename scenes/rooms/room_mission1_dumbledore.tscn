@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/floating_candle.tscn" id="10_candle"]
 [ext_resource type="PackedScene" path="res://scenes/props/chandelier.tscn" id="11_chandelier"]
 [ext_resource type="PackedScene" path="res://scenes/props/house_banner.tscn" id="12_banner"]
-[ext_resource type="PackedScene" path="res://scenes/props/mission_lectern.tscn" id="14_lectern"]
 [ext_resource type="PackedScene" path="res://scenes/props/station_wand_trial.tscn" id="15_station1"]
 [ext_resource type="PackedScene" path="res://scenes/props/prop_voltage_obelisk.tscn" id="16_obelisk"]
 [ext_resource type="Script" path="res://scripts/common_room_lighting.gd" id="17_lighting"]
@@ -243,26 +242,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 3.5, 2.0)
 [node name="Candle4" parent="." instance=ExtResource("10_candle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 3.65, 2.0)
 
-[node name="MissionLectern" parent="." instance=ExtResource("14_lectern")]
-transform = Transform3D(0.924, 0, 0.383, 0, 1, 0, -0.383, 0, 0.924, -1.9, 0, 2.6)
-
 [node name="Station1_WandTrial" parent="." instance=ExtResource("15_station1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 
-[node name="Obelisk_2V" parent="." instance=ExtResource("16_obelisk")]
+[node name="VoltageCoreI" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -3.55, 0, -2.8)
 glow_color = Color(1, 0.65, 0.16, 1)
-display_label = "WAND I: ~2V"
+display_label = "WAND I"
 
-[node name="Obelisk_3V" parent="." instance=ExtResource("16_obelisk")]
+[node name="VoltageCoreII" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 3.55, 0, -2.8)
 glow_color = Color(1, 0.88, 0.28, 1)
-display_label = "WAND II: ~3V"
+display_label = "WAND II"
 
-[node name="Obelisk_4V" parent="." instance=ExtResource("16_obelisk")]
+[node name="VoltageCoreIII" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 3.55, 0, 2.8)
 glow_color = Color(0.28, 0.95, 0.52, 1)
-display_label = "WAND III: ~4V"
+display_label = "WAND III"
 
 [node name="WandDisplayTable" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.95, 0, 3.85)

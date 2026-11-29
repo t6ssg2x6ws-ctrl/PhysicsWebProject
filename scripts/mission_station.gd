@@ -28,7 +28,7 @@ func get_prompt() -> String:
 	if GameManager.state == GameManager.MissionState.EXPLORING_ROOM1:
 		return station_title
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
-		return "[LOCKED] Read the Enchanted Lectern to begin %s." % station_title
+		return "[LOCKED] Accept the mission at the tunnel's Trial Guide."
 	return "[E] %s" % station_title
 
 
@@ -37,7 +37,7 @@ func interact(_player: Node3D) -> void:
 		GameManager.emit_signal(
 			"notification_requested",
 			"CHAMBER TRIALS SEALED",
-			"Inspect the Enchanted Lectern in the center of the chamber to begin the step-by-step trials.",
+			"Accept the mission at the Trial Guide in the entrance tunnel.",
 			Color(0.92, 0.45, 0.32)
 		)
 		return

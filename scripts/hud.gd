@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal lumos_speaking_changed(speaking: bool)
+
 const INK := Color("38251b")
 const WARNING_INK := Color("740001")
 const NOTICE_GAP := 36.0
@@ -27,15 +29,11 @@ const TRIALS := [
 @onready var toast_action: Label = $Root/ToastPanel/Margin/VBox/ToastAction
 @onready var toast_steps: VBoxContainer = $Root/ToastPanel/Margin/VBox/MissionSteps
 @onready var mission_modal: Control = $Root/MissionModal
+@onready var lumos_reminder: Control = $Root/LumosReminder
+@onready var lumos_reminder_text: Label = $Root/LumosReminder/Text/Reminder
 @onready var pause_overlay: Control = $Root/PauseOverlay
-@onready var guess_overlay: Control = $Root/GuessOverlay
-@onready var guess_input: LineEdit = $Root/GuessOverlay/Panel/Margin/VBox/GuessInput
-@onready var guess_submit: Button = $Root/GuessOverlay/Panel/Margin/VBox/Buttons/SubmitButton
-@onready var guess_restart: Button = $Root/GuessOverlay/Panel/Margin/VBox/Buttons/RestartButton
-@onready var guess_feedback: Label = $Root/GuessOverlay/Panel/Margin/VBox/FeedbackLabel
-@onready var guess_tries: Label = $Root/GuessOverlay/Panel/Margin/VBox/TriesLabel
-
 var toast_tween: Tween = null
+var _lumos_text_tween: Tween
 var _notice_half_width := 280.0
 var _current_prompt := ""
 var _current_chamber := -1
@@ -51,7 +49,6 @@ func _ready() -> void:
 	toast_panel.modulate.a = 0.0
 	mission_modal.visible = false
 	pause_overlay.visible = false
-	guess_overlay.visible = false
 
 	GameManager.state_changed.connect(_on_state_changed)
 	GameManager.notification_requested.connect(_on_notification_requested)
@@ -73,13 +70,6 @@ func _ready() -> void:
 	var restart_btn := get_node_or_null("Root/PauseOverlay/Panel/Margin/VBox/RestartButton")
 	if restart_btn is Button:
 		restart_btn.pressed.connect(_on_restart_button_pressed)
-	guess_submit.pressed.connect(_on_guess_submit_pressed)
-	guess_restart.pressed.connect(_start_guess_round)
-	guess_input.text_submitted.connect(_on_guess_text_submitted)
-	var close_guess_btn := get_node_or_null("Root/GuessOverlay/Panel/Margin/VBox/Buttons/CloseButton")
-	if close_guess_btn is Button:
-		close_guess_btn.pressed.connect(_close_guess_game)
-
 	_build_trial_list($Root/MissionModal/Panel/Margin/VBox/TrialList)
 	_build_objective_games()
 	_build_controls()
@@ -157,14 +147,8 @@ func _text_label(row: Control, caption: String, size: int, color: Color) -> Labe
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if guess_overlay.visible:
-		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
-			_close_guess_game()
-			get_viewport().set_input_as_handled()
-		return
-
 	if mission_modal.visible:
-		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		if event.is_action_pressed("interact"):
 			GameManager.accept_mission()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("pause"):
@@ -189,7 +173,7 @@ func _toggle_controls() -> void:
 
 func _set_controls_expanded(expanded: bool) -> void:
 	controls_panel.visible = expanded
-	controls_toggle.text = "▾  Hide Controls [H]" if expanded else "▴  Show Controls [H]"
+	controls_toggle.text = "Hide Controls [H]" if expanded else "Show Controls [H]"
 
 
 func set_interact_prompt(text: String) -> void:
@@ -211,6 +195,24 @@ func set_lumos_state(enabled: bool) -> void:
 	_lumos_state_pill.add_theme_color_override("font_color", Color("29523a") if enabled else Color("795548"))
 
 
+func set_lumos_reminder_visible(show_reminder: bool) -> void:
+	show_reminder = show_reminder and not GameManager.is_modal_open
+	if lumos_reminder.visible == show_reminder:
+		return
+	lumos_reminder.visible = show_reminder
+	if _lumos_text_tween:
+		_lumos_text_tween.kill()
+	if not show_reminder:
+		lumos_speaking_changed.emit(false)
+		return
+
+	lumos_reminder_text.visible_characters = 0
+	lumos_speaking_changed.emit(true)
+	_lumos_text_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_lumos_text_tween.tween_property(lumos_reminder_text, "visible_ratio", 1.0, 2.6)
+	_lumos_text_tween.tween_callback(func(): lumos_speaking_changed.emit(false))
+
+
 func _on_state_changed(_new_state: int) -> void:
 	_refresh_mission_ui()
 
@@ -220,6 +222,7 @@ func set_current_chamber(chamber: int) -> void:
 		return
 	_current_chamber = chamber
 	_update_objective_marker()
+	_position_notice()
 
 
 func _refresh_mission_ui() -> void:
@@ -228,6 +231,7 @@ func _refresh_mission_ui() -> void:
 		objective_label.text = "Complete the chamber trials.\nThen visit the Sorting Hat."
 	objective_games.visible = GameManager.state in [GameManager.MissionState.MISSION_ACTIVE, GameManager.MissionState.PARTS_COLLECTED]
 	_update_objective_marker()
+	_position_notice()
 
 
 func _build_objective_games() -> void:
@@ -257,7 +261,7 @@ func _on_notification_requested(title: String, message: String, accent: Color) -
 
 
 func _show_chamber_sealed_warning() -> void:
-	_show_notice("THE DOOR IS SEALED", "The ward seal has shattered.", WARNING_INK, true)
+	_show_notice("THE DOOR IS SEALED", "Accept the mission to enter the trial rooms.", WARNING_INK, true)
 
 
 func _show_mission_accepted() -> void:
@@ -273,7 +277,7 @@ func _show_notice(title: String, message: String, color: Color, warning: bool, s
 	toast_title.text = title
 	toast_body.text = message
 	toast_body.visible = not show_steps
-	toast_action.text = "Read the Enchanted Lectern [E]" if warning else ""
+	toast_action.text = "Read the Trial Guide [E]" if warning else ""
 	toast_action.visible = warning
 	toast_steps.visible = show_steps
 	toast_panel.visible = true
@@ -289,12 +293,13 @@ func _show_notice(title: String, message: String, color: Color, warning: bool, s
 
 
 func _position_notice() -> void:
+	objective_panel.visible = _current_chamber >= 0 and GameManager.state >= GameManager.MissionState.MISSION_ACTIVE
 	if not toast_panel.visible:
 		return
 	var screen_width := get_viewport().get_visible_rect().size.x
 	var earliest_center := objective_panel.get_rect().end.x + NOTICE_GAP + _notice_half_width
 	var latest_center := screen_width - SCREEN_MARGIN - _notice_half_width
-	objective_panel.visible = earliest_center <= latest_center
+	objective_panel.visible = objective_panel.visible and earliest_center <= latest_center
 	var center := screen_width * 0.5
 	if objective_panel.visible:
 		center = clampf(center, earliest_center, latest_center)
@@ -305,7 +310,7 @@ func _position_notice() -> void:
 
 func _hide_notice() -> void:
 	toast_panel.hide()
-	objective_panel.show()
+	_position_notice()
 
 
 func _on_mission_modal_requested(show_modal: bool) -> void:
@@ -313,76 +318,6 @@ func _on_mission_modal_requested(show_modal: bool) -> void:
 		toast_tween.kill()
 		_hide_notice()
 	mission_modal.visible = show_modal
-
-
-func _on_mission_station_interacted(station_id: String, _step_number: int, _station_title: String) -> void:
-	# "guess_spell" is now handled by the 3-D keypad (keypad_guess.gd).
-	# The old text-based GuessOverlay is intentionally suppressed here.
-	if station_id == "guess_spell":
-		return
-	# (future stations could be dispatched here)
-
-
-func _start_guess_round() -> void:
-	secret_number = guess_rng.randi_range(1, 100)
-	tries_left = 3
-	guess_round_active = true
-	guess_feedback.text = "A number has been chosen. Make your first guess!"
-	guess_tries.text = "Tries left: %d" % tries_left
-	guess_input.text = ""
-	guess_input.editable = true
-	guess_submit.disabled = false
-	guess_restart.disabled = false
-	guess_input.grab_focus()
-
-
-func _on_guess_submit_pressed() -> void:
-	_submit_guess()
-
-
-func _on_guess_text_submitted(_text: String) -> void:
-	_submit_guess()
-
-
-func _submit_guess() -> void:
-	if not guess_round_active:
-		guess_feedback.text = "This round is over. Select New Round to play again."
-		return
-	var entered := guess_input.text.strip_edges()
-	if not entered.is_valid_int() or int(entered) < 1 or int(entered) > 100:
-		guess_feedback.text = "Enter a whole number from 1 to 100."
-		return
-	var guess := int(entered)
-	tries_left -= 1
-	guess_tries.text = "Tries left: %d" % tries_left
-	if guess == secret_number:
-		guess_round_active = false
-		guess_feedback.text = "Correct! The number was %d. Start a new round whenever you like." % secret_number
-		guess_input.editable = false
-		guess_submit.disabled = true
-	elif tries_left == 0:
-		guess_round_active = false
-		guess_feedback.text = "Out of tries. The number was %d. Try another round!" % secret_number
-		guess_input.editable = false
-		guess_submit.disabled = true
-	elif guess > secret_number:
-		guess_feedback.text = "Too high. Try a smaller number."
-		_enable_next_guess()
-	else:
-		guess_feedback.text = "Too low. Try a larger number."
-		_enable_next_guess()
-
-
-func _enable_next_guess() -> void:
-	guess_input.text = ""
-	guess_input.editable = true
-	guess_submit.disabled = false
-	guess_input.grab_focus()
-
-
-func _close_guess_game() -> void:
-	guess_overlay.visible = false
-	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 func _on_accept_button_pressed() -> void:

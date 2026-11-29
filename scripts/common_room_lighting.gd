@@ -3,6 +3,7 @@ extends Node3D
 @onready var trial = $Station1_WandTrial
 @onready var hearth_flames: Node3D = $CommonRoomFurnishings/Hearth/Flames
 @onready var hearth_light: OmniLight3D = $CommonRoomFurnishings/Hearth/FireLight
+@onready var voltage_cores: Array[Node3D] = [$VoltageCoreI, $VoltageCoreII, $VoltageCoreIII]
 
 var revealed := false
 var _fixtures: Array[OmniLight3D] = []
@@ -18,7 +19,7 @@ func _ready() -> void:
 	trial.base_energy = 0.28
 	trial.accent_light.light_energy = 0.28
 	trial.accent_light.omni_range = 2.7
-	for obelisk in [$Obelisk_2V, $Obelisk_3V, $Obelisk_4V]:
+	for obelisk in voltage_cores:
 		var orb: OmniLight3D = obelisk.get_node("OrbLight")
 		orb.light_energy = 0.19
 		orb.omni_range = 2.6
@@ -26,6 +27,14 @@ func _ready() -> void:
 		var material := core.get_surface_override_material(0) as StandardMaterial3D
 		material.emission_energy_multiplier = 0.45
 	trial.trial_completed.connect(_reveal_room)
+	trial.voltage_targets_changed.connect(_update_voltage_clues)
+	_update_voltage_clues(trial.get_voltage_targets())
+
+
+func _update_voltage_clues(targets: Array[float]) -> void:
+	var wand_names := ["I", "II", "III"]
+	for i in range(voltage_cores.size()):
+		voltage_cores[i].display_label = "WAND %s: %.1f V" % [wand_names[i], targets[i]]
 
 
 func _register_fixture(fixture: Node3D, light_name: String, flame_prefix: String) -> void:

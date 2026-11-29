@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_stone_wall.tres" id="1_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_flagstone_floor.tres" id="2_floor"]
+[ext_resource type="PackedScene" path="res://scenes/props/mission_lectern.tscn" id="3_lectern"]
+[ext_resource type="PackedScene" path="res://scenes/props/wall_sconce.tscn" id="4_sconce"]
+[ext_resource type="PackedScene" path="res://scenes/props/tunnel_sorting_hat.tscn" id="5_hat"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_Slab"]
+size = Vector3(4.1, 0.4, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Slab"]
+size = Vector3(4.1, 0.4, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_Wall"]
+size = Vector3(0.4, 3.9, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Wall"]
+size = Vector3(0.4, 3.9, 7)
+
+[node name="BriefingTunnel" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, -3.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_Slab")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_Slab")
+surface_material_override/0 = ExtResource("2_floor")
+
+[node name="Ceiling" type="StaticBody3D" parent="."]
+position = Vector3(0, 4, -3.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ceiling"]
+shape = SubResource("BoxShape3D_Slab")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ceiling"]
+mesh = SubResource("BoxMesh_Slab")
+surface_material_override/0 = ExtResource("1_stone")
+
+[node name="WestWall" type="StaticBody3D" parent="."]
+position = Vector3(-1.9, 1.95, -3.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall"]
+shape = SubResource("BoxShape3D_Wall")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WestWall"]
+mesh = SubResource("BoxMesh_Wall")
+surface_material_override/0 = ExtResource("1_stone")
+
+[node name="EastWall" type="StaticBody3D" parent="."]
+position = Vector3(1.9, 1.95, -3.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
+shape = SubResource("BoxShape3D_Wall")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="EastWall"]
+mesh = SubResource("BoxMesh_Wall")
+surface_material_override/0 = ExtResource("1_stone")
+
+[node name="TrialGuide" parent="." instance=ExtResource("3_lectern")]
+position = Vector3(-0.83, 0, -4.45)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="GuideTitle" type="Label3D" parent="."]
+position = Vector3(-0.83, 1.97, -4.5)
+text = "TRIAL GUIDE"
+font_size = 56
+pixel_size = 0.003
+modulate = Color(1, 0.86, 0.59, 1)
+outline_size = 8
+
+[node name="GuideSconce" parent="." instance=ExtResource("4_sconce")]
+position = Vector3(-1.68, 2.45, -4.35)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="EntrySconce" parent="." instance=ExtResource("4_sconce")]
+position = Vector3(1.68, 2.45, -1.7)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SortingHat" parent="." instance=ExtResource("5_hat")]
+position = Vector3(1.20, 1.35, -6.22)
