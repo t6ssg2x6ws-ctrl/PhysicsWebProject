@@ -70,7 +70,7 @@ size = Vector3(1.24, 0.16, 0.04)
 
 ; ══════════════════════════════════════════════════════════════════════════════
 [node name="StationGuessSpell" type="Node3D"]
-script = ExtResource("1_station")
+script = ExtResource("1_keypad")
 step_number = 4
 station_id = "guess_spell"
 station_title = "Guess the Number"

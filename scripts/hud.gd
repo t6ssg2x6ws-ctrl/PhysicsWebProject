@@ -36,6 +36,10 @@ const TRIALS := [
 @onready var guess_tries: Label = $Root/GuessOverlay/Panel/Margin/VBox/TriesLabel
 
 var toast_tween: Tween = null
+var secret_number := 0
+var tries_left := 3
+var guess_round_active := false
+var guess_rng := RandomNumberGenerator.new()
 var _notice_half_width := 280.0
 var _current_prompt := ""
 var _current_chamber := -1
@@ -60,6 +64,7 @@ func _ready() -> void:
 	GameManager.mission_modal_requested.connect(_on_mission_modal_requested)
 	GameManager.wand_trial_visibility_changed.connect(_on_wand_trial_visibility_changed)
 	get_viewport().size_changed.connect(_position_notice)
+	guess_rng.randomize()
 
 	var accept_btn := get_node_or_null("Root/MissionModal/Panel/Margin/VBox/Buttons/AcceptButton")
 	if accept_btn is Button:
