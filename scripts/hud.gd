@@ -1,4 +1,5 @@
 extends CanvasLayer
+var guess_rng := RandomNumberGenerator.new()
 
 signal lumos_speaking_changed(speaking: bool)
 
