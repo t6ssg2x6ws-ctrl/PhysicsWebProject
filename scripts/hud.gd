@@ -57,6 +57,7 @@ func _ready() -> void:
 	GameManager.mission_modal_requested.connect(_on_mission_modal_requested)
 	GameManager.wand_trial_visibility_changed.connect(_on_wand_trial_visibility_changed)
 	get_viewport().size_changed.connect(_position_notice)
+	guess_rng.randomize()
 
 	var accept_btn := get_node_or_null("Root/MissionModal/Panel/Margin/VBox/Buttons/AcceptButton")
 	if accept_btn is Button:
