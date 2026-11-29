@@ -4,18 +4,15 @@ extends "res://scripts/mission_station.gd"
 ## Sent when the player finishes, so the door logic can listen for it.
 signal trial_completed(step: int, hit_count: int)
 
-const RING_RADIUS := 0.06
+const RING_RADIUS := 0.07
 const RING_TUBE := 0.01
 const WIRE_RADIUS := 0.01
 const SAMPLES := 600
 const MOUSE_SPEED := 0.001
-# Shape of the wire: x = left/right, y = height, z = near (+) or far (-).
-const WIRE: Array[Vector3] = [
-	Vector3(-0.46, 1.18, -0.05), Vector3(-0.40, 1.38, -0.05), Vector3(-0.33, 1.20, 0.06),
-	Vector3(-0.25, 1.46, 0.02), Vector3(-0.17, 1.28, -0.14), Vector3(-0.09, 1.14, -0.04),
-	Vector3(-0.03, 1.40, 0.07), Vector3(0.05, 1.50, -0.06), Vector3(0.10, 1.26, -0.15),
-	Vector3(0.18, 1.17, 0.04), Vector3(0.25, 1.44, 0.08), Vector3(0.31, 1.30, -0.10),
-	Vector3(0.37, 1.48, -0.08), Vector3(0.42, 1.34, 0.02), Vector3(0.46, 1.18, -0.05)]
+# Spring-shaped wire: change these to adjust the shape.
+const WAVES := 3          # number of up-and-down waves
+const WAVE_HEIGHT := 0.28 # how tall each wave is
+const WAVE_DEPTH := 0.025 # how far it bends near and far
 
 var points := PackedVector3Array()
 var ring: MeshInstance3D
@@ -171,9 +168,9 @@ func _update_info() -> void:
 		# Depth is hard to see from the front, so say which way to go.
 		var gap := points[progress].z - ring.position.z
 		var depth_hint := "Depth: good"
-		if gap < -0.012:
+		if gap < -0.03:
 			depth_hint = "Depth: push away (W)"
-		elif gap > 0.012:
+		elif gap > 0.03:
 			depth_hint = "Depth: pull closer (S)"
 		text += depth_hint + "\nMouse: move ring   W/S or scroll: depth   R: restart   E: leave"
 	info.text = text
@@ -202,13 +199,15 @@ func _play(notes: Array, length: float) -> void:
 
 # ---------- Building ----------
 func _build_points() -> void:
-	# A smooth curve through all the WIRE positions, split into equal steps.
+	# A smooth spring-like wave from the left post to the right post.
 	var curve := Curve3D.new()
-	for i in WIRE.size():
-		var before := WIRE[maxi(0, i - 1)]
-		var after := WIRE[mini(WIRE.size() - 1, i + 1)]
-		var handle := (after - before) / 6.0
-		curve.add_point(WIRE[i], -handle, handle)
+	curve.bake_interval = 0.005
+	for i in 201:
+		var t := i / 200.0
+		var angle := TAU * WAVES * t
+		var y := 1.18 + WAVE_HEIGHT * 0.5 * (1.0 - cos(angle))
+		var z := -0.05 + WAVE_DEPTH * sin(angle)
+		curve.add_point(Vector3(-0.46 + 0.92 * t, y, z))
 	var total := curve.get_baked_length()
 	for i in SAMPLES + 1:
 		points.append(curve.sample_baked(total * i / SAMPLES))
