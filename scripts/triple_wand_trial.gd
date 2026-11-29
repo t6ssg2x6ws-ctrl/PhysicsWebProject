@@ -1,6 +1,7 @@
 extends "res://scripts/mission_station.gd"
 
 signal trial_completed(result: Dictionary)
+signal voltage_targets_changed(targets: Array[float])
 
 enum TrialState { READY, PLAYING, COMPLETED }
 
@@ -9,11 +10,11 @@ const TrialScore := preload("res://scripts/triple_wand_score.gd")
 const WAND_COUNT := 3
 const GOLD := Color("ffc66a")
 const MAX_VOLTAGE := 5.0
+const MIN_TARGET_TENTHS := 5
+const MAX_TARGET_TENTHS := 45
+const TARGET_SPACING_TENTHS := 3
 
 @export_group("Calibration")
-@export_range(0.0, 5.0, 0.01) var wand_1_target := 2.0
-@export_range(0.0, 5.0, 0.01) var wand_2_target := 3.0
-@export_range(0.0, 5.0, 0.01) var wand_3_target := 4.0
 @export_range(0.01, 1.0, 0.01) var tolerance_volts := 0.15
 @export var calibration_sound: AudioStream
 
@@ -50,7 +51,7 @@ var _hud: TrialHUD
 
 func _ready() -> void:
 	super._ready()
-	_targets.assign([wand_1_target, wand_2_target, wand_3_target])
+	_roll_voltage_targets()
 	if slow_time <= fast_time:
 		push_warning("Triple Wand Trial requires Slow Time > Fast Time. Using 20 s / 90 s for scoring.")
 	for i in range(WAND_COUNT):
@@ -80,7 +81,7 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.start_requested.connect(_start_attempt)
 	_hud.back_requested.connect(_close_trial)
-	_hud.retry_requested.connect(_prepare_attempt)
+	_hud.retry_requested.connect(_retry_attempt)
 	_hud.continue_requested.connect(_accept_result)
 	_prepare_attempt()
 	_hud.hide()
@@ -107,6 +108,34 @@ func _process(delta: float) -> void:
 		super._process(delta)
 	if trial_state == TrialState.PLAYING:
 		_hud.set_elapsed(_elapsed_seconds())
+
+
+func get_voltage_targets() -> Array[float]:
+	return _targets.duplicate()
+
+
+func _roll_voltage_targets() -> void:
+	var chosen: Array[int] = []
+	var next_targets: Array[float] = []
+	var retry_spacing := maxi(TARGET_SPACING_TENTHS, floori(tolerance_volts * 10.0) + 1)
+	for i in range(WAND_COUNT):
+		var previous := roundi(_targets[i] * 10.0) if i < _targets.size() else -100
+		var candidates: Array[int] = []
+		for volts in range(MIN_TARGET_TENTHS, MAX_TARGET_TENTHS + 1):
+			if absi(volts - previous) < retry_spacing:
+				continue
+			var separated := true
+			for other in chosen:
+				if absi(volts - other) < TARGET_SPACING_TENTHS:
+					separated = false
+					break
+			if separated:
+				candidates.append(volts)
+		var next: int = candidates.pick_random()
+		chosen.append(next)
+		next_targets.append(next / 10.0)
+	_targets = next_targets
+	voltage_targets_changed.emit(get_voltage_targets())
 
 
 func _prepare_attempt() -> void:
@@ -188,7 +217,20 @@ func _accept_result() -> void:
 		return
 	var accepted := _result.duplicate()
 	_close_trial()
+	_roll_voltage_targets()
 	GameManager.accept_wand_trial_result(accepted)
+
+
+func _retry_attempt() -> void:
+	if not _open or trial_state != TrialState.COMPLETED or get_tree().paused:
+		return
+	_close_trial()
+	_roll_voltage_targets()
+	_prepare_attempt()
+	_hud.hide()
+	GameManager.notification_requested.emit(
+		"New Voltage Clues", "Check the three voltage cores before returning to the console.", GOLD
+	)
 
 
 func _close_trial() -> void:

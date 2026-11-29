@@ -23,7 +23,7 @@ func _process(delta: float) -> void:
 func get_prompt() -> String:
 	match GameManager.state:
 		GameManager.MissionState.TRAPPED_IN_ROOM2:
-			return "[E] Read Enchanted Mission Scroll"
+			return "[E] Read the Trial Guide"
 		GameManager.MissionState.MISSION_ACTIVE:
 			return "[E] Check Chamber Trials Guide"
 		GameManager.MissionState.PARTS_COLLECTED:

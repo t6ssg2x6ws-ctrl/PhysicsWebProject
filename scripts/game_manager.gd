@@ -100,14 +100,15 @@ func request_mission_modal() -> void:
 
 
 func accept_mission() -> void:
+	if not is_modal_open or state != MissionState.TRAPPED_IN_ROOM2:
+		return
 	is_modal_open = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	emit_signal("mission_modal_requested", false)
-	if state == MissionState.TRAPPED_IN_ROOM2:
-		state = MissionState.MISSION_ACTIVE
-		emit_signal("state_changed", state)
-		emit_signal("quest_progress_changed", collected_parts.size(), TOTAL_PARTS)
-		mission_accepted.emit()
+	state = MissionState.MISSION_ACTIVE
+	emit_signal("state_changed", state)
+	emit_signal("quest_progress_changed", collected_parts.size(), TOTAL_PARTS)
+	mission_accepted.emit()
 
 
 func close_mission_modal() -> void:
@@ -150,7 +151,7 @@ func forge_seal() -> void:
 	emit_signal(
 		"notification_requested",
 		"REPARO RUNIC SEAL FORGED",
-		"Return to the broken Iron-Oak Door and cast Reparo [E] to mend its lock.",
+		"Return to the broken Serpent Gate and cast Reparo [E] to mend its lock.",
 		Color(0.98, 0.84, 0.36)
 	)
 
@@ -171,15 +172,15 @@ func complete_door_repair() -> void:
 func get_objective_text() -> String:
 	match state:
 		MissionState.EXPLORING_ROOM1:
-			return "Explore the Hogwarts Antechamber and open the Serpent Arch Door ahead."
+			return "Follow the golden lights to the rune, then pass through the Serpent Gate."
 		MissionState.TRAPPED_IN_ROOM2:
-			return "The door locked behind you! Read the Enchanted Lectern [E] to begin the trials."
+			return "Read the Trial Guide [E] and accept the mission to enter the trial rooms."
 		MissionState.MISSION_ACTIVE:
 			return "Complete the 4 Chamber Trials step by step, then visit the Sorting Hat."
 		MissionState.PARTS_COLLECTED:
 			return "Proceed to the Sorting Hat Dais at the North Altar."
 		MissionState.SEAL_FORGED:
-			return "Return to the Iron-Oak Door and cast Reparo [E] to open it."
+			return "Return to the Serpent Gate and cast Reparo [E] to open it."
 		MissionState.DOOR_FIXED:
 			return "Mission Complete! The Chamber Door is open."
 	return ""

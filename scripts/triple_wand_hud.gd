@@ -164,7 +164,7 @@ func _build_start(root: Control) -> CenterContainer:
 	_attach_full(root, center)
 	var panel := _card(center, true, Vector2(610, 0))
 	_add(panel, _label("The Trial of Courage", 40, WINE))
-	_instruction_step(panel, "1", "Read the clues", "The chamber obelisks hint at each wand's voltage.")
+	_instruction_step(panel, "1", "Read the voltage cores", "Find all three targets in the room before you begin.\nUse Back if you still need to check a core.")
 	_instruction_step(panel, "2", "Turn the knobs", "Drag or scroll over a knob.\nKeyboard: select with 1–3, adjust with ← / →.")
 	_instruction_step(panel, "3", "Awaken all three wands", "Get all three wands glowing gold to stop the timer.")
 	var buttons := _buttons(panel)
@@ -185,7 +185,7 @@ func _build_finish(root: Control) -> CenterContainer:
 	_final_wands = _result_metric(stats, "WANDS AWAKENED", "3 / 3")
 	_final_score = _result_metric(stats, "PERFORMANCE", "100.0 / 100", true)
 	var buttons := _buttons(panel)
-	_button(buttons, "Retry", func(): retry_requested.emit())
+	_button(buttons, "Retry with New Clues", func(): retry_requested.emit())
 	_continue_button = _button(buttons, "Save Result & Continue", func(): continue_requested.emit(), true)
 	return center
 

@@ -71,11 +71,6 @@ size = Vector3(1.24, 0.16, 0.04)
 ; ══════════════════════════════════════════════════════════════════════════════
 [node name="StationGuessSpell" type="Node3D"]
 script = ExtResource("1_keypad")
-step_number = 4
-station_id = "guess_spell"
-station_title = "Guess the Number"
-station_hint = "Use the 4x4 numeric keypad and OLED riddle screen to break the 1-100 spell code."
-accent_color = Color(0.95, 0.82, 0.32, 1)
 
 ; ── interaction collider (whole station) ─────────────────────────────────────
 [node name="InteractBody" type="StaticBody3D" parent="."]

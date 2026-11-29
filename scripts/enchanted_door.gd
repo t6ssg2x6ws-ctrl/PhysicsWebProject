@@ -1,5 +1,10 @@
 extends Interactable
 
+const GrandLobbyPortal := preload("res://scripts/grand_lobby_portal.gd")
+
+@export var requires_hall_rune := false
+@export var use_grand_portal := false
+
 @onready var door_pivot: Node3D = $DoorPivot
 @onready var lock_plate: MeshInstance3D = $DoorPivot/DoorLeaf/LockPlate
 @onready var lock_light: OmniLight3D = $DoorPivot/DoorLeaf/LockLight
@@ -9,21 +14,41 @@ extends Interactable
 var is_open: bool = false
 var is_broken: bool = false
 var door_tween: Tween = null
+var _right_hinge: Node3D
 
 
 func _ready() -> void:
-	_update_lock_visuals(Color(0.95, 0.76, 0.32), 0.7)
+	if use_grand_portal:
+		var old_leaf: StaticBody3D = $DoorPivot/DoorLeaf
+		old_leaf.position.x = GrandLobbyPortal.HALF_WIDTH - 0.09
+		$DoorPivot/DoorLeaf/CollisionShape3D.disabled = true
+		for child in old_leaf.get_children():
+			if child is MeshInstance3D:
+				child.hide()
+		lock_plate.show()
+		lock_plate.scale.y = 1.45
+		for halo: MeshInstance3D in [$DoorPivot/DoorLeaf/LockHaloSouth, $DoorPivot/DoorLeaf/LockHaloNorth]:
+			halo.position.z = signf(halo.position.z) * 0.118
+			halo.scale *= 0.7
+			halo.show()
+		var portal := GrandLobbyPortal.new()
+		portal.name = "GrandLobbyPortal"
+		add_child(portal)
+		_right_hinge = portal.build(door_pivot)
+	_update_lock_visuals(Color("d41c19") if requires_hall_rune else Color("f2c252"), 0.7)
 	var trigger := get_node_or_null("Room2LockTrigger")
 	if trigger is Area3D:
 		trigger.body_entered.connect(_on_room2_lock_trigger_body_entered)
 
 
 func get_prompt() -> String:
+	if GameManager.state == GameManager.MissionState.EXPLORING_ROOM1 and requires_hall_rune:
+		return "[LOCKED] Follow the golden lights to the rune"
 	match GameManager.state:
 		GameManager.MissionState.EXPLORING_ROOM1, GameManager.MissionState.DOOR_FIXED:
-			return "[E] Close Iron-Oak Door" if is_open else "[E] Open Iron-Oak Door"
+			return "[E] Close Door" if is_open else "[E] Open Door"
 		GameManager.MissionState.TRAPPED_IN_ROOM2:
-			return "[LOCKED] Ward Seal Broken — Read the Enchanted Lectern"
+			return "[LOCKED] Read the Trial Guide in the tunnel"
 		GameManager.MissionState.MISSION_ACTIVE:
 			return "[LOCKED] Complete the 4 Chamber Trials first"
 		GameManager.MissionState.PARTS_COLLECTED:
@@ -35,14 +60,17 @@ func get_prompt() -> String:
 
 func interact(_player: Node3D) -> void:
 	match GameManager.state:
-		GameManager.MissionState.EXPLORING_ROOM1, GameManager.MissionState.DOOR_FIXED:
+		GameManager.MissionState.EXPLORING_ROOM1:
+			if not requires_hall_rune:
+				_toggle_door()
+		GameManager.MissionState.DOOR_FIXED:
 			_toggle_door()
 		GameManager.MissionState.TRAPPED_IN_ROOM2:
 			_rattle_locked_door()
 			GameManager.emit_signal(
 				"notification_requested",
 				"WARD LOCK SHATTERED",
-				"The door won't budge. Inspect the Enchanted Lectern in the center of the chamber.",
+				"The entrance is sealed. Read the Trial Guide in the tunnel to continue.",
 				Color(0.92, 0.36, 0.28)
 			)
 		GameManager.MissionState.MISSION_ACTIVE:
@@ -65,6 +93,15 @@ func interact(_player: Node3D) -> void:
 			_repair_and_open_door()
 
 
+func open_from_hall_rune() -> void:
+	if not requires_hall_rune or GameManager.state != GameManager.MissionState.EXPLORING_ROOM1:
+		return
+	requires_hall_rune = false
+	_update_lock_visuals(Color("f2c252"), 0.7)
+	is_open = true
+	_tween_door_angle(95.0, 1.15, Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+
+
 func _toggle_door() -> void:
 	is_open = not is_open
 	var target_deg := 95.0 if is_open else 0.0
@@ -79,7 +116,7 @@ func slam_and_break_lock() -> void:
 	_tween_door_angle(0.0, 0.2, Tween.TRANS_EXPO, Tween.EASE_IN)
 	spark_particles.restart()
 	spark_particles.emitting = true
-	_update_lock_visuals(Color(0.96, 0.22, 0.16), 1.4)
+	_update_lock_visuals(Color("d41c19"), 1.0)
 	GameManager.emit_signal("camera_shake_requested", 0.13, 0.45)
 	GameManager.trigger_room2_lockdown()
 
@@ -101,9 +138,9 @@ func _rattle_locked_door() -> void:
 	spark_particles.restart()
 	spark_particles.emitting = true
 	door_tween = create_tween()
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", 2.8, 0.06)
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", -1.5, 0.06)
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", 0.0, 0.08)
+	_append_door_motion(2.8, 0.06)
+	_append_door_motion(-1.5, 0.06)
+	_append_door_motion(0.0, 0.08)
 
 
 func _tween_door_angle(target_deg: float, duration: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
@@ -111,7 +148,13 @@ func _tween_door_angle(target_deg: float, duration: float, trans: Tween.Transiti
 		door_tween.kill()
 	door_tween = create_tween()
 	door_tween.set_trans(trans).set_ease(ease_type)
+	_append_door_motion(target_deg, duration)
+
+
+func _append_door_motion(target_deg: float, duration: float) -> void:
 	door_tween.tween_property(door_pivot, "rotation_degrees:y", target_deg, duration)
+	if _right_hinge != null:
+		door_tween.parallel().tween_property(_right_hinge, "rotation_degrees:y", -target_deg, duration)
 
 
 func _update_lock_visuals(glow_color: Color, energy: float) -> void:

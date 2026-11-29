@@ -2,22 +2,31 @@ extends Node3D
 
 @onready var player: CharacterBody3D = $Player
 @onready var hud: CanvasLayer = $HUD
+@onready var _trial_guide: Node3D = $BriefingTunnel/TrialGuide
 @onready var _trial_entrances: Array[Node3D] = [
-	$SerpentArch, $Door2_ToSnape, $Door3_ToFlitwick, $Door4_ToGuess,
+	$DoorToDumbledore, $Door2_ToSnape, $Door3_ToFlitwick, $Door4_ToGuess,
 ]
 
 
 func _ready() -> void:
 	GameManager.reset_game()
+	GameManager.mission_accepted.connect($DoorToDumbledore.unlock_and_open)
 	GameManager.wand_trial_result_accepted.connect(_on_wand_trial_result_accepted)
 	player.interactable_changed.connect(hud.set_interact_prompt)
 	player.lumos_toggled.connect(hud.set_lumos_state)
+	hud.lumos_speaking_changed.connect($BriefingTunnel/SortingHat.set_speaking)
 	hud.set_lumos_state(player.lumos_on)
 	_update_current_chamber()
 
 
 func _physics_process(_delta: float) -> void:
 	_update_current_chamber()
+	var player_z := player.global_position.z
+	var near_tunnel_exit := player_z <= _trial_guide.global_position.z + 1.0 \
+		and player_z >= _trial_entrances[0].global_position.z - 1.5
+	hud.set_lumos_reminder_visible(
+		near_tunnel_exit and GameManager.state >= GameManager.MissionState.MISSION_ACTIVE and not player.lumos_on
+	)
 
 
 func _update_current_chamber() -> void:

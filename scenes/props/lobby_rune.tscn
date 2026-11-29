@@ -1,0 +1,95 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/lobby_rune.gd" id="1_rune"]
+[ext_resource type="Material" path="res://assets/materials/mat_stone_wall.tres" id="2_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="3_brass"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_shaft"]
+size = Vector3(0.5, 0.86, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cap"]
+size = Vector3(0.69, 0.12, 0.69)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pedestal"]
+size = Vector3(0.69, 1.02, 0.69)
+
+[sub_resource type="BoxShape3D" id="BoxShape_rune"]
+size = Vector3(0.74, 0.67, 0.24)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.27
+outer_radius = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_stroke"]
+size = Vector3(0.033, 0.38, 0.026)
+
+[sub_resource type="StandardMaterial3D" id="Material_rune"]
+albedo_color = Color(1, 0.76, 0.35, 1)
+emission_enabled = true
+emission = Color(1, 0.52, 0.12, 1)
+emission_energy_multiplier = 3.4
+
+[node name="LobbyRune" type="Node3D"]
+script = ExtResource("1_rune")
+
+[node name="Pedestal" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestal"]
+position = Vector3(0, 0.51, 0)
+shape = SubResource("BoxShape_pedestal")
+
+[node name="Shaft" type="MeshInstance3D" parent="Pedestal"]
+position = Vector3(0, 0.49, 0)
+mesh = SubResource("BoxMesh_shaft")
+material_override = ExtResource("2_stone")
+
+[node name="Foot" type="MeshInstance3D" parent="Pedestal"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("BoxMesh_cap")
+material_override = ExtResource("2_stone")
+
+[node name="Cap" type="MeshInstance3D" parent="Pedestal"]
+position = Vector3(0, 0.96, 0)
+mesh = SubResource("BoxMesh_cap")
+material_override = ExtResource("3_brass")
+
+[node name="Rune" type="Node3D" parent="."]
+position = Vector3(0, 1.4, 0)
+
+[node name="AimTarget" type="Area3D" parent="Rune"]
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rune/AimTarget"]
+shape = SubResource("BoxShape_rune")
+
+[node name="Ring" type="MeshInstance3D" parent="Rune"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("TorusMesh_ring")
+material_override = ExtResource("3_brass")
+
+[node name="Stem" type="MeshInstance3D" parent="Rune"]
+mesh = SubResource("BoxMesh_stroke")
+material_override = SubResource("Material_rune")
+
+[node name="UpperStroke" type="MeshInstance3D" parent="Rune"]
+position = Vector3(0.065, 0.112, 0)
+rotation = Vector3(0, 0, 0.97)
+scale = Vector3(1, 0.47, 1)
+mesh = SubResource("BoxMesh_stroke")
+material_override = SubResource("Material_rune")
+
+[node name="LowerStroke" type="MeshInstance3D" parent="Rune"]
+position = Vector3(0.065, 0.016, 0)
+rotation = Vector3(0, 0, -1.08)
+scale = Vector3(1, 0.5, 1)
+mesh = SubResource("BoxMesh_stroke")
+material_override = SubResource("Material_rune")
+
+[node name="RuneLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.32, 0.32)
+light_color = Color(1, 0.64, 0.27, 1)
+light_energy = 1.65
+light_volumetric_fog_energy = 0.15
+omni_range = 3.4
