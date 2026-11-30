@@ -64,6 +64,9 @@ var steps_label: Label
 var action: Button
 var leave_button: Button
 var progress: ProgressBar
+# CLEAR INSTRUCTION UI
+
+
 var particles: CPUParticles3D
 var sparks: CPUParticles3D
 var feedback_light: OmniLight3D
@@ -495,13 +498,22 @@ func _action_pressed() -> void:
 		Phase.RETRY: _retry()
 		Phase.LOST, Phase.WON: _new_attempt()
 
+# =====================================================
+# CLEAR GAMEPLAY INSTRUCTIONS
+# =====================================================
+
 func _build_ui() -> void:
 	overlay = CanvasLayer.new()
 	overlay.layer = 20
 	add_child(overlay)
+
 	var root := Control.new()
 	overlay.add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	root.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dock := VBoxContainer.new()
 	root.add_child(dock)
@@ -519,6 +531,7 @@ func _build_ui() -> void:
 	style.content_margin_top = 16
 	style.content_margin_bottom = 16
 	panel.add_theme_stylebox_override("panel", style)
+
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)

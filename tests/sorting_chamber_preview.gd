@@ -1,13 +1,20 @@
-extends Node3D
+extends Node
 
-@onready var _prompt: Label = $Controls/Prompt
+const CASTLE := preload("res://scenes/main.tscn")
 
 
 func _ready() -> void:
-	GameManager.reset_game()
+	_open_preview.call_deferred()
+
+
+func _open_preview() -> void:
+	var castle := CASTLE.instantiate()
+	add_child(castle)
+	var player = castle.get_node("Player")
+	var chamber := castle.get_node("SortingChamber") as Node3D
+	player.global_position = chamber.to_global(Vector3(0, 0.05, 3.38))
+	player.head.rotation.x = 0.0
+	player.reset_physics_interpolation()
+	GameManager.state = GameManager.MissionState.MISSION_ACTIVE
+	GameManager.state_changed.emit(GameManager.state)
 	GameManager.unlock_sorting()
-	$Player.interactable_changed.connect(_update_prompt)
-
-
-func _update_prompt(prompt: String) -> void:
-	_prompt.text = prompt if $Player.current_interactable == $SortingChamber/HatStation else ""

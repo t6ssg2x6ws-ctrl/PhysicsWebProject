@@ -1,0 +1,148 @@
+[gd_resource type="Theme" load_steps=9 format=3]
+
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="1_font"]
+
+[sub_resource type="StyleBoxFlat" id="PanelWood"]
+bg_color = Color(0.075, 0.043, 0.024, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.67, 0.43, 0.13, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="HudPanel"]
+bg_color = Color(0.06, 0.038, 0.024, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.67, 0.43, 0.13, 0.92)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="KeyNormal"]
+bg_color = Color(0.23, 0.13, 0.055, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.66, 0.43, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="KeyHover"]
+bg_color = Color(0.35, 0.21, 0.075, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1, 0.69, 0.22, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(1, 0.55, 0.12, 0.55)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="KeyPressed"]
+bg_color = Color(0.13, 0.075, 0.032, 1)
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.5, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="KeyFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.82, 0.38, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="LedDisplay"]
+bg_color = Color(0.025, 0.018, 0.012, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.82, 0.57, 0.19, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="SystemFont" id="LedFont"]
+font_names = PackedStringArray("Courier New", "Menlo", "Monaco", "DejaVu Sans Mono", "monospace")
+font_weight = 700
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 18
+Button/colors/font_color = Color(1, 0.702, 0.278, 1)
+Button/colors/font_hover_color = Color(1, 0.85, 0.52, 1)
+Button/colors/font_focus_color = Color(1, 0.85, 0.52, 1)
+Button/colors/font_pressed_color = Color(1, 0.62, 0.18, 1)
+Button/colors/font_outline_color = Color(0.35, 0.16, 0.03, 0.8)
+Button/constants/outline_size = 2
+Button/font_sizes/font_size = 22
+Button/styles/normal = SubResource("KeyNormal")
+Button/styles/hover = SubResource("KeyHover")
+Button/styles/pressed = SubResource("KeyPressed")
+Button/styles/focus = SubResource("KeyFocus")
+PanelContainer/styles/panel = SubResource("PanelWood")
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("HudPanel")
+KeypadDisplay/base_type = &"Label"
+KeypadDisplay/colors/font_color = Color(1, 0.702, 0.278, 1)
+KeypadDisplay/colors/font_outline_color = Color(1, 0.55, 0.12, 0.55)
+KeypadDisplay/constants/outline_size = 4
+KeypadDisplay/fonts/font = SubResource("LedFont")
+KeypadDisplay/font_sizes/font_size = 36
+KeypadDisplay/styles/normal = SubResource("LedDisplay")
+LedCaption/base_type = &"Label"
+LedCaption/colors/font_color = Color(1, 0.702, 0.278, 0.88)
+LedCaption/colors/font_outline_color = Color(1, 0.55, 0.12, 0.35)
+LedCaption/constants/outline_size = 2
+LedCaption/fonts/font = SubResource("LedFont")
+LedCaption/font_sizes/font_size = 16
+Label/colors/font_color = Color(1, 0.82, 0.52, 1)
+Label/colors/font_outline_color = Color(0.95, 0.82, 0.58, 0.55)
+Label/constants/outline_size = 2

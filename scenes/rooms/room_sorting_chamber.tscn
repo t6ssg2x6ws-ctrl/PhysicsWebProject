@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/sorting_flagstone.tres" id="1_floor"]
-[ext_resource type="Material" path="res://assets/materials/sorting_sandstone.tres" id="2_stone"]
-[ext_resource type="Material" path="res://assets/materials/sorting_oak.tres" id="3_oak"]
+[ext_resource type="Material" path="res://assets/materials/mat_flagstone_floor.tres" id="1_floor"]
+[ext_resource type="Material" path="res://assets/materials/mat_stone_wall.tres" id="2_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="3_oak"]
 [ext_resource type="Material" path="res://assets/materials/mat_carpet.tres" id="4_runner"]
 [ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="5_slate"]
 [ext_resource type="PackedScene" path="res://scenes/props/chamber_door.tscn" id="6_door"]
@@ -11,13 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/floating_candle.tscn" id="9_candle"]
 [ext_resource type="Script" path="res://scripts/sorting_hat.gd" id="10_sorting"]
 [ext_resource type="PackedScene" path="res://scenes/ui/house_reveal.tscn" id="11_reveal"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_hall_window.tscn" id="12_window"]
+[ext_resource type="Shader" path="res://assets/materials/sorting_stained_glass.gdshader" id="12_glass"]
 [ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="13_font"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_banquet_table.tscn" id="14_table"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_wall_bay.tscn" id="15_wall_bay"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_guardian.tscn" id="16_guardian"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_hall_roof.tscn" id="17_roof"]
-[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="18_brass"]
 
 [sub_resource type="BoxMesh" id="SlabMesh"]
 size = Vector3(10.5, 0.4, 10)
@@ -26,29 +21,22 @@ size = Vector3(10.5, 0.4, 10)
 size = Vector3(10.5, 0.4, 10)
 
 [sub_resource type="BoxMesh" id="BackMesh"]
-size = Vector3(10.5, 7.4, 0.5)
+size = Vector3(10.5, 5.6, 0.5)
 
 [sub_resource type="BoxShape3D" id="BackShape"]
-size = Vector3(10.5, 7.4, 0.5)
+size = Vector3(10.5, 5.6, 0.5)
 
 [sub_resource type="BoxMesh" id="SideMesh"]
-size = Vector3(0.5, 7.4, 10)
+size = Vector3(0.5, 5.6, 10)
 
 [sub_resource type="BoxShape3D" id="SideShape"]
-size = Vector3(0.5, 7.4, 10)
+size = Vector3(0.5, 5.6, 10)
 
 [sub_resource type="BoxMesh" id="SideEndMesh"]
-size = Vector3(0.5, 7.4, 2)
+size = Vector3(0.5, 5.6, 2)
 
 [sub_resource type="BoxShape3D" id="SideEndShape"]
-size = Vector3(0.5, 7.4, 2)
-
-[sub_resource type="BoxMesh" id="EastUpperMesh"]
-size = Vector3(0.5, 1.92, 8.25)
-
-[sub_resource type="StandardMaterial3D" id="CeilingTimber"]
-albedo_color = Color(0.036, 0.034, 0.047, 1)
-roughness = 0.96
+size = Vector3(0.5, 5.6, 2)
 
 [sub_resource type="BoxMesh" id="ReturnFloorMesh"]
 size = Vector3(1.25, 0.4, 2.38)
@@ -63,22 +51,28 @@ size = Vector3(0.3, 3.3, 2.4)
 size = Vector3(0.3, 3.3, 2.4)
 
 [sub_resource type="BoxMesh" id="RunnerMesh"]
-size = Vector3(1.42, 0.014, 6.44)
+size = Vector3(1.68, 0.014, 6.9)
 
 [sub_resource type="BoxMesh" id="WainscotMesh"]
 size = Vector3(10, 1.22, 0.1)
 
+[sub_resource type="BoxMesh" id="WindowFrameMesh"]
+size = Vector3(3.18, 3.3, 0.18)
+
+[sub_resource type="BoxMesh" id="WindowSillMesh"]
+size = Vector3(3.46, 0.13, 0.3)
+
+[sub_resource type="QuadMesh" id="WindowPane"]
+size = Vector2(2.98, 3.09)
+
+[sub_resource type="ShaderMaterial" id="StainedGlass"]
+shader = ExtResource("12_glass")
+
 [sub_resource type="CylinderMesh" id="Dais"]
-top_radius = 1.52
-bottom_radius = 1.58
+top_radius = 1.33
+bottom_radius = 1.38
 height = 0.10
 radial_segments = 40
-
-[sub_resource type="TorusMesh" id="DaisBorder"]
-inner_radius = 1.49
-outer_radius = 1.52
-rings = 44
-ring_segments = 8
 
 [sub_resource type="CylinderMesh" id="StoolSeat"]
 top_radius = 0.36
@@ -121,7 +115,7 @@ mesh = SubResource("SlabMesh")
 surface_material_override/0 = ExtResource("1_floor")
 
 [node name="Ceiling" type="StaticBody3D" parent="."]
-position = Vector3(0, 7.4, 0)
+position = Vector3(0, 5.6, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Ceiling"]
 shape = SubResource("SlabShape")
@@ -129,10 +123,10 @@ shape = SubResource("SlabShape")
 [node name="Mesh" type="MeshInstance3D" parent="Ceiling"]
 position = Vector3(0, 0, 0)
 mesh = SubResource("SlabMesh")
-surface_material_override/0 = SubResource("CeilingTimber")
+surface_material_override/0 = ExtResource("2_stone")
 
 [node name="NorthWall" type="StaticBody3D" parent="."]
-position = Vector3(0, 3.7, -5)
+position = Vector3(0, 2.8, -5)
 
 [node name="Collision" type="CollisionShape3D" parent="NorthWall"]
 shape = SubResource("BackShape")
@@ -143,7 +137,7 @@ mesh = SubResource("BackMesh")
 surface_material_override/0 = ExtResource("2_stone")
 
 [node name="WestWall" type="StaticBody3D" parent="."]
-position = Vector3(-5.25, 3.7, 0)
+position = Vector3(-5.25, 2.8, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="WestWall"]
 shape = SubResource("SideShape")
@@ -154,7 +148,7 @@ mesh = SubResource("SideMesh")
 surface_material_override/0 = ExtResource("2_stone")
 
 [node name="EastWallSouth" type="StaticBody3D" parent="."]
-position = Vector3(5.25, 3.7, 4.25)
+position = Vector3(5.25, 2.8, 4.25)
 
 [node name="Collision" type="CollisionShape3D" parent="EastWallSouth"]
 shape = SubResource("SideEndShape")
@@ -163,11 +157,6 @@ shape = SubResource("SideEndShape")
 position = Vector3(0, 0, 0)
 mesh = SubResource("SideEndMesh")
 surface_material_override/0 = ExtResource("2_stone")
-
-[node name="EastWallAboveReturn" type="MeshInstance3D" parent="."]
-position = Vector3(5.25, 6.5, -0.875)
-mesh = SubResource("EastUpperMesh")
-material_override = ExtResource("2_stone")
 
 [node name="AlcoveFloor" type="StaticBody3D" parent="."]
 position = Vector3(5.72, -0.2, -2)
@@ -192,7 +181,7 @@ mesh = SubResource("ReturnBackMesh")
 surface_material_override/0 = ExtResource("2_stone")
 
 [node name="Runner" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.011, 1.69)
+position = Vector3(0, 0.011, 0.55)
 mesh = SubResource("RunnerMesh")
 surface_material_override/0 = ExtResource("4_runner")
 
@@ -201,50 +190,37 @@ position = Vector3(0, 0.61, -4.7)
 mesh = SubResource("WainscotMesh")
 surface_material_override/0 = ExtResource("3_oak")
 
-[node name="SortingWindow" parent="." instance=ExtResource("12_window")]
-position = Vector3(0, 1.62, -4.701)
+[node name="WindowFrame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.17, -4.65)
+mesh = SubResource("WindowFrameMesh")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="WindowSill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.57, -4.54)
+mesh = SubResource("WindowSillMesh")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="StainedGlass" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.17, -4.55)
+mesh = SubResource("WindowPane")
+surface_material_override/0 = SubResource("StainedGlass")
 
 [node name="WindowLight" type="OmniLight3D" parent="."]
-position = Vector3(0, 4.24, -4.15)
-light_color = Color(1, 0.77, 0.53, 1)
-light_energy = 1.42
-omni_range = 5.8
+position = Vector3(0, 3.5, -3.9)
+light_color = Color(1, 0.78, 0.53, 1)
+light_energy = 2.4
+omni_range = 8.0
 
-[node name="AisleFill" type="SpotLight3D" parent="."]
-position = Vector3(0, 5.35, 3.45)
-rotation_degrees = Vector3(-48, 0, 0)
-light_color = Color(0.86, 0.86, 1, 1)
-light_energy = 2.6
-spot_range = 12.0
-spot_attenuation = 0.85
-spot_angle = 67.0
-spot_angle_attenuation = 0.58
-
-[node name="VaultLight" type="OmniLight3D" parent="."]
-position = Vector3(0, 5.99, -1.10)
-light_color = Color(0.38, 0.42, 0.81, 1)
-light_energy = 1.65
-omni_range = 7.1
-
-[node name="HatSpot" type="SpotLight3D" parent="."]
-position = Vector3(0, 4.6, -1.55)
-rotation_degrees = Vector3(-66, 0, 0)
-light_color = Color(1, 0.82, 0.59, 1)
-light_energy = 4.2
-spot_range = 8.0
-spot_attenuation = 0.75
-spot_angle = 39.0
-spot_angle_attenuation = 0.8
+[node name="AisleLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.4, 1.9)
+light_color = Color(1, 0.75, 0.48, 1)
+light_energy = 1.22
+omni_range = 8.8
 
 [node name="Dais" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.05, -2.8)
 mesh = SubResource("Dais")
 surface_material_override/0 = ExtResource("5_slate")
-
-[node name="DaisBrassInlay" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.101, -2.8)
-mesh = SubResource("DaisBorder")
-material_override = ExtResource("18_brass")
 
 [node name="ReturnDoor" instance=ExtResource("6_door") parent="."]
 position = Vector3(5.25, 0, -2)
@@ -325,40 +301,22 @@ light_energy = 3.0
 omni_range = 1.9
 
 [node name="Candle1" instance=ExtResource("9_candle") parent="."]
-position = Vector3(-3.29, 1.12, 2.45)
-
-[node name="FlameLight" parent="Candle1" index="2"]
-visible = false
+position = Vector3(-1.65, 3.32, 2.5)
 
 [node name="Candle2" instance=ExtResource("9_candle") parent="."]
-position = Vector3(3.29, 1.12, 2.45)
-
-[node name="FlameLight" parent="Candle2" index="2"]
-visible = false
+position = Vector3(1.65, 3.44, 2.5)
 
 [node name="Candle3" instance=ExtResource("9_candle") parent="."]
-position = Vector3(-3.29, 1.12, 0.48)
-
-[node name="FlameLight" parent="Candle3" index="2"]
-visible = false
+position = Vector3(-1.65, 3.5, 0)
 
 [node name="Candle4" instance=ExtResource("9_candle") parent="."]
-position = Vector3(3.29, 1.12, 0.48)
-
-[node name="FlameLight" parent="Candle4" index="2"]
-visible = false
+position = Vector3(1.65, 3.28, 0)
 
 [node name="Candle5" instance=ExtResource("9_candle") parent="."]
-position = Vector3(-1.41, 1.06, -3.68)
-
-[node name="FlameLight" parent="Candle5" index="2"]
-visible = false
+position = Vector3(-1.5, 3.52, -2.3)
 
 [node name="Candle6" instance=ExtResource("9_candle") parent="."]
-position = Vector3(1.41, 1.06, -3.68)
-
-[node name="FlameLight" parent="Candle6" index="2"]
-visible = false
+position = Vector3(1.5, 3.4, -2.3)
 
 [node name="HatStation" type="Node3D" parent="."]
 position = Vector3(0, 0.1, -2.8)
@@ -387,7 +345,6 @@ surface_material_override/0 = ExtResource("3_oak")
 [node name="Hat" instance=ExtResource("7_hat") parent="HatStation"]
 position = Vector3(0, 1.2, 0)
 rotation_degrees = Vector3(0, 16, 0)
-scale = Vector3(1.23, 1.23, 1.23)
 
 [node name="InteractBody" type="StaticBody3D" parent="HatStation"]
 
@@ -406,84 +363,3 @@ outline_size = 10
 modulate = Color(1, 0.89, 0.66, 1)
 
 [node name="HouseReveal" instance=ExtResource("11_reveal") parent="HatStation"]
-visible = false
-
-[node name="RoofTrusses" parent="." instance=ExtResource("17_roof")]
-position = Vector3(0, 0, 0)
-
-[node name="WestBanquetTable" parent="." instance=ExtResource("14_table")]
-position = Vector3(-3.29, 0, 1.53)
-
-[node name="EastBanquetTable" parent="." instance=ExtResource("14_table")]
-position = Vector3(3.29, 0, 1.53)
-
-[node name="WallBays" type="Node3D" parent="."]
-
-[node name="WestNear" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(-4.967, 0, 2.63)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="WestMiddle" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(-4.967, 0, -0.23)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="WestFar" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(-4.967, 0, -3.13)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="EastNear" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(4.967, 0, 2.6)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="EastMiddle" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(4.967, 0, 0.23)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(0.68, 1, 1)
-
-[node name="EastFar" parent="WallBays" instance=ExtResource("15_wall_bay")]
-position = Vector3(4.967, 0, -4.05)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(0.66, 1, 1)
-
-[node name="Guardians" type="Node3D" parent="."]
-
-[node name="WestEntrance" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(-4.8, 2.23, 2.63)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="WestMiddle" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(-4.8, 2.23, -0.23)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="WestDais" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(-4.8, 2.23, -3.13)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(0.93, 0.93, 0.93)
-
-[node name="EastEntrance" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(4.8, 2.23, 2.6)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(1, 1, 1)
-
-[node name="EastMiddle" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(4.8, 2.23, 0.23)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(0.91, 0.91, 0.91)
-
-[node name="EastDais" parent="Guardians" instance=ExtResource("16_guardian")]
-position = Vector3(4.8, 2.3, -4.04)
-rotation_degrees = Vector3(0, -90, 0)
-scale = Vector3(0.82, 0.82, 0.82)
-
-[editable path="Candle1"]
-[editable path="Candle2"]
-[editable path="Candle3"]
-[editable path="Candle4"]
-[editable path="Candle5"]
-[editable path="Candle6"]

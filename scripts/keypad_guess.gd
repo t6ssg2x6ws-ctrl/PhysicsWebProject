@@ -10,7 +10,7 @@ extends Interactable
 signal result_accepted
 
 # ── tunables ──────────────────────────────────────────────────────────────────
-const MAX_TRIES   := 3
+const MAX_TRIES   := 5
 const NUM_MIN     := 0
 const NUM_MAX     := 100
 const CLICK_RANGE := 3.5
@@ -376,20 +376,35 @@ func _show_popup_win() -> void:
 
 
 func _show_popup_wrong(guess: int, game_over: bool) -> void:
-	var hint   := "THE NUMBER IS TOO LOW.\nTRY HIGHER." if guess < secret_number \
-				else "THE NUMBER IS TOO HIGH.\nTRY LOWER."
+	var direction := "THE NUMBER IS TOO LOW.\nTRY HIGHER." if guess < secret_number \
+					else "THE NUMBER IS TOO HIGH.\nTRY LOWER."
+	var range_txt := "THE NUMBER IS BETWEEN %s." % _range_hint(secret_number)
+	var hint : String
+	if tries_left == 3:
+		hint = range_txt
+	elif tries_left <= 2:
+		hint = "%s\n%s" % [range_txt, direction]
+	else:
+		hint = direction
 	var crosses := _make_crosses(tries_left)
 	var tries_txt := "OUT OF TRIES!" if game_over else "%d TRIES LEFT" % tries_left
-	var msg := hint if not game_over else "OUT OF TRIES!\nThe number was %d." % secret_number
+	var msg := hint if not game_over else "OUT OF TRIES!\nThe number was between %s.\nThe correct answer was %d." % [_range_hint(secret_number), secret_number]
 	_show_popup(msg, crosses, tries_txt, "TRY AGAIN", false)
+
+
+func _range_hint(value: int) -> String:
+	var low := (value / 10) * 10
+	var high := low + 9
+	if value == NUM_MAX:
+		low = NUM_MAX - 9
+		high = NUM_MAX
+	return "%d-%d" % [low, high]
 
 
 func _make_crosses(remaining: int) -> String:
 	# X marks used tries (left), O marks remaining tries (right)
-	# 3 left (0 used) → ○ ○ ○
-	# 2 left (1 used) → ✗ ○ ○
-	# 1 left (2 used) → ✗ ✗ ○
-	# 0 left (3 used) → ✗ ✗ ✗
+	# 5 left (0 used) → ○ ○ ○ ○ ○
+	# 0 left (5 used) → ✗ ✗ ✗ ✗ ✗
 	var used  := MAX_TRIES - remaining
 	var parts : Array[String] = []
 	for i in range(MAX_TRIES):

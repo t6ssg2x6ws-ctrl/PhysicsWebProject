@@ -4,15 +4,16 @@ extends "res://scripts/mission_station.gd"
 ## Finishing or leaving a started attempt lets the player continue.
 signal attempt_recorded
 
-const RING_RADIUS := 0.075
+const RING_RADIUS := 0.052
 const RING_TUBE := 0.01
-const WIRE_RADIUS := 0.014
+const WIRE_RADIUS := 0.01
 const SAMPLES := 600
-const MOUSE_SPEED := 0.001
-# The joints of the wire already on the table.
-const WIRE: Array[Vector3] = [
-	Vector3(-0.46, 1.18, -0.05), Vector3(-0.24, 1.46, -0.05), Vector3(0.0, 1.14, -0.05),
-	Vector3(0.24, 1.48, -0.05), Vector3(0.46, 1.18, -0.05)]
+const MOUSE_SPEED := 0.00135
+const MAX_HITS := 999
+# Spring-shaped wire: change these to adjust the shape.
+const WAVES := 5          # number of up-and-down waves
+const WAVE_HEIGHT := 0.34 # how tall each wave is
+const WAVE_DEPTH := 0.075 # how far it bends near and far
 
 var points := PackedVector3Array()
 var ring: MeshInstance3D
@@ -42,14 +43,15 @@ var _attempt_started_ms := -1
 
 
 func _ready() -> void:
-	super()
-	$ProbeRing.visible = false
-	$ProbeHandle.visible = false
-	_build_points()
-	_build_ring()
-	_build_decorations()
-	_build_screen()
-	_reset_ring()
+  super()
+  $ProbeRing.visible = false
+  $ProbeHandle.visible = false
+  _build_points()
+  _build_wire()
+  _build_ring()
+  _build_decorations()
+  _build_screen()
+  _reset_ring()
 
 
 # ---------- Interaction ----------
@@ -197,10 +199,10 @@ func _move_ring(step: Vector3) -> void:
 
 
 func _face_wire() -> void:
-	var a := points[maxi(0, progress - 3)]
-	var b := points[mini(SAMPLES, progress + 3)]
-	var normal := ((b - a).normalized() + Vector3(0.0, 0.0, 0.6)).normalized()
-	ring.quaternion = Quaternion(Vector3.UP, normal)
+  var a := points[maxi(0, progress - 3)]
+  var b := points[mini(SAMPLES, progress + 3)]
+  var normal := ((b - a).normalized() + Vector3(0.0, 0.0, 0.6)).normalized()
+  ring.quaternion = Quaternion(Vector3.UP, normal)
 
 
 func _update_info() -> void:
@@ -264,88 +266,108 @@ func _set_button_roles(result: bool) -> void:
 
 # ---------- Sound ----------
 func _play(notes: Array, length: float) -> void:
-	var rate := 22050
-	var count := int(rate * length)
-	var data := PackedByteArray()
-	data.resize(count * notes.size() * 2)
-	var offset := 0
-	for pitch in notes:
-		for i in count:
-			var fade := 1.0 - float(i) / count
-			var value := sin(TAU * pitch * i / rate) * fade * 0.35
-			data.encode_s16(offset, int(value * 32767.0))
-			offset += 2
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = data
-	sound.stream = wav
-	sound.play()
+  var rate := 22050
+  var count := int(rate * length)
+  var data := PackedByteArray()
+  data.resize(count * notes.size() * 2)
+  var offset := 0
+  for pitch in notes:
+    for i in count:
+      var fade := 1.0 - float(i) / count
+      var value := sin(TAU * pitch * i / rate) * fade * 0.35
+      data.encode_s16(offset, int(value * 32767.0))
+      offset += 2
+  var wav := AudioStreamWAV.new()
+  wav.format = AudioStreamWAV.FORMAT_16_BITS
+  wav.mix_rate = rate
+  wav.data = data
+  sound.stream = wav
+  sound.play()
 
 
 # ---------- Building ----------
 func _build_points() -> void:
-	var total := 0.0
-	for i in WIRE.size() - 1:
-		total += WIRE[i].distance_to(WIRE[i + 1])
-	for s in SAMPLES + 1:
-		var left := total * s / SAMPLES
-		var segment := 0
-		while segment < WIRE.size() - 2 and left > WIRE[segment].distance_to(WIRE[segment + 1]):
-			left -= WIRE[segment].distance_to(WIRE[segment + 1])
-			segment += 1
-		var length := WIRE[segment].distance_to(WIRE[segment + 1])
-		points.append(WIRE[segment].lerp(WIRE[segment + 1], clampf(left / length, 0.0, 1.0)))
+  # A smooth spring-like wave from the left post to the right post.
+  var curve := Curve3D.new()
+  curve.bake_interval = 0.005
+  for i in 201:
+    var t := i / 200.0
+    var angle := TAU * WAVES * t
+    var y := 1.18 + WAVE_HEIGHT * 0.5 * (1.0 - cos(angle))
+    var z := -0.05 + WAVE_DEPTH * sin(angle)
+    curve.add_point(Vector3(-0.46 + 0.92 * t, y, z))
+  var total := curve.get_baked_length()
+  for i in SAMPLES + 1:
+    points.append(curve.sample_baked(total * i / SAMPLES))
+
+
+func _build_wire() -> void:
+  # Hide the old straight wire pieces on the table.
+  for i in range(1, 5):
+    get_node("WireSeg%d" % i).visible = false
+  for i in range(1, 6):
+    get_node("Joint%d" % i).visible = false
+  var copper := _flat(Color(0.85, 0.5, 0.28))
+  copper.metallic = 0.6
+  copper.roughness = 0.35
+  for i in range(0, SAMPLES, 4):
+    var from := points[i]
+    var to := points[i + 4]
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = WIRE_RADIUS
+    mesh.bottom_radius = WIRE_RADIUS
+    mesh.height = from.distance_to(to) + 0.004
+    mesh.radial_segments = 10
+    var piece := _add_mesh(mesh, copper, (from + to) * 0.5)
+    piece.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
 
 
 func _add_mesh(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
-	node.position = at
-	add_child(node)
-	return node
+  var node := MeshInstance3D.new()
+  node.mesh = mesh
+  node.material_override = material
+  node.position = at
+  add_child(node)
+  return node
 
 
 func _flat(color: Color, glow := 0.0) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	if glow > 0.0:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = glow
-	return material
-
-
+  var material := StandardMaterial3D.new()
+  material.albedo_color = color
+  if glow > 0.0:
+    material.emission_enabled = true
+    material.emission = color
+    material.emission_energy_multiplier = glow
+  return material
 func _build_ring() -> void:
-	var torus := TorusMesh.new()
-	torus.inner_radius = RING_RADIUS - RING_TUBE
-	torus.outer_radius = RING_RADIUS + RING_TUBE
-	ring_material = _flat(Color(1.0, 0.78, 0.2))
-	ring_material.metallic = 0.6
-	ring_material.roughness = 0.3
-	ring = _add_mesh(torus, ring_material, points[0])
+  var torus := TorusMesh.new()
+  torus.inner_radius = RING_RADIUS - RING_TUBE
+  torus.outer_radius = RING_RADIUS + RING_TUBE
+  ring_material = _flat(Color(1.0, 0.78, 0.2))
+  ring_material.metallic = 0.6
+  ring_material.roughness = 0.3
+  ring = _add_mesh(torus, ring_material, points[0])
 
 
 func _build_decorations() -> void:
-	# Hanging bulbs and a warning card.
-	var bulb := _flat(Color(1.0, 0.65, 0.25), 3.0)
-	var cord := _flat(Color(0.05, 0.04, 0.03))
-	for x in [-0.6, 0.0, 0.6]:
-		var wire_mesh := BoxMesh.new()
-		wire_mesh.size = Vector3(0.008, 0.8, 0.008)
-		_add_mesh(wire_mesh, cord, Vector3(x, 2.65, -0.1))
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.04
-		sphere.height = 0.1
-		_add_mesh(sphere, bulb, Vector3(x, 2.2, -0.1))
-	var label := Label3D.new()
-	label.text = "Try not to touch the wire!"
-	label.font_size = 40
-	label.pixel_size = 0.0016
-	label.modulate = Color(1.0, 0.9, 0.65)
-	label.position = Vector3(0.0, 1.68, -0.1)
-	add_child(label)
+  # Hanging bulbs and a warning card.
+  var bulb := _flat(Color(1.0, 0.65, 0.25), 3.0)
+  var cord := _flat(Color(0.05, 0.04, 0.03))
+  for x in [-0.6, 0.0, 0.6]:
+    var wire_mesh := BoxMesh.new()
+    wire_mesh.size = Vector3(0.008, 0.8, 0.008)
+    _add_mesh(wire_mesh, cord, Vector3(x, 2.65, -0.1))
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.04
+    sphere.height = 0.1
+    _add_mesh(sphere, bulb, Vector3(x, 2.2, -0.1))
+  var label := Label3D.new()
+  label.text = "Try not to touch the wire!"
+  label.font_size = 40
+  label.pixel_size = 0.0016
+  label.modulate = Color(1.0, 0.9, 0.65)
+  label.position = Vector3(0.0, 1.68, -0.1)
+  add_child(label)
 
 
 func _build_screen() -> void:
