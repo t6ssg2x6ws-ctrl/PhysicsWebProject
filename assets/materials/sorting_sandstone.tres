@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_albedo.png" id="1_stone"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_normal.png" id="2_normal"]
+
+[resource]
+albedo_color = Color(0.80, 0.68, 0.57, 1)
+albedo_texture = ExtResource("1_stone")
+roughness = 0.95
+normal_enabled = true
+normal_scale = 0.38
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_world_triplanar = true

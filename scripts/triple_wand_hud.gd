@@ -2,7 +2,6 @@ extends CanvasLayer
 
 signal start_requested
 signal back_requested
-signal retry_requested
 signal continue_requested
 
 const GOLD := Color("d3a625")
@@ -21,6 +20,7 @@ var _start: CenterContainer
 var _finish: CenterContainer
 var _start_button: Button
 var _continue_button: Button
+var _result_heading: Label
 var _elapsed: Label
 var _progress: Label
 var _instructions: Label
@@ -86,7 +86,7 @@ func show_playing() -> void:
 	)
 
 
-func show_completion(result: Dictionary) -> void:
+func show_completion(result: Dictionary, record_only := false) -> void:
 	_stop_transition()
 	_start.hide()
 	_start_button.disabled = false
@@ -97,6 +97,14 @@ func show_completion(result: Dictionary) -> void:
 	_final_time.text = "%s.%02d" % [_format_time(elapsed), centiseconds]
 	_final_wands.text = "3 / 3"
 	_final_score.text = "%.1f / 100" % result.performance_score
+	_result_heading.text = "Trial Record" if record_only else "Trial Complete"
+	_continue_button.text = "Back to Chamber" if record_only else "Continue"
+	if record_only:
+		_display.hide()
+		_finish.modulate.a = 1.0
+		_finish.show()
+		_continue_button.grab_focus()
+		return
 	_finish.modulate.a = 0.0
 	_transition = create_tween()
 	_transition.tween_interval(0.48)
@@ -176,7 +184,8 @@ func _build_finish(root: Control) -> CenterContainer:
 	var center := CenterContainer.new()
 	_attach_full(root, center)
 	var panel := _card(center, true, Vector2(610, 0))
-	_add(panel, _label("Trial Complete", 40, WINE))
+	_result_heading = _label("Trial Complete", 40, WINE)
+	_add(panel, _result_heading)
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 8)
 	_add(panel, stats)
@@ -184,8 +193,7 @@ func _build_finish(root: Control) -> CenterContainer:
 	_final_wands = _result_metric(stats, "WANDS AWAKENED", "3 / 3")
 	_final_score = _result_metric(stats, "PERFORMANCE", "100.0 / 100", true)
 	var buttons := _buttons(panel)
-	_button(buttons, "Retry with New Clues", func(): retry_requested.emit())
-	_continue_button = _button(buttons, "Save Result & Continue", func(): continue_requested.emit(), true)
+	_continue_button = _button(buttons, "Continue", func(): continue_requested.emit(), true)
 	return center
 
 

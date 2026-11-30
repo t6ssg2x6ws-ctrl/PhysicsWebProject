@@ -33,6 +33,8 @@ const TRIALS := [
 @onready var lumos_reminder: Control = $Root/LumosReminder
 @onready var lumos_reminder_text: Label = $Root/LumosReminder/Text/Reminder
 @onready var pause_overlay: Control = $Root/PauseOverlay
+@onready var restart_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/RestartButton
+@onready var restart_hint: Label = $Root/PauseOverlay/Panel/Margin/VBox/RestartHint
 var toast_tween: Tween = null
 var _lumos_text_tween: Tween
 var _notice_half_width := 280.0
@@ -69,9 +71,7 @@ func _ready() -> void:
 	var resume_btn := get_node_or_null("Root/PauseOverlay/Panel/Margin/VBox/ResumeButton")
 	if resume_btn is Button:
 		resume_btn.pressed.connect(_on_resume_button_pressed)
-	var restart_btn := get_node_or_null("Root/PauseOverlay/Panel/Margin/VBox/RestartButton")
-	if restart_btn is Button:
-		restart_btn.pressed.connect(_on_restart_button_pressed)
+	restart_button.pressed.connect(_on_restart_button_pressed)
 	_build_trial_list($Root/MissionModal/Panel/Margin/VBox/TrialList)
 	_build_objective_games()
 	_build_controls()
@@ -344,6 +344,9 @@ func _on_wand_trial_visibility_changed(open: bool) -> void:
 
 
 func _set_paused(paused: bool) -> void:
+	if paused:
+		restart_button.disabled = not GameManager.can_restart_chamber()
+		restart_hint.visible = restart_button.disabled
 	get_tree().paused = paused
 	pause_overlay.visible = paused
 	layer = 10 if paused else 1
@@ -353,6 +356,8 @@ func _set_paused(paused: bool) -> void:
 
 
 func _on_restart_button_pressed() -> void:
+	if not GameManager.can_restart_chamber():
+		return
 	_set_paused(false)
 	GameManager.reset_game()
 	get_tree().reload_current_scene()
