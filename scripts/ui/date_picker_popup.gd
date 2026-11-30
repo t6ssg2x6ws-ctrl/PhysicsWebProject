@@ -7,6 +7,8 @@ extends PanelContainer
 signal date_selected(formatted_date: String)
 signal closed()
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @onready var lbl_month_year: Label = %LblMonthYear
 @onready var days_grid: GridContainer = %DaysGrid
 @onready var btn_prev_month: Button = %BtnPrevMonth
@@ -80,6 +82,7 @@ func _get_first_day_of_week(year: int, month: int) -> int:
 	return day
 
 func _on_prev_month() -> void:
+	SoundFX.play_ui(self, &"ui_click", -9.0)
 	current_month -= 1
 	if current_month < 1:
 		current_month = 12
@@ -87,6 +90,7 @@ func _on_prev_month() -> void:
 	_render_calendar()
 
 func _on_next_month() -> void:
+	SoundFX.play_ui(self, &"ui_click", -9.0)
 	current_month += 1
 	if current_month > 12:
 		current_month = 1
@@ -94,10 +98,12 @@ func _on_next_month() -> void:
 	_render_calendar()
 
 func _on_prev_year() -> void:
+	SoundFX.play_ui(self, &"ui_click", -9.0)
 	current_year -= 1
 	_render_calendar()
 
 func _on_next_year() -> void:
+	SoundFX.play_ui(self, &"ui_click", -9.0)
 	current_year += 1
 	_render_calendar()
 
@@ -136,9 +142,13 @@ func _style_day_button(btn: Button, is_selected: bool) -> void:
 	if is_selected:
 		sb.bg_color = Color(0.68, 0.52, 0.22, 1.0) # Antique Gold
 		btn.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95))
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.95))
+		btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.98, 0.95))
 	else:
 		sb.bg_color = Color(0.96, 0.94, 0.90, 1.0)
 		btn.add_theme_color_override("font_color", Color(0.30, 0.22, 0.16))
+		btn.add_theme_color_override("font_hover_color", Color(0.22, 0.14, 0.08))
+		btn.add_theme_color_override("font_pressed_color", Color(0.22, 0.14, 0.08))
 	
 	var sb_hover = sb.duplicate() as StyleBoxFlat
 	if not is_selected:
@@ -149,6 +159,7 @@ func _style_day_button(btn: Button, is_selected: bool) -> void:
 	btn.add_theme_stylebox_override("pressed", sb)
 
 func _select_day(day: int) -> void:
+	SoundFX.play_ui(self, &"ui_confirm", -8.0)
 	selected_day = day
 	var formatted = "%02d / %02d / %04d" % [day, current_month, current_year]
 	date_selected.emit(formatted)

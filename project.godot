@@ -16,13 +16,14 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Physics Web Project"
 config/description="A realistic 3D Harry Potter-inspired castle prototype with two connected chambers, an enchanted locking door, and a Reparo restoration mission."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/player_entry.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 GameManager="*res://scripts/game_manager.gd"
+CustomizationManager="*res://scripts/autoload/customization_manager.gd"
 
 [display]
 

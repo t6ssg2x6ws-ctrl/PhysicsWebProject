@@ -1,74 +1,112 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/orb_tint.gd" id="1_tint"]
 [ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="2_slate"]
 [ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="3_brass"]
-[ext_resource type="Material" path="res://assets/materials/mat_obsidian.tres" id="4_obs"]
+[ext_resource type="Material" path="res://assets/materials/mat_stone_wall.tres" id="4_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_parchment.tres" id="5_parch"]
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="6_serif"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(0.86, 2.35, 0.56)
+size = Vector3(0.92, 2.38, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth_low"]
+size = Vector3(0.92, 0.14, 0.58)
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(0.86, 0.24, 0.56)
+size = Vector3(0.80, 0.16, 0.48)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar"]
-size = Vector3(0.68, 1.92, 0.36)
+size = Vector3(0.66, 1.84, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cap"]
+size = Vector3(0.76, 0.14, 0.44)
 
 [sub_resource type="BoxMesh" id="BoxMesh_frame"]
-size = Vector3(0.74, 0.92, 0.4)
+size = Vector3(0.72, 0.88, 0.39)
 
-[sub_resource type="BoxMesh" id="BoxMesh_screen"]
-size = Vector3(0.56, 0.72, 0.04)
+[sub_resource type="BoxMesh" id="BoxMesh_tablet"]
+size = Vector3(0.56, 0.68, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cyan_screen"]
-albedo_color = Color(0.18, 0.78, 0.96, 1)
-roughness = 0.14
+[sub_resource type="SphereMesh" id="SphereMesh_gem"]
+radius = 0.095
+height = 0.19
+
+[sub_resource type="TorusMesh" id="TorusMesh_bezel"]
+inner_radius = 0.095
+outer_radius = 0.125
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_orb"]
+albedo_color = Color(0.96, 0.72, 0.24, 1)
+roughness = 0.16
 emission_enabled = true
-emission = Color(0.15, 0.76, 1, 1)
-emission_energy_multiplier = 2.1
+emission = Color(0.96, 0.68, 0.20, 1)
+emission_energy_multiplier = 2.4
 
 [node name="PropCipherMonolith" type="Node3D"]
 script = ExtResource("1_tint")
-glow_color = Color(0.18, 0.78, 0.98, 1)
-display_label = "01 - 100
-<  ?  >"
+glow_color = Color(0.96, 0.72, 0.24, 1)
+display_label = "0 - 100
+RIDDLE"
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0)
 shape = SubResource("BoxShape3D_body")
 
-[node name="Base" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-mesh = SubResource("BoxMesh_base")
+[node name="PlinthLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("BoxMesh_plinth_low")
 surface_material_override/0 = ExtResource("2_slate")
 
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("BoxMesh_base")
+surface_material_override/0 = ExtResource("4_stone")
+
 [node name="MonolithBody" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
 mesh = SubResource("BoxMesh_pillar")
-surface_material_override/0 = ExtResource("4_obs")
+surface_material_override/0 = ExtResource("2_slate")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.20, 0)
+mesh = SubResource("BoxMesh_cap")
+surface_material_override/0 = ExtResource("3_brass")
 
 [node name="BrassFrame" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0)
 mesh = SubResource("BoxMesh_frame")
 surface_material_override/0 = ExtResource("3_brass")
 
+[node name="TabletFace" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0.195)
+mesh = SubResource("BoxMesh_tablet")
+surface_material_override/0 = ExtResource("5_parch")
+
+[node name="GemBezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.02, 0.19)
+mesh = SubResource("TorusMesh_bezel")
+surface_material_override/0 = ExtResource("3_brass")
+
 [node name="GlowTarget" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.2)
-mesh = SubResource("BoxMesh_screen")
-surface_material_override/0 = SubResource("StandardMaterial3D_cyan_screen")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.19)
+mesh = SubResource("SphereMesh_gem")
+surface_material_override/0 = SubResource("StandardMaterial3D_amber_orb")
 
 [node name="PlaqueLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.23)
-text = "01 - 100
-<  ?  >"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0.218)
+text = "0 - 100
+RIDDLE"
+font = ExtResource("6_serif")
 font_size = 24
 outline_size = 4
-modulate = Color(0.02, 0.08, 0.14, 1)
+outline_modulate = Color(0.14, 0.08, 0.03, 1)
+modulate = Color(0.24, 0.14, 0.06, 1)
 
 [node name="OrbLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.45)
-light_color = Color(0.18, 0.78, 0.98, 1)
-light_energy = 1.15
-omni_range = 3.8
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.04, 0.42)
+light_color = Color(0.96, 0.72, 0.24, 1)
+light_energy = 0.85
+omni_range = 3.6

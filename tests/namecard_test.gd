@@ -128,11 +128,44 @@ func _ready() -> void:
 	assert(CustomizationManager.current_data.expiry_date == "NEVER", "NEVER expiry persisted")
 	print("[PASS] HogwartsNamecard scene, validity dates and DatePickerPopup verified")
 	
-	# 9. Test MainGame scene
-	var game_scene = load("res://scenes/game/main_game.tscn")
-	var game_instance = game_scene.instantiate()
-	add_child(game_instance)
-	print("[PASS] MainGame scene instanced successfully")
+	# 9. Test startup PlayerEntry auto-fill, single house crest lock, and embedded transitions
+	var entry_scene = load("res://scenes/ui/player_entry.tscn")
+	var entry = entry_scene.instantiate()
+	add_child(entry)
+	entry.line_name.text = "   "
+	assert(not entry.submit_name() and not entry.validation_label.text.is_empty(), "Empty player name must be rejected")
+	entry.line_name.text = "Harry Potter"
+	assert(entry.submit_name(), "Valid player name must succeed")
+	assert(CustomizationManager.current_data.student_name == "Harry Potter", "PlayerEntry must store player name")
+
+	entry.line_name.text = ""
+	entry.prepare_skip_mission()
+	assert(CustomizationManager.current_data.student_name == "Test Wizard", "Skip Mission must fill default test name when empty")
+	assert(GameManager.consume_pending_skip_mission(), "Skip Mission must queue pending_skip_mission")
+	CustomizationManager.current_data.student_name = "Harry Potter"
+
+	var auto_card = namecard_scene.instantiate()
+	add_child(auto_card)
+	assert(auto_card.line_name.text == "Harry Potter", "HogwartsNamecard must auto-fill the startup player name")
+
+	auto_card.embedded_mode = true
+	auto_card.lock_house("Slytherin")
+	assert(auto_card.house_locked, "House must be locked after lock_house")
+	assert(auto_card.selected_house == "Slytherin", "Locked house must match Sorting Hat result")
+	assert(not auto_card.house_grid.visible and auto_card.sorted_house_crest.visible, "Locked card must display only the single house crest")
+	assert(auto_card.sorted_crest_house.text == "SLYTHERIN", "Sorted house crest must match locked house")
+	auto_card._select_house("Gryffindor")
+	assert(auto_card.selected_house == "Slytherin", "Locked house must ignore manual changes")
+	
+	var customizer_scene = load("res://scenes/ui/customization_screen.tscn")
+	var customizer = customizer_scene.instantiate()
+	customizer.embedded_mode = true
+	add_child(customizer)
+	var completed := [false]
+	customizer.customization_completed.connect(func(): completed[0] = true)
+	customizer._on_done_pressed()
+	assert(completed[0], "Embedded customizer Done must emit customization_completed")
+	print("[PASS] PlayerEntry auto-fill, single House Crest lock, and embedded customizer transitions verified")
 	
 	print("==================================================")
 	print("ALL TESTS PASSED: Unified Hair, Cheek & Glasses!")

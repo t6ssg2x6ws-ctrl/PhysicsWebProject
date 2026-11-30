@@ -1,5 +1,7 @@
 extends Interactable
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @onready var crucible_light: OmniLight3D = $CrucibleLight
 @onready var forge_particles: CPUParticles3D = $ForgeParticles
 @onready var seal_orb: MeshInstance3D = $SealOrb
@@ -54,10 +56,12 @@ func get_prompt() -> String:
 
 func interact(_player: Node3D) -> void:
 	if GameManager.state == GameManager.MissionState.PARTS_COLLECTED:
+		SoundFX.play_3d(self, &"forge_seal", global_position, -2.5, 1.0, 18.0)
 		forge_particles.restart()
 		forge_particles.emitting = true
 		GameManager.forge_seal()
 	else:
+		SoundFX.play_3d(self, &"ui_click", global_position, -5.0, 1.0, 14.0)
 		GameManager.emit_signal(
 			"notification_requested",
 			"ARCANE CRUCIBLE",

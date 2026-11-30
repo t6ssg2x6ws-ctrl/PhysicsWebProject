@@ -1,6 +1,6 @@
 extends Interactable
 
-const HOUSE_NAMES := ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"]
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
 const HOUSE_INK := [Color("812434"), Color("205033"), Color("233d70"), Color("694607")]
 # The hat speaks assets/audio/hat_<house>.mp3 (or .ogg/.wav) for the house it picks.
 const VOICE_PITCH := 0.9  # below 1.0 = deeper and slower
@@ -32,12 +32,15 @@ func get_prompt() -> String:
 
 func interact(_player: Node3D) -> void:
 	if not GameManager.sorting_unlocked or GameManager.accepted_house >= 0 or GameManager.is_modal_open:
+		if not GameManager.sorting_unlocked:
+			SoundFX.play_3d(self, &"door_locked", global_position, -5.0, 1.0, 14.0)
 		return
 	GameManager.sorting_open = true
 	GameManager.is_modal_open = true
+	SoundFX.play_3d(self, &"hat_thinking", global_position, -4.5, 1.0, 16.0)
 	_pause_line.show()
 	# Pick the house first so the matching clip can play, but keep the result hidden.
-	_assigned_house = randi_range(0, HOUSE_NAMES.size() - 1)
+	_assigned_house = randi_range(0, GameManager.HOUSE_NAMES.size() - 1)
 	_hat.set_speaking(true)
 	var voice := _load_voice(_assigned_house)
 	if voice != null:
@@ -53,17 +56,18 @@ func interact(_player: Node3D) -> void:
 		return
 
 	# The audio has ended: only now reveal the house.
-	var banner_light := _banner_lights.get_node(HOUSE_NAMES[_assigned_house]) as OmniLight3D
+	var banner_light := _banner_lights.get_node(GameManager.HOUSE_NAMES[_assigned_house]) as OmniLight3D
 	banner_light.show()
-	_house_name.text = HOUSE_NAMES[_assigned_house]
+	_house_name.text = GameManager.HOUSE_NAMES[_assigned_house]
 	_house_name.add_theme_color_override("font_color", HOUSE_INK[_assigned_house])
 	_popup.show()
+	SoundFX.play_ui(self, &"hat_reveal", -4.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_accept_button.grab_focus()
 
 
 func _load_voice(house: int) -> AudioStream:
-	var base := "res://assets/audio/hat_%s" % String(HOUSE_NAMES[house]).to_lower()
+	var base := "res://assets/audio/hat_%s" % String(GameManager.HOUSE_NAMES[house]).to_lower()
 	for ext in ["mp3", "ogg", "wav"]:
 		var path := "%s.%s" % [base, ext]
 		if ResourceLoader.exists(path):
@@ -74,5 +78,6 @@ func _load_voice(house: int) -> AudioStream:
 func _accept_house() -> void:
 	if _assigned_house < 0 or not _popup.visible:
 		return
+	SoundFX.play_ui(self, &"hat_accept", -4.5)
 	_popup.hide()
 	GameManager.accept_house(_assigned_house)

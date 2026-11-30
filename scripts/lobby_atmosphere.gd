@@ -6,6 +6,7 @@ const OAK := preload("res://assets/materials/mat_oak_wood.tres")
 const PARCHMENT := preload("res://assets/materials/mat_parchment.tres")
 const LightTrail := preload("res://scripts/lobby_light_trail.gd")
 const LobbyFurnishings := preload("res://scripts/lobby_furnishings.gd")
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
 
 @onready var _candles: Array[Node3D] = [$Candle3, $Candle4, $Candle1, $Candle2]
 @onready var _banners: Array[Node3D] = [
@@ -75,9 +76,13 @@ func _awaken_hall() -> void:
 	_is_awake = true
 	_rune_path.hide()
 	_door_path.show()
+	SoundFX.play_3d(self, &"rune_activate", $LobbyRune.global_position, -2.5, 1.0, 20.0)
 	var sequence := create_tween()
 	for i in range(_candles.size()):
 		sequence.tween_callback(_set_candle_lit.bind(_candles[i], true))
+		sequence.tween_callback(
+			SoundFX.play_3d.bind(self, &"candle_light", _candles[i].global_position, -7.0, 0.94 + i * 0.05, 16.0)
+		)
 		var glow := _banner_lights[i]
 		sequence.tween_property(glow, "light_energy", 2.7, 0.15)
 		sequence.tween_property(glow, "light_energy", 0.5, 0.32).set_delay(0.12)
@@ -92,6 +97,7 @@ func _open_passage() -> void:
 		$Chandelier.get_node("Flame%d" % i).show()
 	_sealed_crest.hide()
 	_ward_light.hide()
+	SoundFX.play_3d(self, &"hall_awaken", Vector3(0, 2.2, 4.5), -2.5, 1.0, 24.0)
 	awakened.emit()
 
 

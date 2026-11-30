@@ -159,7 +159,9 @@ func _add_face(surface: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, z: floa
 
 
 func _add_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
-	var vertices := [a, b, c] if (c - a).cross(b - a).dot(normal) > 0 else [a, c, b]
+	var vertices: Array[Vector3] = [a, b, c]
+	if (c - a).cross(b - a).dot(normal) <= 0.0:
+		vertices = [a, c, b]
 	for vertex: Vector3 in vertices:
 		surface.set_normal(normal)
 		surface.set_uv(Vector2(vertex.x + vertex.z, -vertex.y + vertex.z) * 0.48)

@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @export var walk_speed: float = 4.3
 @export var sprint_speed: float = 6.7
 @export var jump_velocity: float = 4.4
@@ -24,6 +26,10 @@ var shake_intensity: float = 0.0
 var shake_timer: float = 0.0
 var base_cam_pos: Vector3
 var base_wand_pos: Vector3
+var _last_step_phase: int = 0
+var _was_on_floor: bool = true
+var _fall_speed: float = 0.0
+var _lumos_ready: bool = false
 
 signal interactable_changed(prompt: String)
 signal lumos_toggled(enabled: bool)
@@ -35,6 +41,7 @@ func _ready() -> void:
 	base_cam_pos = camera.position
 	base_wand_pos = wand_pivot.position
 	_apply_lumos_state(false)
+	_lumos_ready = true
 	GameManager.camera_shake_requested.connect(_on_camera_shake_requested)
 
 
@@ -67,8 +74,10 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+		_fall_speed = maxf(_fall_speed, -velocity.y)
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
+		SoundFX.play_ui(self, &"jump", -12.0, randf_range(0.94, 1.06))
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -84,6 +93,13 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, decel * delta)
 
 	move_and_slide()
+	var on_floor_now := is_on_floor()
+	if not _was_on_floor and on_floor_now and _fall_speed > 2.2:
+		SoundFX.play_ui(self, &"land", clampf(-13.0 + _fall_speed * 0.6, -13.0, -5.0), randf_range(0.92, 1.04))
+		_fall_speed = 0.0
+	elif on_floor_now:
+		_fall_speed = 0.0
+	_was_on_floor = on_floor_now
 	_update_head_bob_and_shake(delta)
 	_update_interact_ray()
 
@@ -92,8 +108,14 @@ func _update_head_bob_and_shake(delta: float) -> void:
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	if is_on_floor() and horiz_speed > 0.2:
 		bob_time += delta * horiz_speed * bob_frequency
+		var step_phase := int(floor(bob_time / PI))
+		if horiz_speed > 0.8 and step_phase != _last_step_phase:
+			_last_step_phase = step_phase
+			var sprinting := horiz_speed > walk_speed + 0.6
+			SoundFX.play_ui(self, &"step", -14.0 if sprinting else -17.5, randf_range(0.90, 1.12))
 	else:
 		bob_time = 0.0
+		_last_step_phase = 0
 
 	var bob_offset := Vector3(
 		cos(bob_time * 0.5) * bob_amplitude * 0.5,
@@ -152,4 +174,6 @@ func _apply_lumos_state(enabled: bool) -> void:
 	if mat is StandardMaterial3D:
 		mat.emission_enabled = enabled
 		mat.emission_energy_multiplier = 4.5 if enabled else 0.0
+	if _lumos_ready:
+		SoundFX.play_ui(self, &"lumos_on" if enabled else &"lumos_off", -8.0 if enabled else -10.0)
 	emit_signal("lumos_toggled", lumos_on)

@@ -7,6 +7,13 @@ extends Control
 ## - Right side: Dynamic House wax-seal stamp that updates live with House colors and emblem
 ## - Bottom: Navigation and card export/download
 
+signal edit_character_requested
+signal enter_hogwarts_requested
+
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
+@export var embedded_mode: bool = false
+
 @onready var character: CozyCharacter = $CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer/SubViewport/Character
 @onready var line_name: LineEdit = %LineName
 @onready var line_roll: LineEdit = %LineRoll
@@ -19,12 +26,19 @@ extends Control
 @onready var backdrop: ColorRect = $DarkBackdrop
 @onready var house_tint: ColorRect = $HouseTint
 @onready var gold_frame: Panel = $CardContainer/CardBundle/GoldFrame
+@onready var house_heading: Label = $CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/Label
 
-# House Buttons
+# House Buttons & Sorted Crest
+@onready var house_grid: GridContainer = %HouseGrid
 @onready var btn_gryffindor: Button = %BtnGryffindor
 @onready var btn_slytherin: Button = %BtnSlytherin
 @onready var btn_ravenclaw: Button = %BtnRavenclaw
 @onready var btn_hufflepuff: Button = %BtnHufflepuff
+@onready var sorted_house_crest: PanelContainer = %SortedHouseCrest
+@onready var sorted_crest_emblem: Label = %SortedCrestEmblem
+@onready var sorted_crest_house: Label = %SortedCrestHouse
+@onready var sorted_crest_motto: Label = %SortedCrestMotto
+@onready var sorted_crest_note: Label = %SortedCrestNote
 
 # Stamp UI
 @onready var stamp_panel: PanelContainer = %StampPanel
@@ -40,6 +54,7 @@ extends Control
 
 var selected_house: String = "Gryffindor"
 var current_dob_value: String = ""
+var house_locked: bool = false
 
 const HOUSE_THEMES = {
 	"Gryffindor": {
@@ -76,9 +91,15 @@ func _ready() -> void:
 	_setup_character()
 	_ensure_issue_date()
 	_load_existing_student_data()
+	_apply_sorting_hat_house_lock()
 	_connect_inputs()
 	_update_house_selection(selected_house, false)
 	_setup_styling()
+
+func _input(event: InputEvent) -> void:
+	if date_picker.visible and event.is_action_pressed("pause"):
+		date_picker.hide_calendar()
+		get_viewport().set_input_as_handled()
 
 func _setup_character() -> void:
 	if CustomizationManager and character:
@@ -98,6 +119,30 @@ func _load_existing_student_data() -> void:
 	else:
 		selected_house = "Gryffindor"
 
+func _apply_sorting_hat_house_lock() -> void:
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and gm.has_method("get_accepted_house_name"):
+		var hat_house: String = gm.get_accepted_house_name()
+		if not hat_house.is_empty():
+			lock_house(hat_house)
+
+func lock_house(house_name: String) -> void:
+	if not HOUSE_THEMES.has(house_name):
+		return
+	house_locked = true
+	selected_house = house_name
+	CustomizationManager.current_data.house = house_name
+	for btn in [btn_gryffindor, btn_slytherin, btn_ravenclaw, btn_hufflepuff]:
+		btn.disabled = true
+		btn.tooltip_text = "Assigned by the Sorting Hat"
+	if is_instance_valid(house_grid):
+		house_grid.visible = false
+	if is_instance_valid(sorted_house_crest):
+		sorted_house_crest.visible = true
+	if is_instance_valid(house_heading):
+		house_heading.text = "SORTED HOUSE CREST"
+	_update_house_selection(selected_house, false)
+
 func _connect_inputs() -> void:
 	btn_gryffindor.pressed.connect(func(): _select_house("Gryffindor"))
 	btn_slytherin.pressed.connect(func(): _select_house("Slytherin"))
@@ -116,6 +161,7 @@ func _connect_inputs() -> void:
 	line_roll.text_changed.connect(_save_fields_to_manager)
 
 func _on_dob_button_pressed() -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.0)
 	if date_picker.has_method("open_calendar"):
 		date_picker.open_calendar(current_dob_value)
 	else:
@@ -128,11 +174,15 @@ func _on_date_picked(formatted_date: String) -> void:
 
 func _update_dob_button_text() -> void:
 	if current_dob_value.is_empty():
-		btn_dob.text = "📅 Click to select Date of Birth..."
+		btn_dob.text = "Select Date of Birth..."
 		btn_dob.add_theme_color_override("font_color", Color(0.55, 0.48, 0.42))
+		btn_dob.add_theme_color_override("font_hover_color", Color(0.38, 0.30, 0.24))
+		btn_dob.add_theme_color_override("font_pressed_color", Color(0.38, 0.30, 0.24))
 	else:
-		btn_dob.text = "📅 %s" % current_dob_value
+		btn_dob.text = current_dob_value
 		btn_dob.add_theme_color_override("font_color", Color(0.20, 0.15, 0.12))
+		btn_dob.add_theme_color_override("font_hover_color", Color(0.14, 0.08, 0.04))
+		btn_dob.add_theme_color_override("font_pressed_color", Color(0.14, 0.08, 0.04))
 
 func _ensure_issue_date() -> void:
 	var d = CustomizationManager.current_data
@@ -143,6 +193,9 @@ func _ensure_issue_date() -> void:
 	CustomizationManager.customization_changed.emit(d)
 
 func _select_house(h: String) -> void:
+	if house_locked:
+		return
+	SoundFX.play_ui(self, &"stamp_seal", -6.0)
 	selected_house = h
 	_save_fields_to_manager()
 	_update_house_selection(h, true)
@@ -163,6 +216,23 @@ func _update_house_selection(house_name: String, animate: bool = true) -> void:
 	_style_house_button(btn_slytherin, "Slytherin", house_name == "Slytherin")
 	_style_house_button(btn_ravenclaw, "Ravenclaw", house_name == "Ravenclaw")
 	_style_house_button(btn_hufflepuff, "Hufflepuff", house_name == "Hufflepuff")
+
+	if is_instance_valid(sorted_house_crest):
+		var crest_sb := StyleBoxFlat.new()
+		crest_sb.bg_color = theme_data.primary
+		crest_sb.set_corner_radius_all(5)
+		crest_sb.set_border_width_all(2)
+		crest_sb.border_color = theme_data.accent
+		crest_sb.shadow_color = Color(theme_data.accent.r, theme_data.accent.g, theme_data.accent.b, 0.35)
+		crest_sb.shadow_size = 6
+		sorted_house_crest.add_theme_stylebox_override("panel", crest_sb)
+		var crest_text: Color = theme_data.accent.lightened(0.15)
+		sorted_crest_emblem.text = theme_data.emblem
+		sorted_crest_house.text = house_name.to_upper()
+		sorted_crest_house.add_theme_color_override("font_color", crest_text)
+		sorted_crest_motto.text = theme_data.motto
+		sorted_crest_motto.add_theme_color_override("font_color", crest_text)
+		sorted_crest_note.add_theme_color_override("font_color", Color(crest_text.r, crest_text.g, crest_text.b, 0.85))
 	
 	stamp_house_name.text = house_name.to_upper()
 	stamp_house_name.add_theme_color_override("font_color", theme_data.accent)
@@ -217,42 +287,64 @@ func _style_house_button(btn: Button, h_name: String, is_selected: bool) -> void
 		sb.border_color = t.accent
 		sb.shadow_size = 6
 		sb.shadow_color = Color(t.accent.r, t.accent.g, t.accent.b, 0.35)
-		btn.add_theme_color_override("font_color", t.accent.lightened(0.15))
+		var text_col: Color = t.accent.lightened(0.15)
+		btn.add_theme_color_override("font_color", text_col)
+		btn.add_theme_color_override("font_hover_color", text_col)
+		btn.add_theme_color_override("font_pressed_color", text_col)
+		btn.add_theme_color_override("font_disabled_color", text_col)
 	else:
-		sb.bg_color = Color(0.93, 0.84, 0.62, 0.42)
+		sb.bg_color = Color(0.88, 0.80, 0.62, 0.25) if house_locked else Color(0.93, 0.84, 0.62, 0.42)
 		sb.set_border_width_all(1)
-		sb.border_color = Color(0.42, 0.28, 0.12, 0.55)
-		btn.add_theme_color_override("font_color", Color(0.28, 0.16, 0.08))
+		sb.border_color = Color(0.42, 0.28, 0.12, 0.30 if house_locked else 0.55)
+		var ink_col := Color(0.32, 0.20, 0.10, 0.45) if house_locked else Color(0.28, 0.16, 0.08)
+		btn.add_theme_color_override("font_color", ink_col)
+		btn.add_theme_color_override("font_hover_color", ink_col)
+		btn.add_theme_color_override("font_pressed_color", ink_col)
+		btn.add_theme_color_override("font_disabled_color", ink_col)
 	
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_stylebox_override("hover", sb)
 	btn.add_theme_stylebox_override("pressed", sb)
+	btn.add_theme_stylebox_override("disabled", sb)
 
 func _on_back_pressed() -> void:
+	SoundFX.play_ui(self, &"ui_back", -7.5)
 	_save_fields_to_manager()
 	CustomizationManager.save_current_character()
-	CustomizationManager.transition_to_customizer()
+	if embedded_mode:
+		edit_character_requested.emit()
+	else:
+		CustomizationManager.transition_to_customizer()
 
 func _on_enter_pressed() -> void:
+	SoundFX.play_ui(self, &"ui_confirm", -6.5)
 	_save_fields_to_manager()
 	CustomizationManager.save_current_character()
-	CustomizationManager.transition_to_game()
+	if embedded_mode:
+		enter_hogwarts_requested.emit()
+	else:
+		CustomizationManager.transition_to_game()
 
 func _on_download_pressed() -> void:
+	SoundFX.play_ui(self, &"stamp_seal", -6.0)
 	_save_fields_to_manager()
 	CustomizationManager.save_current_character()
-	
+	var actions_row := $CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions as Control
+	if is_instance_valid(actions_row):
+		actions_row.visible = false
 	await get_tree().process_frame
 	var image = get_viewport().get_texture().get_image()
+	if is_instance_valid(actions_row):
+		actions_row.visible = true
 	if image:
 		var save_path = "user://hogwarts_id_card.png"
 		var err = image.save_png(save_path)
 		if err == OK:
-			_show_toast("✓ Saved ID Card to user://hogwarts_id_card.png!")
+			_show_toast("Saved ID Card to user://hogwarts_id_card.png")
 		else:
-			_show_toast("Card exported successfully!")
+			_show_toast("Card exported successfully.")
 	else:
-		_show_toast("Export completed!")
+		_show_toast("Export completed.")
 
 func _show_toast(msg: String) -> void:
 	toast_label.text = msg
@@ -278,6 +370,8 @@ func _setup_styling() -> void:
 	btn_enter.add_theme_stylebox_override("hover", sb_enter)
 	btn_enter.add_theme_stylebox_override("pressed", sb_enter)
 	btn_enter.add_theme_color_override("font_color", Color(0.96, 0.88, 0.58))
+	btn_enter.add_theme_color_override("font_hover_color", Color(1.0, 0.94, 0.70))
+	btn_enter.add_theme_color_override("font_pressed_color", Color(0.96, 0.88, 0.58))
 	
 	var sb_back = StyleBoxFlat.new()
 	sb_back.bg_color = Color(0.90, 0.80, 0.58, 0.55)
@@ -292,12 +386,16 @@ func _setup_styling() -> void:
 	btn_back.add_theme_stylebox_override("hover", sb_back)
 	btn_back.add_theme_stylebox_override("pressed", sb_back)
 	btn_back.add_theme_color_override("font_color", Color(0.28, 0.14, 0.06))
+	btn_back.add_theme_color_override("font_hover_color", Color(0.18, 0.08, 0.03))
+	btn_back.add_theme_color_override("font_pressed_color", Color(0.18, 0.08, 0.03))
 	
 	var sb_dl = sb_back.duplicate() as StyleBoxFlat
 	btn_download.add_theme_stylebox_override("normal", sb_dl)
 	btn_download.add_theme_stylebox_override("hover", sb_dl)
 	btn_download.add_theme_stylebox_override("pressed", sb_dl)
 	btn_download.add_theme_color_override("font_color", Color(0.28, 0.14, 0.06))
+	btn_download.add_theme_color_override("font_hover_color", Color(0.18, 0.08, 0.03))
+	btn_download.add_theme_color_override("font_pressed_color", Color(0.18, 0.08, 0.03))
 	
 	var sb_dob = StyleBoxFlat.new()
 	sb_dob.bg_color = Color(0.96, 0.90, 0.72, 0.28)

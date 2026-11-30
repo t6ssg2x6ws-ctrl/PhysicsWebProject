@@ -1,6 +1,7 @@
 extends Interactable
 
 const GrandLobbyPortal := preload("res://scripts/grand_lobby_portal.gd")
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
 
 @export var requires_hall_rune := false
 @export var use_grand_portal := false
@@ -61,7 +62,9 @@ func get_prompt() -> String:
 func interact(_player: Node3D) -> void:
 	match GameManager.state:
 		GameManager.MissionState.EXPLORING_ROOM1:
-			if not requires_hall_rune:
+			if requires_hall_rune:
+				SoundFX.play_3d(self, &"door_locked", global_position, -6.0, 1.0, 16.0)
+			else:
 				_toggle_door()
 		GameManager.MissionState.DOOR_FIXED:
 			_toggle_door()
@@ -99,12 +102,15 @@ func open_from_hall_rune() -> void:
 	requires_hall_rune = false
 	_update_lock_visuals(Color("f2c252"), 0.7)
 	is_open = true
+	SoundFX.play_3d(self, &"door_unlock", global_position, -3.0, 1.0, 22.0)
+	SoundFX.play_3d(self, &"door_open", global_position, -4.0, 0.92, 22.0)
 	_tween_door_angle(95.0, 1.15, Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 
 
 func _toggle_door() -> void:
 	is_open = not is_open
 	var target_deg := 95.0 if is_open else 0.0
+	SoundFX.play_3d(self, &"door_open" if is_open else &"door_close", global_position, -4.0, 1.0, 18.0)
 	_tween_door_angle(target_deg, 0.75, Tween.TRANS_CUBIC, Tween.EASE_OUT)
 
 
@@ -117,6 +123,7 @@ func slam_and_break_lock() -> void:
 	spark_particles.restart()
 	spark_particles.emitting = true
 	_update_lock_visuals(Color("d41c19"), 1.0)
+	SoundFX.play_3d(self, &"door_slam", global_position, -1.0, 0.95, 24.0)
 	GameManager.emit_signal("camera_shake_requested", 0.13, 0.45)
 	GameManager.trigger_room2_lockdown()
 
@@ -126,6 +133,8 @@ func _repair_and_open_door() -> void:
 	repair_particles.restart()
 	repair_particles.emitting = true
 	_update_lock_visuals(Color(0.35, 0.96, 0.58), 1.6)
+	SoundFX.play_3d(self, &"reparo", global_position, -2.0, 1.0, 22.0)
+	SoundFX.play_3d(self, &"door_open", global_position, -5.0, 0.96, 20.0)
 	GameManager.emit_signal("camera_shake_requested", 0.05, 0.25)
 	GameManager.complete_door_repair()
 	is_open = true
@@ -135,6 +144,7 @@ func _repair_and_open_door() -> void:
 func _rattle_locked_door() -> void:
 	if door_tween != null and door_tween.is_running():
 		return
+	SoundFX.play_3d(self, &"door_locked", global_position, -4.0, 0.95, 16.0)
 	spark_particles.restart()
 	spark_particles.emitting = true
 	door_tween = create_tween()

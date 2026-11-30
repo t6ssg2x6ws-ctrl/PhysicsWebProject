@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
-[ext_resource type="Theme" path="res://assets/materials/keypad_theme.tres" id="3_theme"]
+[ext_resource type="Theme" path="res://assets/materials/wizard_ui_theme.tres" id="3_theme"]
 [ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="2_scroll"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_parchment_modal"]
@@ -119,7 +119,7 @@ offset_top = 24.0
 offset_right = 444.0
 offset_bottom = 120.0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
+theme_override_styles/panel = ExtResource("2_scroll")
 
 [node name="Margin" type="MarginContainer" parent="Root/MissionPanel"]
 layout_mode = 2
@@ -134,13 +134,13 @@ theme_override_constants/separation = 9
 
 [node name="Header" type="Label" parent="Root/MissionPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.75, 0.34, 1)
+theme_override_colors/font_color = Color(0.45, 0.04, 0.06, 1)
 theme_override_font_sizes/font_size = 27
-text = "CHAMBER OBJECTIVE"
+text = "Chamber Objective"
 
 [node name="ObjectiveLabel" type="Label" parent="Root/MissionPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
+theme_override_colors/font_color = Color(0.22, 0.15, 0.105, 1)
 theme_override_font_sizes/font_size = 19
 text = "Explore the Candlelit Antechamber."
 autowrap_mode = 3
@@ -164,7 +164,7 @@ offset_bottom = -90.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
+theme_override_styles/panel = ExtResource("2_scroll")
 
 [node name="Margin" type="MarginContainer" parent="Root/ControlsPanel"]
 layout_mode = 2
@@ -177,7 +177,7 @@ theme_override_constants/separation = 6
 
 [node name="ControlsHeading" type="Label" parent="Root/ControlsPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.75, 0.34, 1)
+theme_override_colors/font_color = Color(0.45, 0.04, 0.06, 1)
 theme_override_font_sizes/font_size = 25
 text = "Exploration Controls"
 
@@ -446,6 +446,18 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Resume"
+
+[node name="NamecardButton" type="Button" parent="Root/PauseOverlay/Panel/Margin/VBox"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "View Student Namecard"
+
+[node name="SkipMissionButton" type="Button" parent="Root/PauseOverlay/Panel/Margin/VBox"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Skip Mission (Test)"
 
 [node name="RestartButton" type="Button" parent="Root/PauseOverlay/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 40)

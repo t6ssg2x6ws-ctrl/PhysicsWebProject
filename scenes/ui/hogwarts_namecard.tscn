@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hogwarts_namecard.gd" id="1_card"]
 [ext_resource type="PackedScene" path="res://scenes/character/character.tscn" id="2_char"]
@@ -313,6 +313,7 @@ layout_mode = 2
 stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer"]
+own_world_3d = true
 handle_input_locally = false
 size = Vector2i(226, 318)
 render_target_update_mode = 3
@@ -359,6 +360,7 @@ text = "STUDENT FULL NAME"
 [node name="LineName" type="LineEdit" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/NameField"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
 theme_override_colors/font_color = Color(0.16, 0.08, 0.04, 1)
 theme_override_colors/font_placeholder_color = Color(0.50, 0.40, 0.28, 1)
 theme_override_fonts/font = ExtResource("8_crimson")
@@ -385,6 +387,7 @@ text = "STUDENT ROLL NO."
 [node name="LineRoll" type="LineEdit" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo/RollField"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
 theme_override_colors/font_color = Color(0.16, 0.08, 0.04, 1)
 theme_override_colors/font_placeholder_color = Color(0.50, 0.40, 0.28, 1)
 theme_override_fonts/font = ExtResource("8_crimson")
@@ -410,7 +413,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("8_crimson")
 theme_override_font_sizes/font_size = 14
-text = "📅 Click to select Date of Birth..."
+text = "Select Date of Birth..."
 alignment = 0
 
 [node name="ValidityRow" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection"]
@@ -477,6 +480,7 @@ theme_override_font_sizes/font_size = 11
 text = "HOUSE AFFILIATION"
 
 [node name="HouseGrid" type="GridContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 8
@@ -517,6 +521,57 @@ focus_mode = 0
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
 theme_override_font_sizes/font_size = 13
 text = "🦡  Hufflepuff"
+
+[node name="SortedHouseCrest" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="CrestMargin" type="MarginContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="CrestRow" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SortedCrestEmblem" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "🦁"
+vertical_alignment = 1
+
+[node name="CrestMeta" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SortedCrestHouse" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
+theme_override_font_sizes/font_size = 18
+text = "GRYFFINDOR"
+
+[node name="SortedCrestMotto" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_crimson")
+theme_override_font_sizes/font_size = 13
+text = "BRAVERY • VALOUR"
+
+[node name="SortedCrestNote" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_crimson")
+theme_override_font_sizes/font_size = 11
+text = "Assigned by the Sorting Hat"
 
 [node name="RightStampArea" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content"]
 custom_minimum_size = Vector2(200, 0)
@@ -605,7 +660,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
 theme_override_font_sizes/font_size = 13
-text = "Download ID Card 📸"
+text = "Save ID Card"
 
 [node name="BtnEnter" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions"]
 unique_name_in_owner = true
@@ -613,7 +668,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
 theme_override_font_sizes/font_size = 13
-text = "Enter Hogwarts 🏰"
+text = "Enter Hogwarts"
 
 [node name="Filigree" type="Control" parent="CardContainer/CardBundle"]
 layout_mode = 1

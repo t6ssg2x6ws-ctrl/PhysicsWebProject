@@ -20,8 +20,13 @@ signal mission_station_interacted(station_id: String, step_number: int, station_
 signal wand_trial_visibility_changed(open: bool)
 signal wand_trial_result_accepted(result: Dictionary)
 signal sorting_progress_changed
+signal namecard_visibility_changed(open: bool)
+signal namecard_open_requested
+signal skip_mission_requested
+signal trial_overlay_visibility_changed(open: bool)
 
 const TOTAL_PARTS := 3
+const HOUSE_NAMES := ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"]
 
 var state: MissionState = MissionState.EXPLORING_ROOM1
 var collected_parts: Array[String] = []
@@ -30,6 +35,10 @@ var wand_trial_open: bool = false
 var sorting_unlocked := false
 var sorting_open := false
 var accepted_house := -1
+var mission_completed := false
+var namecard_open := false
+var trial_overlay_open := false
+var pending_skip_mission := false
 var _wand_trial_result: Dictionary = {}
 var _wand_trial_result_accepted := false
 
@@ -68,10 +77,15 @@ func reset_game() -> void:
 	sorting_unlocked = false
 	sorting_open = false
 	accepted_house = -1
+	mission_completed = false
 	_wand_trial_result.clear()
 	_wand_trial_result_accepted = false
 	if wand_trial_open:
 		set_wand_trial_open(false)
+	if namecard_open:
+		set_namecard_open(false)
+	if trial_overlay_open:
+		set_trial_overlay_open(false)
 	emit_signal("state_changed", state)
 	emit_signal("quest_progress_changed", 0, TOTAL_PARTS)
 
@@ -81,6 +95,72 @@ func set_wand_trial_open(open: bool) -> void:
 	is_modal_open = open
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED)
 	wand_trial_visibility_changed.emit(open)
+
+
+func set_trial_overlay_open(open: bool, show_cursor: bool = true) -> void:
+	trial_overlay_open = open
+	is_modal_open = open
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if (open and show_cursor) else Input.MOUSE_MODE_CAPTURED)
+	trial_overlay_visibility_changed.emit(open)
+
+
+func set_namecard_open(open: bool) -> void:
+	namecard_open = open
+	is_modal_open = open
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED)
+	namecard_visibility_changed.emit(open)
+
+
+func request_namecard_open() -> void:
+	if accepted_house < 0:
+		return
+	namecard_open_requested.emit()
+
+
+func queue_skip_mission_on_load() -> void:
+	pending_skip_mission = true
+
+
+func consume_pending_skip_mission() -> bool:
+	var should_skip := pending_skip_mission
+	pending_skip_mission = false
+	return should_skip
+
+
+func request_skip_mission() -> void:
+	if accepted_house >= 0:
+		return
+	skip_mission_requested.emit()
+
+
+func skip_to_sorting() -> void:
+	if accepted_house >= 0:
+		return
+	if wand_trial_open:
+		set_wand_trial_open(false)
+	if trial_overlay_open:
+		set_trial_overlay_open(false)
+	if state == MissionState.TRAPPED_IN_ROOM2 and is_modal_open:
+		close_mission_modal()
+	is_modal_open = false
+	state = MissionState.MISSION_ACTIVE
+	sorting_unlocked = true
+	emit_signal("state_changed", state)
+	sorting_progress_changed.emit()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func mark_mission_completed() -> void:
+	if mission_completed:
+		return
+	mission_completed = true
+	sorting_progress_changed.emit()
+
+
+func get_accepted_house_name() -> String:
+	if accepted_house < 0 or accepted_house >= HOUSE_NAMES.size():
+		return ""
+	return HOUSE_NAMES[accepted_house]
 
 
 func record_wand_trial_result(result: Dictionary) -> void:
@@ -208,6 +288,8 @@ func complete_door_repair() -> void:
 
 
 func get_objective_text() -> String:
+	if mission_completed:
+		return "Mission Complete! Welcome to %s — view your Namecard anytime from Pause [Esc]." % get_accepted_house_name()
 	if accepted_house >= 0:
 		return "Take the return door beside the dais to the lobby."
 	if sorting_unlocked:

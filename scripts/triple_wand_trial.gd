@@ -7,8 +7,13 @@ enum TrialState { READY, PLAYING, COMPLETED }
 const TrialHUD := preload("res://scripts/triple_wand_hud.gd")
 const TrialScore := preload("res://scripts/triple_wand_score.gd")
 const TrialClues := preload("res://scripts/triple_wand_clues.gd")
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+const WIZARD_SERIF := preload("res://assets/materials/wizard_serif.tres")
+const BRASS_MATERIAL := preload("res://assets/materials/mat_aged_brass.tres")
+const SLATE_MATERIAL := preload("res://assets/materials/mat_dark_slate.tres")
 const WAND_COUNT := 3
 const GOLD := Color("ffc66a")
+const EMERALD_GOLD := Color("9ef5aa")
 const MAX_VOLTAGE := 5.0
 const MIN_TARGET_TENTHS := 5
 const MAX_TARGET_TENTHS := 45
@@ -39,7 +44,10 @@ var _drag_voltage := 0.0
 var _knobs: Array[MeshInstance3D] = []
 var _dial_bases: Array[Basis] = []
 var _wand_materials: Array[StandardMaterial3D] = []
+var _tip_materials: Array[StandardMaterial3D] = []
 var _led_materials: Array[StandardMaterial3D] = []
+var _conduit_materials: Array[StandardMaterial3D] = []
+var _selection_rings: Array[MeshInstance3D] = []
 var _lights: Array[OmniLight3D] = []
 var _sparks: Array[CPUParticles3D] = []
 var _wand_tweens: Array[Tween] = [null, null, null]
@@ -48,6 +56,7 @@ var _success_tween: Tween
 var _chime: AudioStreamPlayer
 var _previous_camera: Camera3D
 var _hud: TrialHUD
+var _last_dial_tick_usec: int = 0
 
 
 func _ready() -> void:
@@ -66,6 +75,9 @@ func _ready() -> void:
 		_dial_bases.append(plate.basis.orthonormalized())
 		_wand_materials.append(_copy_material(wand))
 		_led_materials.append(_copy_material(led))
+		var tip := wand.get_node_or_null("TipCrystal") as MeshInstance3D
+		_tip_materials.append(_copy_material(tip) if tip else null)
+		_build_dial_details(plate, wand)
 		var light := OmniLight3D.new()
 		light.position = led.position + Vector3.UP * 0.08
 		light.light_color = GOLD
@@ -75,18 +87,117 @@ func _ready() -> void:
 		_lights.append(light)
 		_sparks.append(_make_sparks(wand.position, false))
 	_burst = _make_sparks(Vector3(0.0, 1.03, 0.1), true)
-	if calibration_sound:
-		_chime = AudioStreamPlayer.new()
-		_chime.stream = calibration_sound
-		_chime.volume_db = -12.0
-		add_child(_chime)
+	_chime = AudioStreamPlayer.new()
+	_chime.stream = calibration_sound if calibration_sound else _make_chime_stream()
+	_chime.volume_db = -12.0
+	add_child(_chime)
 	_hud = TrialHUD.new()
 	add_child(_hud)
+	_hud.configure_trial(tolerance_volts, fast_time)
 	_hud.start_requested.connect(_start_attempt)
 	_hud.back_requested.connect(_close_trial)
 	_hud.continue_requested.connect(_accept_result)
+	_hud.wand_selected.connect(_select_wand)
+	_hud.voltage_stepped.connect(_step_voltage)
 	_prepare_attempt()
 	_hud.hide()
+
+
+func _build_dial_details(plate: MeshInstance3D, wand: MeshInstance3D) -> void:
+	# Recessed dark slate dial face inside the brass plate so ticks read clearly.
+	var face := MeshInstance3D.new()
+	face.layers = 3
+	var face_mesh := CylinderMesh.new()
+	face_mesh.top_radius = 0.112
+	face_mesh.bottom_radius = 0.112
+	face_mesh.height = 0.004
+	face.mesh = face_mesh
+	face.material_override = SLATE_MATERIAL
+	face.position = Vector3(0.0, 0.013, 0.0)
+	plate.add_child(face)
+
+	var bezel := MeshInstance3D.new()
+	bezel.layers = 3
+	var bezel_mesh := TorusMesh.new()
+	bezel_mesh.inner_radius = 0.122
+	bezel_mesh.outer_radius = 0.136
+	bezel.mesh = bezel_mesh
+	bezel.material_override = BRASS_MATERIAL
+	bezel.position = Vector3(0.0, 0.012, 0.0)
+	plate.add_child(bezel)
+
+	var ring := MeshInstance3D.new()
+	ring.layers = 3
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.142
+	ring_mesh.outer_radius = 0.155
+	ring.mesh = ring_mesh
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = GOLD
+	ring_mat.emission_enabled = true
+	ring_mat.emission = GOLD
+	ring_mat.emission_energy_multiplier = 2.2
+	ring.material_override = ring_mat
+	ring.position = Vector3(0.0, 0.013, 0.0)
+	ring.visible = false
+	plate.add_child(ring)
+	_selection_rings.append(ring)
+
+	for step in range(11):
+		var volts := step * 0.5
+		var angle_deg := lerpf(135.0, -135.0, volts / MAX_VOLTAGE)
+		var rad := deg_to_rad(angle_deg)
+		var dir := Vector3(-sin(rad), 0.0, -cos(rad))
+		var major := step % 2 == 0
+		var tick := MeshInstance3D.new()
+		tick.layers = 3
+		var tick_mesh := BoxMesh.new()
+		tick_mesh.size = Vector3(0.006 if major else 0.004, 0.004, 0.024 if major else 0.014)
+		tick.mesh = tick_mesh
+		tick.material_override = BRASS_MATERIAL
+		tick.position = dir * (0.095 if major else 0.098) + Vector3(0.0, 0.015, 0.0)
+		tick.rotation.y = rad
+		plate.add_child(tick)
+
+		if major:
+			var digit := Label3D.new()
+			digit.layers = 3
+			digit.text = str(roundi(volts))
+			digit.font = WIZARD_SERIF
+			digit.font_size = 24
+			digit.pixel_size = 0.00125
+			digit.outline_size = 4
+			digit.modulate = Color(1.0, 0.88, 0.58, 1.0)
+			digit.position = dir * 0.129 + Vector3(0.0, 0.018, 0.0)
+			digit.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+			plate.add_child(digit)
+
+	# Inlaid rune conduit linking the dial to its lamp and wand cradle.
+	var conduit_mat := StandardMaterial3D.new()
+	conduit_mat.albedo_color = Color("5a4424")
+	conduit_mat.metallic = 0.65
+	conduit_mat.roughness = 0.42
+	conduit_mat.emission = GOLD
+	conduit_mat.emission_enabled = false
+	_conduit_materials.append(conduit_mat)
+
+	var upper_strip := MeshInstance3D.new()
+	upper_strip.layers = 3
+	var upper_mesh := BoxMesh.new()
+	upper_mesh.size = Vector3(0.014, 0.006, 0.13)
+	upper_strip.mesh = upper_mesh
+	upper_strip.material_override = conduit_mat
+	upper_strip.position = Vector3(0.0, 0.012, -0.14)
+	plate.add_child(upper_strip)
+
+	var lower_strip := MeshInstance3D.new()
+	lower_strip.layers = 3
+	var lower_mesh := BoxMesh.new()
+	lower_mesh.size = Vector3(0.014, 0.006, 0.14)
+	lower_strip.mesh = lower_mesh
+	lower_strip.material_override = conduit_mat
+	lower_strip.position = Vector3(wand.position.x, 0.896, 0.16)
+	add_child(lower_strip)
 
 
 func get_prompt() -> String:
@@ -105,11 +216,13 @@ func interact(player: Node3D) -> void:
 	_previous_camera = get_viewport().get_camera_3d()
 	booth_camera.make_current()
 	GameManager.set_wand_trial_open(true)
+	SoundFX.play_ui(self, &"ui_modal", -7.0)
 	_hud.show()
 	if trial_state == TrialState.COMPLETED:
 		_hud.show_completion(_result, true)
 		return
 	_hud.show_instructions()
+	_refresh_progress()
 	GameManager.mission_station_interacted.emit(station_id, step_number, station_title)
 
 
@@ -176,6 +289,7 @@ func _start_attempt() -> void:
 	_started_usec = Time.get_ticks_usec()
 	trial_state = TrialState.PLAYING
 	console_downlight.show()
+	SoundFX.play_ui(self, &"wand_start", -6.0)
 	_hud.show_playing()
 	_evaluate_calibration()
 
@@ -185,10 +299,34 @@ func _elapsed_seconds() -> float:
 	return float(Time.get_ticks_usec() - _started_usec) / 1_000_000.0
 
 
+func _select_wand(index: int) -> void:
+	if trial_state != TrialState.PLAYING or get_tree().paused:
+		return
+	if index < 0 or index >= WAND_COUNT:
+		return
+	_selected = index
+	_dragging = false
+	_refresh_progress()
+
+
+func _step_voltage(index: int, delta: float) -> void:
+	if trial_state != TrialState.PLAYING or get_tree().paused:
+		return
+	if index < 0 or index >= WAND_COUNT:
+		return
+	_set_voltage(index, _voltages[index] + delta)
+
+
 func _set_voltage(index: int, volts: float) -> void:
 	if trial_state != TrialState.PLAYING or get_tree().paused:
 		return
-	_voltages[index] = snappedf(clampf(volts, 0.0, MAX_VOLTAGE), 0.01)
+	var next_volts := snappedf(clampf(volts, 0.0, MAX_VOLTAGE), 0.01)
+	if not is_equal_approx(_voltages[index], next_volts):
+		var now_usec := Time.get_ticks_usec()
+		if now_usec - _last_dial_tick_usec >= 55_000:
+			_last_dial_tick_usec = now_usec
+			SoundFX.play_ui(self, &"dial_tick", -11.0, 0.92 + (next_volts / MAX_VOLTAGE) * 0.24)
+	_voltages[index] = next_volts
 	_update_knob(index)
 	_evaluate_calibration()
 
@@ -211,12 +349,14 @@ func _finish_attempt() -> void:
 	trial_state = TrialState.COMPLETED
 	console_downlight.hide()
 	_dragging = false
+	_refresh_progress()
 	_result = TrialScore.calculate(elapsed, fast_time, slow_time)
 	GameManager.record_wand_trial_result(_result)
 	_hud.set_elapsed(elapsed)
 	_hud.show_completion(_result)
 	_burst.restart()
 	_burst.emitting = true
+	SoundFX.play_ui(self, &"wand_win", -4.5)
 	_success_tween = create_tween()
 	_success_tween.tween_property(accent_light, "light_energy", base_energy * 2.6, 0.16)
 	_success_tween.tween_property(accent_light, "light_energy", base_energy, 0.75)
@@ -235,7 +375,9 @@ func _close_trial() -> void:
 	if not _open or trial_state == TrialState.PLAYING:
 		return
 	_open = false
+	SoundFX.play_ui(self, &"ui_back", -8.0)
 	_hud.hide()
+	_refresh_progress()
 	if is_instance_valid(_previous_camera):
 		_previous_camera.make_current()
 	else:
@@ -252,15 +394,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _open or trial_state != TrialState.PLAYING:
 		return
 	if event is InputEventKey and event.pressed:
+		var step := 0.05 if event.shift_pressed else 0.1
 		match event.physical_keycode:
 			KEY_1, KEY_2, KEY_3:
 				_selected = event.physical_keycode - KEY_1
 				_dragging = false
 				_refresh_progress()
+			KEY_KP_1, KEY_KP_2, KEY_KP_3:
+				_selected = event.physical_keycode - KEY_KP_1
+				_dragging = false
+				_refresh_progress()
+			KEY_TAB:
+				_selected = (_selected + 1) % WAND_COUNT
+				_dragging = false
+				_refresh_progress()
 			KEY_LEFT, KEY_DOWN:
-				_set_voltage(_selected, _voltages[_selected] - 0.1)
+				_set_voltage(_selected, _voltages[_selected] - step)
 			KEY_RIGHT, KEY_UP:
-				_set_voltage(_selected, _voltages[_selected] + 0.1)
+				_set_voltage(_selected, _voltages[_selected] + step)
 			_:
 				return
 	elif event is InputEventMouseButton:
@@ -298,7 +449,7 @@ func _knob_at(point: Vector2) -> int:
 	for i in range(WAND_COUNT):
 		var knob_position := _knobs[i].global_position
 		var center := booth_camera.unproject_position(knob_position)
-		var edge := booth_camera.unproject_position(knob_position + booth_camera.global_basis.x * 0.105)
+		var edge := booth_camera.unproject_position(knob_position + booth_camera.global_basis.x * 0.115)
 		var distance := center.distance_to(point)
 		if distance <= center.distance_to(edge) and distance < best_distance:
 			nearest = i
@@ -308,6 +459,9 @@ func _knob_at(point: Vector2) -> int:
 
 func _refresh_progress() -> void:
 	_hud.set_wands(_voltages, _calibrated, _selected)
+	var show_selection := _open and trial_state == TrialState.PLAYING
+	for i in range(_selection_rings.size()):
+		_selection_rings[i].visible = show_selection and i == _selected
 
 
 func _update_knob(index: int) -> void:
@@ -327,20 +481,50 @@ func _set_glow(index: int, active: bool) -> void:
 		_wand_tweens[index].kill()
 	var wand_material := _wand_materials[index]
 	var led_material := _led_materials[index]
+	var tip_material := _tip_materials[index]
+	var conduit_material := _conduit_materials[index]
 	wand_material.emission_enabled = active
 	led_material.emission_enabled = active
-	led_material.albedo_color = GOLD if active else Color("38251b")
-	led_material.emission_energy_multiplier = 1.5
+	led_material.albedo_color = EMERALD_GOLD if active else Color("38251b")
+	led_material.emission = EMERALD_GOLD if active else GOLD
+	led_material.emission_energy_multiplier = 1.65
 	wand_material.emission_energy_multiplier = 0.0
+	if tip_material:
+		tip_material.emission_enabled = active
+		tip_material.albedo_color = EMERALD_GOLD if active else Color("4d3b27")
+		tip_material.emission = EMERALD_GOLD if active else GOLD
+		tip_material.emission_energy_multiplier = 2.6 if active else 0.0
+	if conduit_material:
+		conduit_material.emission_enabled = active
+		conduit_material.emission = GOLD
+		conduit_material.emission_energy_multiplier = 1.4 if active else 0.0
 	_lights[index].visible = active
 	_sparks[index].emitting = active
 	if active:
-		if _chime:
+		if _chime and DisplayServer.get_name() != "headless":
 			_chime.play()
 		var pulse := create_tween().set_trans(Tween.TRANS_SINE)
 		pulse.tween_property(wand_material, "emission_energy_multiplier", 1.4, 0.18)
 		pulse.tween_property(wand_material, "emission_energy_multiplier", 0.65, 0.4)
 		_wand_tweens[index] = pulse
+
+
+func _make_chime_stream() -> AudioStreamWAV:
+	const SAMPLE_RATE := 22050
+	const DURATION := 0.24
+	var count := int(SAMPLE_RATE * DURATION)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i in range(count):
+		var t := float(i) / float(SAMPLE_RATE)
+		var env := minf(t * 36.0, 1.0) * pow(1.0 - float(i) / float(count), 1.6)
+		var wave := sin(TAU * 783.99 * t) * 0.22 + sin(TAU * 1174.66 * t) * 0.12
+		data.encode_s16(i * 2, int(clampf(wave * env, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = SAMPLE_RATE
+	wav.data = data
+	return wav
 
 
 func _make_sparks(at: Vector3, burst: bool) -> CPUParticles3D:

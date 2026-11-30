@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="4_brass"]
 [ext_resource type="Material" path="res://assets/materials/mat_hufflepuff.tres" id="5_huff"]
 [ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="6_slate"]
+[ext_resource type="Material" path="res://assets/materials/mat_parchment.tres" id="7_parch"]
 
 ; ── old-quill / Tom Riddle system font ───────────────────────────────────────
 [sub_resource type="SystemFont" id="SystemFont_riddle"]
@@ -156,11 +157,62 @@ rings = 1
 size = Vector3(0.020, 0.002, 0.0025)
 
 ; ── decorative desk geometry ─────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_apron"]
+size = Vector3(1.40, 0.24, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stretcher"]
+size = Vector3(1.42, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_foot"]
+size = Vector3(0.12, 0.05, 0.78)
+
 [sub_resource type="BoxMesh" id="BoxMesh_tome"]
-size = Vector3(0.28, 0.07, 0.36)
+size = Vector3(0.24, 0.055, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tome_pages"]
+size = Vector3(0.225, 0.04, 0.305)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plaque"]
 size = Vector3(1.24, 0.16, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque_rim"]
+size = Vector3(1.29, 0.20, 0.025)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_inkwell"]
+top_radius = 0.028
+bottom_radius = 0.038
+height = 0.055
+
+[sub_resource type="BoxMesh" id="BoxMesh_quill"]
+size = Vector3(0.012, 0.18, 0.026)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_desk_candle_base"]
+top_radius = 0.042
+bottom_radius = 0.054
+height = 0.028
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_desk_candle_wax"]
+top_radius = 0.022
+bottom_radius = 0.024
+height = 0.12
+
+[sub_resource type="SphereMesh" id="SphereMesh_desk_flame"]
+radius = 0.014
+height = 0.036
+
+[sub_resource type="StandardMaterial3D" id="Mat_crimson_leather"]
+albedo_color = Color(0.36, 0.08, 0.09, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Mat_ivory_wax"]
+albedo_color = Color(0.92, 0.87, 0.76, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_candle_flame"]
+albedo_color = Color(1, 0.84, 0.44, 1)
+emission_enabled = true
+emission = Color(1, 0.65, 0.18, 1)
+emission_energy_multiplier = 4.2
 
 ; ── antique metallic materials ───────────────────────────────────────────────
 [sub_resource type="StandardMaterial3D" id="Mat_body_brass"]
@@ -252,9 +304,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.41, 0)
 mesh = SubResource("BoxMesh_leg")
 surface_material_override/0 = ExtResource("3_oak")
 
+[node name="FootLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.025, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
 [node name="LegRight" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.41, 0)
 mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="FootRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.025, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="ApronFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.37)
+mesh = SubResource("BoxMesh_apron")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="ApronBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, -0.37)
+mesh = SubResource("BoxMesh_apron")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="DeskStretcher" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("BoxMesh_stretcher")
 surface_material_override/0 = ExtResource("3_oak")
 
 [node name="HouseRunner" type="MeshInstance3D" parent="."]
@@ -487,19 +564,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.05)
 mesh = SubResource("CylinderMesh_oled_screen_arch")
 surface_material_override/0 = SubResource("Mat_screen_glass")
 
-; The script updates this Label3D text at runtime with the typed digits.
+; The script updates this Label3D text at runtime with the typed digits and clues.
 [node name="OledText" type="Label3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.05, 0.10)
-text = "GUESS:\n_ _ _"
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.044, 0.025)
+text = "TOM RIDDLE'S CIPHER
+RANGE: 0–100  ·  INPUT: _
+○  ○  ○  ○  ○
+ENTER A NUMBER"
 font = SubResource("SystemFont_riddle")
-font_size = 52
-pixel_size = 0.001
+font_size = 24
+pixel_size = 0.0008
+line_spacing = 4.0
 outline_size = 3
 outline_modulate = Color(0.12, 0.06, 0.02, 1)
-modulate = Color(1.28, 0.90, 0.44, 1)
+modulate = Color(1.22, 0.90, 0.46, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 0
+autowrap_mode = 2
+width = 370.0
+
+[node name="OledLight" type="OmniLight3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.02)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 0.28
+omni_range = 0.75
+omni_attenuation = 1.6
 
 ; ── mechanism body on the RIGHT side of the console ─────────────────────────
 ; NOTE: the K_* node names are used by keypad_guess.gd — do not rename.
@@ -1020,31 +1109,71 @@ outline_size = 3
 outline_modulate = Color(0.12, 0.05, 0.01, 1)
 modulate = Color(1.03, 0.90, 0.62, 1)
 
-; ── decorative books ──────────────────────────────────────────────────────────
+; ── decorative books & scholar cluster ───────────────────────────────────────
 [node name="TomeBottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.80, 0.927, -0.28)
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.71, 0.904, -0.18)
 mesh = SubResource("BoxMesh_tome")
 surface_material_override/0 = ExtResource("6_slate")
 
+[node name="TomePages1" type="MeshInstance3D" parent="TomeBottom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0.006)
+mesh = SubResource("BoxMesh_tome_pages")
+surface_material_override/0 = ExtResource("7_parch")
+
 [node name="TomeTop" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.94, 0, -0.342, 0, 1, 0, 0.342, 0, 0.94, -0.79, 0.999, -0.29)
+transform = Transform3D(0.94, 0, -0.342, 0, 1, 0, 0.342, 0, 0.94, -0.70, 0.958, -0.19)
 mesh = SubResource("BoxMesh_tome")
-surface_material_override/0 = ExtResource("4_brass")
+surface_material_override/0 = SubResource("Mat_crimson_leather")
+
+[node name="TomePages2" type="MeshInstance3D" parent="TomeTop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0.006)
+mesh = SubResource("BoxMesh_tome_pages")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="Inkwell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.69, 0.916, 0.14)
+mesh = SubResource("CylinderMesh_inkwell")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Quill" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94189, -0.28543, 0.17715, 0.32064, 0.92115, -0.22064, -0.10020, 0.26461, 0.95913, -0.67, 0.99, 0.15)
+mesh = SubResource("BoxMesh_quill")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="DeskCandleBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.904, 0.29)
+mesh = SubResource("CylinderMesh_desk_candle_base")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="DeskCandleWax" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.976, 0.29)
+mesh = SubResource("CylinderMesh_desk_candle_wax")
+surface_material_override/0 = SubResource("Mat_ivory_wax")
+
+[node name="DeskCandleFlame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 1.056, 0.29)
+mesh = SubResource("SphereMesh_desk_flame")
+surface_material_override/0 = SubResource("Mat_candle_flame")
 
 ; ── front name plaque ─────────────────────────────────────────────────────────
+[node name="FrontPlaqueRim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.398)
+mesh = SubResource("BoxMesh_plaque_rim")
+surface_material_override/0 = SubResource("Mat_dark_bronze")
+
 [node name="FrontPlaque" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.412)
 mesh = SubResource("BoxMesh_plaque")
 surface_material_override/0 = SubResource("Mat_aged_brass")
 
 [node name="TitleLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.46)
-text = "GUESS THE NUMBER"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.436)
+text = "TOM RIDDLE'S CIPHER"
 font = SubResource("SystemFont_riddle")
-font_size = 20
+font_size = 18
 outline_size = 4
 outline_modulate = Color(0.08, 0.05, 0.02, 1)
-modulate = Color(0.92, 0.80, 0.52, 1)
+modulate = Color(0.95, 0.84, 0.56, 1)
 
 ; ── soft warm lighting; no emissive decorative strips ────────────────────────
 [node name="AccentLight" type="OmniLight3D" parent="."]

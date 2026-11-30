@@ -6,7 +6,12 @@ extends Control
 ## - Right side: Cozy tabbed panel (Face, Skin, Hair, Cheek, Glasses)
 ## - Bottom: Single "Done ✨" button → Hogwarts Student Namecard
 
+signal customization_completed
+
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 enum Tab { FACE, SKIN, HAIR, CHEEK, GLASSES }
+@export var embedded_mode: bool = false
 var current_tab: Tab = Tab.FACE
 
 @onready var character: CozyCharacter = $HSplit/ViewportArea/SubViewportContainer/SubViewport/Character
@@ -120,10 +125,12 @@ func _update_tab_button_style(btn: Button, is_active: bool) -> void:
 		sb.bg_color = Color(0.48, 0.38, 0.32, 1.0)
 		btn.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95))
 		btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+		btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.98, 0.95))
 	else:
 		sb.bg_color = Color(0.93, 0.89, 0.84, 1.0)
 		btn.add_theme_color_override("font_color", Color(0.40, 0.33, 0.28))
 		btn.add_theme_color_override("font_hover_color", Color(0.25, 0.20, 0.17))
+		btn.add_theme_color_override("font_pressed_color", Color(0.25, 0.20, 0.17))
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_stylebox_override("hover", sb)
 	btn.add_theme_stylebox_override("pressed", sb)
@@ -151,10 +158,12 @@ func _populate_face_tab() -> void:
 		btn.swatch_selected.connect(_on_eye_color_selected)
 
 func _on_face_preset_selected(preset_id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.0)
 	CustomizationManager.update_face_preset(preset_id)
 	_refresh_face_preset_buttons()
 
 func _on_eye_color_selected(c: Color, _id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.5)
 	CustomizationManager.update_eye_color(c)
 	_refresh_eye_swatches()
 
@@ -170,6 +179,7 @@ func _populate_skin_tab() -> void:
 		btn.swatch_selected.connect(_on_skin_color_selected)
 
 func _on_skin_color_selected(c: Color, _id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.5)
 	CustomizationManager.update_skin_color(c)
 	_refresh_skin_swatches()
 
@@ -198,10 +208,12 @@ func _populate_hair_tab() -> void:
 		hair_style_grid.add_child(card)
 
 func _on_hair_color_selected(c: Color, _id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.5)
 	CustomizationManager.update_hair_color(c)
 	_refresh_hair_swatches()
 
 func _on_hair_style_selected(id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.0)
 	CustomizationManager.update_hair_style(id)
 	_refresh_hair_style_cards()
 
@@ -227,6 +239,7 @@ func _populate_cheek_tab() -> void:
 		cheek_grid.add_child(btn)
 
 func _on_cheek_selected(id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.0)
 	CustomizationManager.update_cheek_style(id)
 	_refresh_cheek_cards()
 
@@ -248,6 +261,7 @@ func _populate_glasses_tab() -> void:
 		glasses_grid.add_child(btn)
 
 func _on_glasses_selected(id: String) -> void:
+	SoundFX.play_ui(self, &"ui_click", -8.0)
 	CustomizationManager.update_glasses(id)
 	_refresh_glasses_cards()
 
@@ -324,12 +338,16 @@ func _style_selectable_button(btn: Button, is_selected: bool) -> void:
 		sb.border_width_right = 2; sb.border_width_bottom = 2
 		sb.border_color = Color(0.30, 0.22, 0.18, 1.0)
 		btn.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95))
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.95))
+		btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.98, 0.95))
 	else:
 		sb.bg_color = Color(0.96, 0.93, 0.89, 1.0)
 		sb.border_width_left = 1; sb.border_width_top = 1
 		sb.border_width_right = 1; sb.border_width_bottom = 1
 		sb.border_color = Color(0.85, 0.80, 0.74, 1.0)
 		btn.add_theme_color_override("font_color", Color(0.38, 0.30, 0.25))
+		btn.add_theme_color_override("font_hover_color", Color(0.28, 0.20, 0.16))
+		btn.add_theme_color_override("font_pressed_color", Color(0.28, 0.20, 0.16))
 	
 	var sb_hover = sb.duplicate() as StyleBoxFlat
 	if not is_selected:
@@ -346,8 +364,12 @@ func _connect_bottom_bar() -> void:
 	btn_done.pressed.connect(_on_done_pressed)
 
 func _on_done_pressed() -> void:
+	SoundFX.play_ui(self, &"ui_confirm", -6.5)
 	CustomizationManager.save_current_character()
-	CustomizationManager.transition_to_namecard()
+	if embedded_mode:
+		customization_completed.emit()
+	else:
+		CustomizationManager.transition_to_namecard()
 
 # ------------------------------------------------------------------------------
 # Cozy Theme Styling
@@ -364,4 +386,6 @@ func _setup_theme_styling() -> void:
 	btn_done.add_theme_stylebox_override("hover", sb_done)
 	btn_done.add_theme_stylebox_override("pressed", sb_done)
 	btn_done.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95))
+	btn_done.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.95))
+	btn_done.add_theme_color_override("font_pressed_color", Color(1.0, 0.98, 0.95))
 	btn_done.add_theme_font_size_override("font_size", 16)

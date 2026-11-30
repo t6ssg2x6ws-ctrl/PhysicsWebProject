@@ -1,5 +1,7 @@
 extends Interactable
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @export var part_title: String = "Brass Ward Pinion"
 @export var glow_color: Color = Color(0.95, 0.76, 0.28)
 
@@ -59,6 +61,7 @@ func interact(_player: Node3D) -> void:
 	if collected:
 		return
 	if GameManager.state < GameManager.MissionState.MISSION_ACTIVE:
+		SoundFX.play_3d(self, &"door_locked", global_position, -5.0, 1.0, 14.0)
 		GameManager.emit_signal(
 			"notification_requested",
 			"SEALED RELIC",
@@ -68,6 +71,7 @@ func interact(_player: Node3D) -> void:
 		return
 
 	collected = true
+	SoundFX.play_3d(self, &"relic_pickup", global_position, -3.5, 1.0, 16.0)
 	visual_mesh.visible = false
 	aura_light.visible = false
 	collider.disabled = true

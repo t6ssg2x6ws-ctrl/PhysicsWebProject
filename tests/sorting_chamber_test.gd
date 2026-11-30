@@ -102,15 +102,47 @@ func _run() -> void:
 		_check(str(lit_banners[0].name) == hat._house_name.text, "The lit banner matches the popup")
 	_check(return_door.is_locked, "Seeing the reveal leaves the return door locked")
 	hat._accept_button.pressed.emit()
-	_check(GameManager.accepted_house >= 0 and not GameManager.is_modal_open and not popup.visible, "Accept House confirms the assignment and restores movement")
-	_check(return_door.is_open, "Accept House opens the return door")
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().process_frame
+	_check(GameManager.accepted_house >= 0 and not popup.visible, "Accept House confirms the house assignment")
+	_check(return_door.is_open, "Accept House unlocks the return door")
+	_check(GameManager.mission_completed and GameManager.namecard_open and GameManager.is_modal_open, "Accept House completes the mission and opens the Hogwarts Namecard directly")
 
-	player.position = chamber.to_global(Vector3(3.4, 0.05, -2))
-	player.rotation.y = 0.0
-	await _walk_until("move_right", func() -> bool: return player.position.z > 0.0)
-	_check(player.position.distance_to(castle.get_node("LobbyReturn").global_position) < 0.6, "Walking through the open return door delivers the player to the lobby")
+	var overlay := castle.get_node("NamecardOverlay")
+	var namecard := overlay.get_active_screen()
+	var expected_house := GameManager.get_accepted_house_name()
+	_check(namecard != null and namecard.name == "HogwartsNamecard", "HogwartsNamecard opens directly on Accept House without walking through the door")
+	if namecard != null:
+		_check(namecard.house_locked and namecard.selected_house == expected_house, "Namecard pre-fills and locks the Sorting Hat's house")
+		_check(not namecard.house_grid.visible and namecard.sorted_house_crest.visible, "Namecard shows only the single Sorting Hat house crest instead of 4 buttons")
+		_check(namecard.sorted_crest_house.text == expected_house.to_upper(), "Sorted House Crest displays the chosen house name")
+		namecard.btn_back.pressed.emit()
+		await get_tree().process_frame
+		var customizer := overlay.get_active_screen()
+		_check(customizer != null and customizer.name == "CustomizationScreen", "Edit Character opens the character customizer")
+		if customizer != null:
+			customizer.btn_done.pressed.emit()
+			await get_tree().process_frame
+		namecard = overlay.get_active_screen()
+		_check(namecard != null and namecard.name == "HogwartsNamecard" and namecard.selected_house == expected_house, "Done returns to HogwartsNamecard with house preserved")
+		if namecard != null:
+			namecard.btn_enter.pressed.emit()
+			await get_tree().process_frame
+	_check(not GameManager.namecard_open and not GameManager.is_modal_open and castle.hud.visible, "Enter Hogwarts returns to the castle lobby with HUD restored")
+	_check(player.position.distance_to(castle.get_node("LobbyReturn").global_position) < 0.6, "Enter Hogwarts places the player in the lobby")
 	_check(GameManager.accepted_house >= 0, "The assignment remains accepted in the lobby")
+
+	castle.free()
+	var skip_castle := MAIN.instantiate()
+	add_child(skip_castle)
+	await get_tree().process_frame
+	skip_castle.hud._set_paused(true)
+	_check(skip_castle.hud.skip_mission_button.visible, "Pause menu shows Skip Mission before sorting")
+	skip_castle.hud.skip_mission_button.pressed.emit()
+	await get_tree().physics_frame
+	var skip_player: CharacterBody3D = skip_castle.get_node("Player")
+	var skip_hat = skip_castle.get_node("SortingChamber/HatStation")
+	_check(GameManager.sorting_unlocked and not get_tree().paused, "Skip Mission unlocks sorting and unpauses")
+	_check(skip_castle.get_node("DoorToSorting").is_open and skip_player.current_interactable == skip_hat, "Skip Mission opens doors and aims player at the Sorting Hat")
 
 	print("Sorting Chamber checks finished with %d failure(s)." % _failures)
 	get_tree().quit(_failures)

@@ -1,6 +1,8 @@
 @tool
 extends Interactable
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @export var door_title: String = "NEXT CHAMBER":
 	set(value):
 		door_title = value
@@ -76,6 +78,8 @@ func interact(_player: Node3D) -> void:
 func toggle_door() -> void:
 	is_open = not is_open
 	var target_deg := 95.0 if is_open else 0.0
+	if not Engine.is_editor_hint():
+		SoundFX.play_3d(self, &"door_open" if is_open else &"door_close", global_position, -4.5, randf_range(0.95, 1.05), 18.0)
 	if door_tween != null and door_tween.is_running():
 		door_tween.kill()
 	door_tween = create_tween()
@@ -84,7 +88,10 @@ func toggle_door() -> void:
 
 
 func unlock_and_open() -> void:
+	var was_locked := is_locked
 	is_locked = false
+	if was_locked and not Engine.is_editor_hint():
+		SoundFX.play_3d(self, &"door_unlock", global_position, -3.5, 1.0, 22.0)
 	if not is_open:
 		toggle_door()
 
@@ -92,6 +99,8 @@ func unlock_and_open() -> void:
 func _rattle_door() -> void:
 	if door_tween != null and door_tween.is_running():
 		return
+	if not Engine.is_editor_hint():
+		SoundFX.play_3d(self, &"door_locked", global_position, -4.5, randf_range(0.95, 1.05), 16.0)
 	door_tween = create_tween()
 	_append_motion(2.5, 0.06)
 	_append_motion(-1.5, 0.06)

@@ -1,70 +1,114 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="Oak"]
-
 [ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="Brass"]
-
 [ext_resource type="Material" path="res://assets/materials/mat_carpet.tres" id="Carpet"]
-
 [ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="Slate"]
-
+[ext_resource type="Material" path="res://assets/materials/mat_stone_wall.tres" id="Stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_wrought_iron.tres" id="Iron"]
+[ext_resource type="Material" path="res://assets/materials/mat_parchment.tres" id="Parchment"]
+[ext_resource type="Material" path="res://assets/materials/mat_gryffindor.tres" id="Gryff"]
 [ext_resource type="Texture2D" path="res://assets/textures/common_room_wallpaper.svg" id="Wallpaper"]
 [ext_resource type="Texture2D" path="res://assets/textures/common_room_lion_crest.svg" id="Crest"]
+[ext_resource type="Shader" path="res://assets/shaders/gryffindor_tower_window.gdshader" id="TowerGlass"]
 
 [sub_resource type="StandardMaterial3D" id="Velvet"]
-albedo_color = Color(0.39, 0.049, 0.088, 1)
-roughness = 0.85
+albedo_color = Color(0.41, 0.055, 0.09, 1)
+roughness = 0.88
+rim_enabled = true
+rim = 0.22
 
 [sub_resource type="StandardMaterial3D" id="Cushion"]
-albedo_color = Color(0.53, 0.078, 0.12, 1)
-roughness = 0.85
+albedo_color = Color(0.54, 0.08, 0.12, 1)
+roughness = 0.84
+rim_enabled = true
+rim = 0.25
 
 [sub_resource type="StandardMaterial3D" id="Trim"]
-albedo_color = Color(0.68, 0.37, 0.105, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="FireStone"]
-albedo_color = Color(0.27, 0.2, 0.17, 1)
-roughness = 0.85
+albedo_color = Color(0.68, 0.42, 0.14, 1)
+metallic = 0.35
+roughness = 0.55
 
 [sub_resource type="StandardMaterial3D" id="Soot"]
-albedo_color = Color(0.027, 0.015, 0.016, 1)
-roughness = 0.85
+albedo_color = Color(0.03, 0.02, 0.02, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="CharredWood"]
+albedo_color = Color(0.11, 0.075, 0.055, 1)
+roughness = 0.94
 
 [sub_resource type="StandardMaterial3D" id="PaleBook"]
 albedo_color = Color(0.52, 0.38, 0.23, 1)
 roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="RedBook"]
-albedo_color = Color(0.31, 0.038, 0.063, 1)
-roughness = 0.85
+albedo_color = Color(0.36, 0.05, 0.075, 1)
+roughness = 0.82
 
 [sub_resource type="StandardMaterial3D" id="BlueBook"]
-albedo_color = Color(0.055, 0.105, 0.15, 1)
-roughness = 0.85
+albedo_color = Color(0.07, 0.13, 0.24, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="GreenBook"]
+albedo_color = Color(0.08, 0.24, 0.14, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Porcelain"]
+albedo_color = Color(0.92, 0.88, 0.78, 1)
+roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="FlameGold"]
-albedo_color = Color(1, 0.35, 0.045, 1)
+albedo_color = Color(1, 0.38, 0.05, 1)
 roughness = 0.85
 emission_enabled = true
-emission = Color(1, 0.36, 0.045, 1)
-emission_energy_multiplier = 2.3
+emission = Color(1, 0.38, 0.05, 1)
+emission_energy_multiplier = 2.6
 
 [sub_resource type="StandardMaterial3D" id="FlameCore"]
-albedo_color = Color(1, 0.68, 0.21, 1)
+albedo_color = Color(1, 0.74, 0.22, 1)
 roughness = 0.85
 emission_enabled = true
-emission = Color(1, 0.62, 0.12, 1)
-emission_energy_multiplier = 2.8
+emission = Color(1, 0.68, 0.14, 1)
+emission_energy_multiplier = 3.2
 
-[sub_resource type="StandardMaterial3D" id="Paper"]
+[sub_resource type="StandardMaterial3D" id="EmberGlow"]
+albedo_color = Color(0.95, 0.28, 0.04, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.34, 0.05, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="PaperEW"]
 albedo_color = Color(1, 1, 1, 1)
-roughness = 0.85
+roughness = 0.86
 albedo_texture = ExtResource("Wallpaper")
-uv1_scale = Vector3(8, 3, 1)
+uv1_scale = Vector3(7, 2.7, 1)
+
+[sub_resource type="StandardMaterial3D" id="PaperNS"]
+albedo_color = Color(1, 1, 1, 1)
+roughness = 0.86
+albedo_texture = ExtResource("Wallpaper")
+uv1_scale = Vector3(2.45, 2.7, 1)
+
+[sub_resource type="StandardMaterial3D" id="PaperOver"]
+albedo_color = Color(1, 1, 1, 1)
+roughness = 0.86
+albedo_texture = ExtResource("Wallpaper")
+uv1_scale = Vector3(2.1, 0.65, 1)
+
+[sub_resource type="StandardMaterial3D" id="LionBrass"]
+albedo_texture = ExtResource("Crest")
+transparency = 1
+roughness = 0.68
+
+[sub_resource type="ShaderMaterial" id="TowerGlassMat"]
+shader = ExtResource("TowerGlass")
+
+[sub_resource type="StandardMaterial3D" id="WickerMat"]
+albedo_color = Color(0.56, 0.40, 0.22, 1)
+roughness = 0.94
 
 [sub_resource type="BoxMesh" id="Box"]
-
 
 [sub_resource type="SphereMesh" id="Sphere"]
 radial_segments = 16
@@ -77,73 +121,146 @@ radial_segments = 24
 [sub_resource type="PrismMesh" id="Flame"]
 left_to_right = 0.5
 
-[sub_resource type="QuadMesh" id="Wall"]
-size = Vector2(9.85, 3.4)
+[sub_resource type="QuadMesh" id="WallEW"]
+size = Vector2(8.96, 3.4)
+
+[sub_resource type="QuadMesh" id="WallNS"]
+size = Vector2(3.13, 3.4)
+
+[sub_resource type="QuadMesh" id="WallOver"]
+size = Vector2(2.70, 0.72)
+
+[sub_resource type="QuadMesh" id="CrestFace"]
+
+[sub_resource type="QuadMesh" id="WindowPane"]
+size = Vector2(1.94, 3.04)
 
 [sub_resource type="TorusMesh" id="Orbit"]
-inner_radius = 0.91
+inner_radius = 0.86
 outer_radius = 1.0
 rings = 24
 ring_segments = 10
 
 [sub_resource type="BoxShape3D" id="Shape0"]
-size = Vector3(1.04, 0.92, 0.94)
-
-[sub_resource type="BoxShape3D" id="Shape1"]
-size = Vector3(1.04, 0.92, 0.94)
+size = Vector3(1.06, 1.02, 0.96)
 
 [sub_resource type="BoxShape3D" id="Shape2"]
-size = Vector3(2.32, 0.92, 0.94)
+size = Vector3(2.34, 0.96, 0.96)
 
 [sub_resource type="BoxShape3D" id="Shape3"]
-size = Vector3(2.68, 2.5, 0.8)
+size = Vector3(2.85, 2.5, 0.95)
 
 [sub_resource type="BoxShape3D" id="Shape4"]
-size = Vector3(0.84, 0.6, 0.9)
-
-[sub_resource type="StandardMaterial3D" id="LionBrass"]
-albedo_texture = ExtResource("Crest")
-transparency = 1
-roughness = 0.74
-
-[sub_resource type="QuadMesh" id="CrestFace"]
+size = Vector3(0.92, 0.65, 0.92)
 
 [sub_resource type="BoxShape3D" id="BenchShape"]
-size = Vector3(1.82, 0.76, 0.72)
+size = Vector3(1.86, 0.82, 0.74)
 
 [sub_resource type="BoxShape3D" id="CabinetShape"]
-size = Vector3(1.61, 0.94, 0.70)
+size = Vector3(1.66, 0.98, 0.72)
+
+[sub_resource type="BoxShape3D" id="BookcaseShape"]
+size = Vector3(2.04, 2.65, 0.52)
 
 [node name="CommonRoomFurnishings" type="Node3D"]
 
+[node name="WestDamask" type="MeshInstance3D" parent="."]
+position = Vector3(-4.94, 2.88, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("WallEW")
+material_override = SubResource("PaperEW")
+
+[node name="EastDamask" type="MeshInstance3D" parent="."]
+position = Vector3(4.94, 2.88, 0)
+rotation_degrees = Vector3(0, -90, 0)
+mesh = SubResource("WallEW")
+material_override = SubResource("PaperEW")
+
+[node name="NorthDamaskW" type="MeshInstance3D" parent="."]
+position = Vector3(-2.915, 2.88, -4.94)
+mesh = SubResource("WallNS")
+material_override = SubResource("PaperNS")
+
+[node name="NorthDamaskE" type="MeshInstance3D" parent="."]
+position = Vector3(2.915, 2.88, -4.94)
+mesh = SubResource("WallNS")
+material_override = SubResource("PaperNS")
+
+[node name="NorthDamaskCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.24, -4.94)
+mesh = SubResource("WallOver")
+material_override = SubResource("PaperOver")
+
+[node name="SouthDamaskW" type="MeshInstance3D" parent="."]
+position = Vector3(-2.915, 2.88, 4.94)
+rotation_degrees = Vector3(0, 180, 0)
+mesh = SubResource("WallNS")
+material_override = SubResource("PaperNS")
+
+[node name="SouthDamaskE" type="MeshInstance3D" parent="."]
+position = Vector3(2.915, 2.88, 4.94)
+rotation_degrees = Vector3(0, 180, 0)
+mesh = SubResource("WallNS")
+material_override = SubResource("PaperNS")
+
+[node name="SouthDamaskCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.24, 4.94)
+rotation_degrees = Vector3(0, 180, 0)
+mesh = SubResource("WallOver")
+material_override = SubResource("PaperOver")
+
+[node name="WestCarpetBorder" type="MeshInstance3D" parent="."]
+position = Vector3(-3.12, 0.006, 0)
+scale = Vector3(3.18, 0.012, 4.66)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+
+[node name="WestCarpet" type="MeshInstance3D" parent="."]
+position = Vector3(-3.12, 0.014, 0)
+scale = Vector3(3.04, 0.012, 4.52)
+mesh = SubResource("Box")
+material_override = ExtResource("Carpet")
+
+[node name="EastCarpetBorder" type="MeshInstance3D" parent="."]
+position = Vector3(3.12, 0.006, 0)
+scale = Vector3(3.18, 0.012, 4.66)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+
+[node name="EastCarpet" type="MeshInstance3D" parent="."]
+position = Vector3(3.12, 0.014, 0)
+scale = Vector3(3.04, 0.012, 4.52)
+mesh = SubResource("Box")
+material_override = ExtResource("Carpet")
+
 [node name="ScarletSettle" type="StaticBody3D" parent="."]
-position = Vector3(-3.08, 0, -4.42)
+position = Vector3(-3.05, 0, -4.42)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ScarletSettle"]
-position = Vector3(0, 0.4, 0)
+position = Vector3(0, 0.41, 0)
 shape = SubResource("BenchShape")
 
 [node name="LowerPlinth" type="MeshInstance3D" parent="ScarletSettle"]
-position = Vector3(0, 0.15, 0)
-scale = Vector3(1.75, 0.18, 0.66)
+position = Vector3(0, 0.14, 0)
+scale = Vector3(1.75, 0.16, 0.66)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="SeatFrame" type="MeshInstance3D" parent="ScarletSettle"]
 position = Vector3(0, 0.42, 0)
-scale = Vector3(1.82, 0.14, 0.7)
+scale = Vector3(1.82, 0.14, 0.70)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="SeatCushion" type="MeshInstance3D" parent="ScarletSettle"]
 position = Vector3(0, 0.52, 0.025)
-scale = Vector3(1.55, 0.15, 0.59)
-mesh = SubResource("Box")
+scale = Vector3(0.78, 0.085, 0.30)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="GoldSeatPiping" type="MeshInstance3D" parent="ScarletSettle"]
-position = Vector3(0, 0.532, 0.322)
-scale = Vector3(1.54, 0.034, 0.032)
+position = Vector3(0, 0.528, 0.322)
+scale = Vector3(1.54, 0.030, 0.028)
 mesh = SubResource("Box")
 material_override = SubResource("Trim")
 
@@ -196,10 +313,10 @@ mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="LeftPillow" type="MeshInstance3D" parent="ScarletSettle"]
-position = Vector3(-0.56, 0.733, -0.17)
-scale = Vector3(0.29, 0.32, 0.145)
-rotation_degrees = Vector3(3, 0, -19)
-mesh = SubResource("Box")
+position = Vector3(-0.56, 0.733, -0.15)
+scale = Vector3(0.16, 0.17, 0.085)
+rotation_degrees = Vector3(6, 0, -18)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="RightCornerPost" type="MeshInstance3D" parent="ScarletSettle"]
@@ -227,14 +344,40 @@ mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="RightPillow" type="MeshInstance3D" parent="ScarletSettle"]
-position = Vector3(0.56, 0.733, -0.17)
-scale = Vector3(0.29, 0.32, 0.145)
-rotation_degrees = Vector3(3, 0, 19)
-mesh = SubResource("Box")
+position = Vector3(0.56, 0.733, -0.15)
+scale = Vector3(0.16, 0.17, 0.085)
+rotation_degrees = Vector3(6, 0, 18)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
+[node name="NorthPortraitFrame" type="Node3D" parent="."]
+position = Vector3(-3.05, 2.75, -4.90)
+
+[node name="OuterFrame" type="MeshInstance3D" parent="NorthPortraitFrame"]
+scale = Vector3(1.18, 1.42, 0.06)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="BrassFillet" type="MeshInstance3D" parent="NorthPortraitFrame"]
+position = Vector3(0, 0, 0.028)
+scale = Vector3(1.04, 1.28, 0.02)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Canvas" type="MeshInstance3D" parent="NorthPortraitFrame"]
+position = Vector3(0, 0, 0.038)
+scale = Vector3(0.96, 1.20, 0.015)
+mesh = SubResource("Box")
+material_override = SubResource("Velvet")
+
+[node name="CrestOverlay" type="MeshInstance3D" parent="NorthPortraitFrame"]
+position = Vector3(0, 0.04, 0.05)
+scale = Vector3(0.68, 0.68, 1)
+mesh = SubResource("CrestFace")
+material_override = SubResource("LionBrass")
+
 [node name="LionfrontCabinet" type="StaticBody3D" parent="."]
-position = Vector3(3.08, 0, -4.44)
+position = Vector3(3.05, 0, -4.44)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LionfrontCabinet"]
 position = Vector3(0, 0.46, 0)
@@ -339,8 +482,20 @@ mesh = SubResource("CrestFace")
 material_override = SubResource("LionBrass")
 
 [node name="CopperPlate" type="MeshInstance3D" parent="LionfrontCabinet"]
-position = Vector3(-0.364, 1.023, 0.04)
-scale = Vector3(0.384, 0.045, 0.33)
+position = Vector3(-0.364, 1.015, 0.04)
+scale = Vector3(0.34, 0.032, 0.34)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="GobletStem" type="MeshInstance3D" parent="LionfrontCabinet"]
+position = Vector3(-0.364, 1.11, 0.04)
+scale = Vector3(0.055, 0.15, 0.055)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="GobletBowl" type="MeshInstance3D" parent="LionfrontCabinet"]
+position = Vector3(-0.364, 1.21, 0.04)
+scale = Vector3(0.14, 0.11, 0.14)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Brass")
 
@@ -358,575 +513,622 @@ rotation_degrees = Vector3(0, 16, 0)
 mesh = SubResource("Box")
 material_override = SubResource("Trim")
 
-[node name="WestDamask" type="MeshInstance3D" parent="."]
-position = Vector3(-4.91, 2.88, 0)
-rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("Wall")
-material_override = SubResource("Paper")
+[node name="StarChartFrame" type="Node3D" parent="."]
+position = Vector3(3.05, 2.75, -4.90)
 
-[node name="EastDamask" type="MeshInstance3D" parent="."]
-position = Vector3(4.91, 2.88, 0)
-rotation_degrees = Vector3(0, -90, 0)
-mesh = SubResource("Wall")
-material_override = SubResource("Paper")
-
-[node name="WestChairRail" type="MeshInstance3D" parent="."]
-position = Vector3(-4.85, 1.17, 0)
-scale = Vector3(0.13, 0.14, 9.87)
+[node name="Frame" type="MeshInstance3D" parent="StarChartFrame"]
+scale = Vector3(1.24, 1.44, 0.06)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
-[node name="WestCornice" type="MeshInstance3D" parent="."]
-position = Vector3(-4.85, 4.55, 0)
-scale = Vector3(0.15, 0.27, 9.87)
+[node name="Plate" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0, 0, 0.032)
+scale = Vector3(1.10, 1.30, 0.02)
 mesh = SubResource("Box")
-material_override = ExtResource("Oak")
+material_override = SubResource("BlueBook")
 
-[node name="WestCarpetBorder" type="MeshInstance3D" parent="."]
-position = Vector3(-3.13, 0.009, 0)
-scale = Vector3(3.24, 0.016, 4.65)
-mesh = SubResource("Box")
-material_override = SubResource("Trim")
+[node name="Circle" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0, 0, 0.05)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.42, 0.06, 0.42)
+mesh = SubResource("Orbit")
+material_override = ExtResource("Brass")
 
-[node name="WestCarpet" type="MeshInstance3D" parent="."]
-position = Vector3(-3.13, 0.018, 0)
-scale = Vector3(3.12, 0.014, 4.52)
-mesh = SubResource("Box")
-material_override = ExtResource("Carpet")
+[node name="Arc" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0, 0, 0.055)
+rotation_degrees = Vector3(90, 0, 26)
+scale = Vector3(0.34, 0.06, 0.20)
+mesh = SubResource("Orbit")
+material_override = ExtResource("Brass")
 
-[node name="EastChairRail" type="MeshInstance3D" parent="."]
-position = Vector3(4.85, 1.17, 0)
-scale = Vector3(0.13, 0.14, 9.87)
+[node name="Star0" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0, 0, 0.06)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.06, 0.06, 0.02)
 mesh = SubResource("Box")
-material_override = ExtResource("Oak")
+material_override = ExtResource("Brass")
 
-[node name="EastCornice" type="MeshInstance3D" parent="."]
-position = Vector3(4.85, 4.55, 0)
-scale = Vector3(0.15, 0.27, 9.87)
+[node name="Star1" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0.22, 0.24, 0.06)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.05, 0.05, 0.02)
 mesh = SubResource("Box")
-material_override = ExtResource("Oak")
+material_override = ExtResource("Brass")
 
-[node name="EastCarpetBorder" type="MeshInstance3D" parent="."]
-position = Vector3(3.25, 0.009, 0)
-scale = Vector3(3.24, 0.016, 4.65)
+[node name="Star2" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(-0.24, 0.20, 0.06)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.05, 0.05, 0.02)
 mesh = SubResource("Box")
-material_override = SubResource("Trim")
+material_override = ExtResource("Brass")
 
-[node name="EastCarpet" type="MeshInstance3D" parent="."]
-position = Vector3(3.25, 0.018, 0)
-scale = Vector3(3.12, 0.014, 4.52)
+[node name="Star3" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(0.18, -0.26, 0.06)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.05, 0.05, 0.02)
 mesh = SubResource("Box")
-material_override = ExtResource("Carpet")
+material_override = ExtResource("Brass")
+
+[node name="Star4" type="MeshInstance3D" parent="StarChartFrame"]
+position = Vector3(-0.26, -0.22, 0.06)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.05, 0.05, 0.02)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
 
 [node name="NorthWingback" type="Node3D" parent="."]
-position = Vector3(-3.17, 0, -1.62)
-rotation_degrees = Vector3(0, 64, 0)
+position = Vector3(-2.90, 0, -1.38)
+rotation_degrees = Vector3(0, 58, 0)
 
 [node name="Body" type="StaticBody3D" parent="NorthWingback"]
-position = Vector3(0, 0.46, -0.03)
+position = Vector3(0, 0.48, -0.02)
 
 [node name="Shape" type="CollisionShape3D" parent="NorthWingback/Body"]
 shape = SubResource("Shape0")
 
 [node name="CarvedApron" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.26, 0)
-scale = Vector3(1.04, 0.24, 0.94)
+position = Vector3(0, 0.25, 0)
+scale = Vector3(0.92, 0.16, 0.84)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="SeatDeck" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.39, 0.015)
-scale = Vector3(0.9400000000000001, 0.24, 0.99)
-mesh = SubResource("Box")
+position = Vector3(0, 0.37, 0.02)
+scale = Vector3(0.46, 0.12, 0.44)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="Back" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.81, -0.4)
-rotation_degrees = Vector3(-8, 0, 0)
-scale = Vector3(0.8400000000000001, 1.02, 0.21)
-mesh = SubResource("Box")
+position = Vector3(0, 0.84, -0.36)
+rotation_degrees = Vector3(-10, 0, 0)
+scale = Vector3(0.44, 0.56, 0.14)
+mesh = SubResource("Sphere")
+material_override = SubResource("Velvet")
+
+[node name="WingLeft" type="MeshInstance3D" parent="NorthWingback"]
+position = Vector3(-0.42, 0.98, -0.18)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(0.10, 0.32, 0.22)
+mesh = SubResource("Sphere")
+material_override = SubResource("Velvet")
+
+[node name="WingRight" type="MeshInstance3D" parent="NorthWingback"]
+position = Vector3(0.42, 0.98, -0.18)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(0.10, 0.32, 0.22)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="CrestRail" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 1.29, -0.46)
-scale = Vector3(0.87, 0.125, 0.16)
+position = Vector3(0, 1.32, -0.43)
+scale = Vector3(0.76, 0.09, 0.12)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="FrontPiping" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.46, 0.507)
-scale = Vector3(0.88, 0.027, 0.025)
+position = Vector3(0, 0.39, 0.44)
+scale = Vector3(0.84, 0.024, 0.024)
 mesh = SubResource("Box")
 material_override = SubResource("Trim")
 
 [node name="LeftArm" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(-0.435, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(-0.44, 0.61, 0.03)
+scale = Vector3(0.12, 0.17, 0.42)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="LeftArmRoll" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(-0.435, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(-0.44, 0.67, 0.38)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="LeftFootBack" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(-0.435, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-0.39, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="LeftFootFront" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(-0.435, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-0.39, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightArm" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0.435, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(0.44, 0.61, 0.03)
+scale = Vector3(0.12, 0.17, 0.42)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="RightArmRoll" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0.435, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(0.44, 0.67, 0.38)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="RightFootBack" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0.435, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(0.39, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightFootFront" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0.435, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(0.39, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="SeatCushion0" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.53, 0.07)
-scale = Vector3(0.605, 0.12, 0.74)
-mesh = SubResource("Box")
+position = Vector3(0, 0.49, 0.06)
+scale = Vector3(0.33, 0.085, 0.36)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="BackCushion0" type="MeshInstance3D" parent="NorthWingback"]
-position = Vector3(0, 0.86, -0.277)
+position = Vector3(0, 0.85, -0.25)
 rotation_degrees = Vector3(-10, 0, 0)
-scale = Vector3(0.595, 0.54, 0.12)
-mesh = SubResource("Box")
+scale = Vector3(0.31, 0.30, 0.08)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="SouthWingback" type="Node3D" parent="."]
-position = Vector3(-3.13, 0, 1.49)
-rotation_degrees = Vector3(0, 118, 0)
+position = Vector3(-2.90, 0, 1.38)
+rotation_degrees = Vector3(0, 122, 0)
 
 [node name="Body" type="StaticBody3D" parent="SouthWingback"]
-position = Vector3(0, 0.46, -0.03)
+position = Vector3(0, 0.48, -0.02)
 
 [node name="Shape" type="CollisionShape3D" parent="SouthWingback/Body"]
-shape = SubResource("Shape1")
+shape = SubResource("Shape0")
 
 [node name="CarvedApron" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.26, 0)
-scale = Vector3(1.04, 0.24, 0.94)
+position = Vector3(0, 0.25, 0)
+scale = Vector3(0.92, 0.16, 0.84)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="SeatDeck" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.39, 0.015)
-scale = Vector3(0.9400000000000001, 0.24, 0.99)
-mesh = SubResource("Box")
+position = Vector3(0, 0.37, 0.02)
+scale = Vector3(0.46, 0.12, 0.44)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="Back" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.81, -0.4)
-rotation_degrees = Vector3(-8, 0, 0)
-scale = Vector3(0.8400000000000001, 1.02, 0.21)
-mesh = SubResource("Box")
+position = Vector3(0, 0.84, -0.36)
+rotation_degrees = Vector3(-10, 0, 0)
+scale = Vector3(0.44, 0.56, 0.14)
+mesh = SubResource("Sphere")
+material_override = SubResource("Velvet")
+
+[node name="WingLeft" type="MeshInstance3D" parent="SouthWingback"]
+position = Vector3(-0.42, 0.98, -0.18)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(0.10, 0.32, 0.22)
+mesh = SubResource("Sphere")
+material_override = SubResource("Velvet")
+
+[node name="WingRight" type="MeshInstance3D" parent="SouthWingback"]
+position = Vector3(0.42, 0.98, -0.18)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(0.10, 0.32, 0.22)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="CrestRail" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 1.29, -0.46)
-scale = Vector3(0.87, 0.125, 0.16)
+position = Vector3(0, 1.32, -0.43)
+scale = Vector3(0.76, 0.09, 0.12)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="FrontPiping" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.46, 0.507)
-scale = Vector3(0.88, 0.027, 0.025)
+position = Vector3(0, 0.39, 0.44)
+scale = Vector3(0.84, 0.024, 0.024)
 mesh = SubResource("Box")
 material_override = SubResource("Trim")
 
 [node name="LeftArm" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(-0.435, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(-0.44, 0.61, 0.03)
+scale = Vector3(0.12, 0.17, 0.42)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="LeftArmRoll" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(-0.435, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(-0.44, 0.67, 0.38)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="LeftFootBack" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(-0.435, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-0.39, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="LeftFootFront" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(-0.435, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-0.39, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightArm" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0.435, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(0.44, 0.61, 0.03)
+scale = Vector3(0.12, 0.17, 0.42)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="RightArmRoll" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0.435, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(0.44, 0.67, 0.38)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="RightFootBack" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0.435, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(0.39, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightFootFront" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0.435, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(0.39, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="SeatCushion0" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.53, 0.07)
-scale = Vector3(0.605, 0.12, 0.74)
-mesh = SubResource("Box")
+position = Vector3(0, 0.49, 0.06)
+scale = Vector3(0.33, 0.085, 0.36)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="BackCushion0" type="MeshInstance3D" parent="SouthWingback"]
-position = Vector3(0, 0.86, -0.277)
+position = Vector3(0, 0.85, -0.25)
 rotation_degrees = Vector3(-10, 0, 0)
-scale = Vector3(0.595, 0.54, 0.12)
-mesh = SubResource("Box")
+scale = Vector3(0.31, 0.30, 0.08)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="ReadingSofa" type="Node3D" parent="."]
-position = Vector3(4.08, 0, 0.03)
+position = Vector3(4.10, 0, 0.0)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Body" type="StaticBody3D" parent="ReadingSofa"]
-position = Vector3(0, 0.46, -0.03)
+position = Vector3(0, 0.48, -0.02)
 
 [node name="Shape" type="CollisionShape3D" parent="ReadingSofa/Body"]
 shape = SubResource("Shape2")
 
 [node name="CarvedApron" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.26, 0)
-scale = Vector3(2.32, 0.24, 0.94)
+position = Vector3(0, 0.25, 0)
+scale = Vector3(2.26, 0.16, 0.86)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="SeatDeck" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.39, 0.015)
-scale = Vector3(2.2199999999999998, 0.24, 0.99)
+position = Vector3(0, 0.38, 0.015)
+scale = Vector3(2.16, 0.19, 0.88)
 mesh = SubResource("Box")
 material_override = SubResource("Velvet")
 
 [node name="Back" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.81, -0.4)
-rotation_degrees = Vector3(-8, 0, 0)
-scale = Vector3(2.1199999999999997, 1.02, 0.21)
-mesh = SubResource("Box")
+position = Vector3(0, 0.84, -0.37)
+rotation_degrees = Vector3(-9, 0, 0)
+scale = Vector3(1.06, 0.56, 0.13)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="CrestRail" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 1.29, -0.46)
-scale = Vector3(2.15, 0.125, 0.16)
+position = Vector3(0, 1.32, -0.44)
+scale = Vector3(2.06, 0.10, 0.14)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
 [node name="FrontPiping" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.46, 0.507)
-scale = Vector3(2.1599999999999997, 0.027, 0.025)
+position = Vector3(0, 0.42, 0.46)
+scale = Vector3(2.12, 0.026, 0.025)
 mesh = SubResource("Box")
 material_override = SubResource("Trim")
 
 [node name="LeftArm" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-1.075, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(-1.05, 0.62, 0.03)
+scale = Vector3(0.12, 0.18, 0.44)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="LeftArmRoll" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-1.075, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(-1.05, 0.68, 0.39)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="LeftFootBack" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-1.075, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-1.02, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="LeftFootFront" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-1.075, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(-1.02, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightArm" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(1.075, 0.61, 0.02)
-scale = Vector3(0.18, 0.22, 0.9)
-mesh = SubResource("Box")
+position = Vector3(1.05, 0.62, 0.03)
+scale = Vector3(0.12, 0.18, 0.44)
+mesh = SubResource("Sphere")
 material_override = SubResource("Velvet")
 
 [node name="RightArmRoll" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(1.075, 0.73, 0.375)
-scale = Vector3(0.205, 0.205, 0.215)
+position = Vector3(1.05, 0.68, 0.39)
+scale = Vector3(0.09, 0.09, 0.09)
 mesh = SubResource("Sphere")
-material_override = SubResource("Cushion")
+material_override = ExtResource("Brass")
 
 [node name="RightFootBack" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(1.075, 0.11, -0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(1.02, 0.11, -0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="RightFootFront" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(1.075, 0.11, 0.35)
-scale = Vector3(0.11, 0.22, 0.13)
+position = Vector3(1.02, 0.11, 0.34)
+scale = Vector3(0.10, 0.22, 0.10)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="SeatCushion0" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-0.6399999999999999, 0.53, 0.07)
-scale = Vector3(0.605, 0.12, 0.74)
-mesh = SubResource("Box")
+position = Vector3(-0.64, 0.51, 0.06)
+scale = Vector3(0.32, 0.09, 0.38)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="BackCushion0" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-0.6399999999999999, 0.86, -0.277)
+position = Vector3(-0.64, 0.85, -0.25)
 rotation_degrees = Vector3(-10, 0, 0)
-scale = Vector3(0.595, 0.54, 0.12)
-mesh = SubResource("Box")
+scale = Vector3(0.30, 0.29, 0.085)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="SeatCushion1" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.53, 0.07)
-scale = Vector3(0.605, 0.12, 0.74)
-mesh = SubResource("Box")
+position = Vector3(0, 0.51, 0.06)
+scale = Vector3(0.32, 0.09, 0.38)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="BackCushion1" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0, 0.86, -0.277)
+position = Vector3(0, 0.85, -0.25)
 rotation_degrees = Vector3(-10, 0, 0)
-scale = Vector3(0.595, 0.54, 0.12)
-mesh = SubResource("Box")
+scale = Vector3(0.30, 0.29, 0.085)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="SeatCushion2" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0.6399999999999999, 0.53, 0.07)
-scale = Vector3(0.605, 0.12, 0.74)
-mesh = SubResource("Box")
+position = Vector3(0.64, 0.51, 0.06)
+scale = Vector3(0.32, 0.09, 0.38)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="BackCushion2" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0.6399999999999999, 0.86, -0.277)
+position = Vector3(0.64, 0.85, -0.25)
 rotation_degrees = Vector3(-10, 0, 0)
-scale = Vector3(0.595, 0.54, 0.12)
-mesh = SubResource("Box")
+scale = Vector3(0.30, 0.29, 0.085)
+mesh = SubResource("Sphere")
 material_override = SubResource("Cushion")
 
 [node name="ThrowPillow" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(-0.77, 0.7, -0.12)
-rotation_degrees = Vector3(0, -12, -24)
-scale = Vector3(0.4, 0.37, 0.2)
-mesh = SubResource("Box")
+position = Vector3(-0.77, 0.70, -0.10)
+rotation_degrees = Vector3(4, -14, -22)
+scale = Vector3(0.18, 0.18, 0.08)
+mesh = SubResource("Sphere")
 material_override = SubResource("Trim")
 
 [node name="FoldedThrow" type="MeshInstance3D" parent="ReadingSofa"]
-position = Vector3(0.84, 0.76, 0.13)
-rotation_degrees = Vector3(0, 3, 0)
-scale = Vector3(0.215, 0.04, 0.62)
+position = Vector3(0.84, 0.74, 0.13)
+rotation_degrees = Vector3(0, 4, 0)
+scale = Vector3(0.22, 0.045, 0.62)
 mesh = SubResource("Box")
 material_override = SubResource("RedBook")
 
 [node name="Hearth" type="Node3D" parent="."]
-position = Vector3(-4.65, 0, 0.03)
+position = Vector3(-4.72, 0, 0.0)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Body" type="StaticBody3D" parent="Hearth"]
-position = Vector3(0, 1.25, -0.1)
+position = Vector3(0, 1.25, -0.05)
 
 [node name="Shape" type="CollisionShape3D" parent="Hearth/Body"]
 shape = SubResource("Shape3")
 
 [node name="ChimneyBreast" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 2.85, -0.16)
-scale = Vector3(2.12, 2.85, 0.32)
+position = Vector3(0, 3.48, -0.12)
+scale = Vector3(2.26, 3.04, 0.42)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Stone")
+
+[node name="ChimneyUpperHood" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 2.22, 0.04)
+scale = Vector3(2.44, 0.48, 0.56)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
 
 [node name="StonePlinth" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 0.115, 0.36)
-scale = Vector3(2.83, 0.23, 1.23)
+position = Vector3(0, 0.09, 0.38)
+scale = Vector3(2.86, 0.18, 1.24)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Slate")
 
-[node name="SootRecess" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 0.82, 0.11)
-scale = Vector3(1.62, 1.32, 0.14)
-mesh = SubResource("Box")
-material_override = SubResource("Soot")
-
-[node name="LeftStone0" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-1.05, 0.34, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
-mesh = SubResource("Box")
-material_override = SubResource("FireStone")
-
-[node name="LeftStone1" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-1.05, 0.5980000000000001, 0.29)
-scale = Vector3(0.5599999999999999, 0.23, 0.7)
-mesh = SubResource("Box")
-material_override = SubResource("FireStone")
-
-[node name="LeftStone2" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-1.05, 0.8560000000000001, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
-mesh = SubResource("Box")
-material_override = SubResource("FireStone")
-
-[node name="LeftStone3" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-1.05, 1.114, 0.29)
-scale = Vector3(0.5599999999999999, 0.23, 0.7)
-mesh = SubResource("Box")
-material_override = SubResource("FireStone")
-
-[node name="LeftStone4" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-1.05, 1.372, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
-mesh = SubResource("Box")
-material_override = SubResource("FireStone")
-
-[node name="LeftGoldEdge" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-0.786, 0.83, 0.48)
-scale = Vector3(0.038, 1.21, 0.037)
+[node name="BrassFender" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 0.21, 0.94)
+scale = Vector3(1.88, 0.065, 0.055)
 mesh = SubResource("Box")
 material_override = ExtResource("Brass")
 
-[node name="RightStone0" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(1.05, 0.34, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
+[node name="BrassFenderL" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(-0.91, 0.21, 0.72)
+scale = Vector3(0.055, 0.065, 0.44)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Brass")
 
-[node name="RightStone1" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(1.05, 0.5980000000000001, 0.29)
-scale = Vector3(0.5599999999999999, 0.23, 0.7)
+[node name="BrassFenderR" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0.91, 0.21, 0.72)
+scale = Vector3(0.055, 0.065, 0.44)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Brass")
 
-[node name="RightStone2" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(1.05, 0.8560000000000001, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
+[node name="SootRecess" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 0.86, 0.12)
+scale = Vector3(1.66, 1.38, 0.16)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = SubResource("Soot")
 
-[node name="RightStone3" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(1.05, 1.114, 0.29)
-scale = Vector3(0.5599999999999999, 0.23, 0.7)
+[node name="FirebackPlate" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 0.76, 0.21)
+scale = Vector3(1.36, 1.12, 0.04)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Iron")
 
-[node name="RightStone4" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(1.05, 1.372, 0.29)
-scale = Vector3(0.61, 0.23, 0.7)
+[node name="LeftJamb" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(-1.05, 0.84, 0.30)
+scale = Vector3(0.58, 1.34, 0.68)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Stone")
+
+[node name="LeftJambCap" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(-1.05, 1.48, 0.32)
+scale = Vector3(0.64, 0.10, 0.74)
+mesh = SubResource("Box")
+material_override = ExtResource("Slate")
+
+[node name="LeftGoldEdge" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(-0.77, 0.82, 0.50)
+scale = Vector3(0.036, 1.24, 0.036)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="RightJamb" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(1.05, 0.84, 0.30)
+scale = Vector3(0.58, 1.34, 0.68)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="RightJambCap" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(1.05, 1.48, 0.32)
+scale = Vector3(0.64, 0.10, 0.74)
+mesh = SubResource("Box")
+material_override = ExtResource("Slate")
 
 [node name="RightGoldEdge" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0.786, 0.83, 0.48)
-scale = Vector3(0.038, 1.21, 0.037)
+position = Vector3(0.77, 0.82, 0.50)
+scale = Vector3(0.036, 1.24, 0.036)
 mesh = SubResource("Box")
 material_override = ExtResource("Brass")
 
 [node name="HearthLintel" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 1.59, 0.32)
-scale = Vector3(2.69, 0.34, 0.71)
+position = Vector3(0, 1.62, 0.32)
+scale = Vector3(2.74, 0.32, 0.72)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Stone")
 
 [node name="MantelGold" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 1.78, 0.34)
-scale = Vector3(2.81, 0.055, 0.81)
+position = Vector3(0, 1.80, 0.34)
+scale = Vector3(2.84, 0.05, 0.80)
 mesh = SubResource("Box")
 material_override = ExtResource("Brass")
 
 [node name="MantelShelf" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 1.87, 0.34)
-scale = Vector3(2.9, 0.16, 0.91)
+position = Vector3(0, 1.88, 0.34)
+scale = Vector3(2.94, 0.14, 0.90)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
-[node name="HoodFoot" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 2.06, 0.08)
-scale = Vector3(2.44, 0.23, 0.59)
+[node name="MantelCrestFrame" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 2.75, 0.12)
+scale = Vector3(1.10, 1.18, 0.07)
 mesh = SubResource("Box")
-material_override = SubResource("FireStone")
+material_override = ExtResource("Oak")
 
-[node name="MantelCrest" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 2.63, 0.086)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.64, 0.64, 0.1)
+[node name="MantelCrestTrim" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 2.75, 0.15)
+scale = Vector3(0.96, 1.04, 0.03)
 mesh = SubResource("Box")
 material_override = ExtResource("Brass")
 
-[node name="MantelInset" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 2.63, 0.153)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.47, 0.47, 0.068)
+[node name="MantelCrestBack" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 2.75, 0.168)
+scale = Vector3(0.88, 0.96, 0.015)
 mesh = SubResource("Box")
 material_override = SubResource("Velvet")
 
-[node name="MantelEmblem" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 2.63, 0.199)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.2, 0.2, 0.042)
+[node name="MantelLionCrest" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 2.76, 0.182)
+scale = Vector3(0.68, 0.68, 1)
+mesh = SubResource("CrestFace")
+material_override = SubResource("LionBrass")
+
+[node name="GrateBar0" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(-0.46, 0.25, 0.50)
+scale = Vector3(0.05, 0.18, 0.44)
 mesh = SubResource("Box")
-material_override = ExtResource("Brass")
+material_override = ExtResource("Iron")
+
+[node name="GrateBar1" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0.46, 0.25, 0.50)
+scale = Vector3(0.05, 0.18, 0.44)
+mesh = SubResource("Box")
+material_override = ExtResource("Iron")
+
+[node name="GrateFront" type="MeshInstance3D" parent="Hearth"]
+position = Vector3(0, 0.28, 0.68)
+scale = Vector3(1.04, 0.05, 0.05)
+mesh = SubResource("Box")
+material_override = ExtResource("Iron")
+
+[node name="EmberBed" type="MeshInstance3D" parent="Hearth"]
+visible = false
+position = Vector3(0, 0.22, 0.48)
+scale = Vector3(0.46, 0.055, 0.22)
+mesh = SubResource("Sphere")
+material_override = SubResource("EmberGlow")
 
 [node name="Log0" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(-0.17, 0.28, 0.43)
-rotation_degrees = Vector3(0, -8, 90)
-scale = Vector3(0.115, 1.12, 0.115)
+position = Vector3(-0.15, 0.29, 0.45)
+rotation_degrees = Vector3(0, -10, 90)
+scale = Vector3(0.11, 0.96, 0.11)
 mesh = SubResource("Cylinder")
-material_override = ExtResource("Oak")
+material_override = SubResource("CharredWood")
 
 [node name="Log1" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0, 0.32, 0.515)
-rotation_degrees = Vector3(0, 10, 90)
-scale = Vector3(0.115, 0.9400000000000002, 0.115)
+position = Vector3(0.04, 0.34, 0.52)
+rotation_degrees = Vector3(0, 14, 90)
+scale = Vector3(0.105, 0.88, 0.105)
 mesh = SubResource("Cylinder")
-material_override = ExtResource("Oak")
+material_override = SubResource("CharredWood")
 
 [node name="Log2" type="MeshInstance3D" parent="Hearth"]
-position = Vector3(0.17, 0.36000000000000004, 0.6)
-rotation_degrees = Vector3(0, 28, 90)
-scale = Vector3(0.115, 0.7600000000000001, 0.115)
+position = Vector3(-0.02, 0.41, 0.48)
+rotation_degrees = Vector3(8, -26, 90)
+scale = Vector3(0.095, 0.74, 0.095)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
@@ -934,386 +1136,520 @@ material_override = ExtResource("Oak")
 visible = false
 
 [node name="Tongue0" type="MeshInstance3D" parent="Hearth/Flames"]
-position = Vector3(-0.47, 0.5277000000000001, 0.53)
-rotation_degrees = Vector3(2, 0, 18)
-scale = Vector3(0.26, 0.43, 0.29)
+position = Vector3(-0.36, 0.54, 0.49)
+rotation_degrees = Vector3(2, 0, 14)
+scale = Vector3(0.24, 0.46, 0.24)
 mesh = SubResource("Flame")
 material_override = SubResource("FlameGold")
 
 [node name="Tongue1" type="MeshInstance3D" parent="Hearth/Flames"]
-position = Vector3(-0.24, 0.6174, 0.53)
-rotation_degrees = Vector3(2, 0, 9)
-scale = Vector3(0.26, 0.66, 0.29)
+position = Vector3(-0.18, 0.64, 0.50)
+rotation_degrees = Vector3(2, 0, 7)
+scale = Vector3(0.26, 0.68, 0.26)
 mesh = SubResource("Flame")
 material_override = SubResource("FlameCore")
 
 [node name="Tongue2" type="MeshInstance3D" parent="Hearth/Flames"]
-position = Vector3(0.01, 0.6603, 0.53)
+position = Vector3(0.0, 0.69, 0.49)
 rotation_degrees = Vector3(2, 0, 0)
-scale = Vector3(0.26, 0.77, 0.29)
+scale = Vector3(0.28, 0.80, 0.28)
 mesh = SubResource("Flame")
 material_override = SubResource("FlameGold")
 
 [node name="Tongue3" type="MeshInstance3D" parent="Hearth/Flames"]
-position = Vector3(0.25, 0.5667, 0.53)
-rotation_degrees = Vector3(2, 0, -9)
-scale = Vector3(0.26, 0.53, 0.29)
+position = Vector3(0.19, 0.60, 0.50)
+rotation_degrees = Vector3(2, 0, -8)
+scale = Vector3(0.24, 0.56, 0.24)
 mesh = SubResource("Flame")
 material_override = SubResource("FlameCore")
 
 [node name="Tongue4" type="MeshInstance3D" parent="Hearth/Flames"]
-position = Vector3(0.46, 0.5121, 0.53)
-rotation_degrees = Vector3(2, 0, -18)
-scale = Vector3(0.26, 0.39, 0.29)
+position = Vector3(0.36, 0.52, 0.49)
+rotation_degrees = Vector3(2, 0, -15)
+scale = Vector3(0.22, 0.42, 0.22)
 mesh = SubResource("Flame")
 material_override = SubResource("FlameGold")
 
 [node name="FireLight" type="OmniLight3D" parent="Hearth"]
-position = Vector3(0, 0.91, 0.94)
+position = Vector3(0, 0.92, 0.96)
 visible = false
 light_color = Color(1, 0.63, 0.31, 1)
 light_energy = 0
-omni_range = 7.8
-omni_attenuation = 1.15
+omni_range = 8.4
+omni_attenuation = 1.12
+
+[node name="MantelBooks" type="Node3D" parent="Hearth"]
+position = Vector3(-0.92, 1.97, 0.40)
+
+[node name="Cover0" type="MeshInstance3D" parent="Hearth/MantelBooks"]
+scale = Vector3(0.30, 0.044, 0.23)
+mesh = SubResource("Box")
+material_override = SubResource("RedBook")
+
+[node name="Pages0" type="MeshInstance3D" parent="Hearth/MantelBooks"]
+position = Vector3(0.01, 0, 0.01)
+scale = Vector3(0.29, 0.024, 0.22)
+mesh = SubResource("Box")
+material_override = SubResource("PaleBook")
+
+[node name="Cover1" type="MeshInstance3D" parent="Hearth/MantelBooks"]
+position = Vector3(0.015, 0.045, 0)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(0.27, 0.044, 0.21)
+mesh = SubResource("Box")
+material_override = SubResource("BlueBook")
+
+[node name="Pages1" type="MeshInstance3D" parent="Hearth/MantelBooks"]
+position = Vector3(0.025, 0.045, 0.01)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(0.26, 0.024, 0.20)
+mesh = SubResource("Box")
+material_override = SubResource("PaleBook")
+
+[node name="MantelCandlestick" type="Node3D" parent="Hearth"]
+position = Vector3(0.95, 1.95, 0.40)
+
+[node name="Base" type="MeshInstance3D" parent="Hearth/MantelCandlestick"]
+position = Vector3(0, 0.02, 0)
+scale = Vector3(0.14, 0.04, 0.14)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="Stem" type="MeshInstance3D" parent="Hearth/MantelCandlestick"]
+position = Vector3(0, 0.12, 0)
+scale = Vector3(0.045, 0.18, 0.045)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="Wax" type="MeshInstance3D" parent="Hearth/MantelCandlestick"]
+position = Vector3(0, 0.27, 0)
+scale = Vector3(0.048, 0.14, 0.048)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Porcelain")
+
+[node name="ToolStand" type="Node3D" parent="Hearth"]
+position = Vector3(-1.18, 0.18, 0.72)
+
+[node name="Base" type="MeshInstance3D" parent="Hearth/ToolStand"]
+position = Vector3(0, 0.02, 0)
+scale = Vector3(0.22, 0.04, 0.22)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Iron")
+
+[node name="Rod" type="MeshInstance3D" parent="Hearth/ToolStand"]
+position = Vector3(0, 0.36, 0)
+scale = Vector3(0.024, 0.68, 0.024)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Iron")
+
+[node name="Poker" type="MeshInstance3D" parent="Hearth/ToolStand"]
+position = Vector3(0.05, 0.34, 0.02)
+scale = Vector3(0.016, 0.58, 0.016)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="Shovel" type="MeshInstance3D" parent="Hearth/ToolStand"]
+position = Vector3(-0.05, 0.34, 0.02)
+scale = Vector3(0.016, 0.58, 0.016)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="LogBasket" type="Node3D" parent="Hearth"]
+position = Vector3(1.16, 0.18, 0.68)
+
+[node name="Rim" type="MeshInstance3D" parent="Hearth/LogBasket"]
+position = Vector3(0, 0.14, 0)
+scale = Vector3(0.38, 0.26, 0.32)
+mesh = SubResource("Cylinder")
+material_override = SubResource("WickerMat")
+
+[node name="LogA" type="MeshInstance3D" parent="Hearth/LogBasket"]
+position = Vector3(-0.05, 0.26, 0)
+rotation_degrees = Vector3(0, 12, 74)
+scale = Vector3(0.08, 0.32, 0.08)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Oak")
+
+[node name="LogB" type="MeshInstance3D" parent="Hearth/LogBasket"]
+position = Vector3(0.06, 0.25, 0.04)
+rotation_degrees = Vector3(8, -18, 82)
+scale = Vector3(0.075, 0.30, 0.075)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Oak")
+
+[node name="CurtainedAlcove" type="Node3D" parent="."]
+position = Vector3(4.92, 0, 0.0)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="WindowGlass" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 2.79, 0.02)
+mesh = SubResource("WindowPane")
+material_override = SubResource("TowerGlassMat")
+
+[node name="WindowSill" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 1.24, 0.14)
+scale = Vector3(2.38, 0.12, 0.28)
+mesh = SubResource("Box")
+material_override = ExtResource("Slate")
+
+[node name="JambLeft" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.04, 2.78, 0.10)
+scale = Vector3(0.16, 3.04, 0.18)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="JambRight" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.04, 2.78, 0.10)
+scale = Vector3(0.16, 3.04, 0.18)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="CenterMullion" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 2.72, 0.07)
+scale = Vector3(0.065, 2.90, 0.10)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="Transom" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 2.58, 0.07)
+scale = Vector3(1.94, 0.07, 0.10)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="ArchHeader" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 4.30, 0.11)
+scale = Vector3(2.30, 0.22, 0.22)
+mesh = SubResource("Box")
+material_override = ExtResource("Stone")
+
+[node name="CurtainRod" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0, 4.44, 0.22)
+rotation_degrees = Vector3(0, 0, 90)
+scale = Vector3(0.06, 3.16, 0.06)
+mesh = SubResource("Cylinder")
+material_override = ExtResource("Brass")
+
+[node name="BracketLeft" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.38, 4.44, 0.12)
+scale = Vector3(0.05, 0.09, 0.20)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="BracketRight" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.38, 4.44, 0.12)
+scale = Vector3(0.05, 0.09, 0.20)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="LeftFinial" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.60, 4.44, 0.22)
+scale = Vector3(0.11, 0.11, 0.11)
+mesh = SubResource("Sphere")
+material_override = ExtResource("Brass")
+
+[node name="RightFinial" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.60, 4.44, 0.22)
+scale = Vector3(0.11, 0.11, 0.11)
+mesh = SubResource("Sphere")
+material_override = ExtResource("Brass")
+
+[node name="LeftPleat0" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-0.96, 2.86, 0.17)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Velvet")
+
+[node name="LeftPleat1" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.08, 2.86, 0.22)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Cushion")
+
+[node name="LeftPleat2" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.20, 2.86, 0.17)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Velvet")
+
+[node name="LeftPleat3" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.32, 2.86, 0.22)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Cushion")
+
+[node name="LeftTie" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(-1.14, 2.38, 0.22)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.24, 0.14, 0.04)
+mesh = SubResource("Orbit")
+material_override = ExtResource("Brass")
+
+[node name="RightPleat0" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(0.96, 2.86, 0.17)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Velvet")
+
+[node name="RightPleat1" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.08, 2.86, 0.22)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Cushion")
+
+[node name="RightPleat2" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.20, 2.86, 0.17)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Velvet")
+
+[node name="RightPleat3" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.32, 2.86, 0.22)
+scale = Vector3(0.18, 3.06, 0.17)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Cushion")
+
+[node name="RightTie" type="MeshInstance3D" parent="CurtainedAlcove"]
+position = Vector3(1.14, 2.38, 0.22)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.24, 0.14, 0.04)
+mesh = SubResource("Orbit")
+material_override = ExtResource("Brass")
+
+[node name="WindowMoonlight" type="OmniLight3D" parent="CurtainedAlcove"]
+position = Vector3(0, 2.75, 0.95)
+light_color = Color(0.56, 0.72, 1.0, 1)
+light_energy = 0.45
+omni_range = 5.2
 
 [node name="ThresholdMoon" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.85, 3.65)
 light_color = Color(0.64, 0.72, 1, 1)
-light_energy = 0.38
+light_energy = 0.36
 omni_range = 4.2
 
 [node name="ConsoleEmber" type="OmniLight3D" parent="."]
 position = Vector3(0.3, 1.82, 0.65)
 light_color = Color(1, 0.64, 0.32, 1)
-light_energy = 0.43
+light_energy = 0.42
 omni_range = 3.1
 
 [node name="BackHallMoon" type="OmniLight3D" parent="."]
 position = Vector3(-0.6, 2.7, -3.55)
 light_color = Color(0.58, 0.65, 1, 1)
-light_energy = 0.38
+light_energy = 0.36
 omni_range = 4.1
 
 [node name="ReadingTable" type="Node3D" parent="."]
-position = Vector3(2.94, 0, 0.09)
+position = Vector3(2.90, 0, 0.05)
 
 [node name="Body" type="StaticBody3D" parent="ReadingTable"]
-position = Vector3(0, 0.3, 0)
+position = Vector3(0, 0.32, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="ReadingTable/Body"]
 shape = SubResource("Shape4")
 
 [node name="TableFoot" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0, 0.076, 0)
-scale = Vector3(0.58, 0.14, 0.58)
+position = Vector3(0, 0.06, 0)
+scale = Vector3(0.56, 0.12, 0.56)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="Pedestal" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0, 0.31, 0)
-scale = Vector3(0.18, 0.48, 0.18)
+position = Vector3(0, 0.32, 0)
+scale = Vector3(0.16, 0.52, 0.16)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="TableTop" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0, 0.56, 0)
-scale = Vector3(0.91, 0.12, 0.94)
+position = Vector3(0, 0.58, 0)
+scale = Vector3(0.90, 0.08, 0.90)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Oak")
 
 [node name="BrassLip" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0, 0.586, 0)
-scale = Vector3(0.921, 0.022, 0.95)
+position = Vector3(0, 0.59, 0)
+scale = Vector3(0.92, 0.022, 0.92)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Brass")
 
 [node name="ClosedFolios" type="Node3D" parent="ReadingTable"]
-position = Vector3(-0.15, 0.642, 0.06)
+position = Vector3(-0.14, 0.642, 0.12)
 
 [node name="Cover0" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0, 0, 0)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.31, 0.044, 0.24)
+scale = Vector3(0.28, 0.042, 0.22)
 mesh = SubResource("Box")
 material_override = SubResource("RedBook")
 
 [node name="Pages0" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0.011, 0, 0.011)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.301, 0.024, 0.229)
+position = Vector3(0.008, 0, 0.008)
+scale = Vector3(0.27, 0.024, 0.21)
 mesh = SubResource("Box")
 material_override = SubResource("PaleBook")
 
 [node name="Cover1" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0.018, 0.045, 0)
-rotation_degrees = Vector3(0, 10, 0)
-scale = Vector3(0.279, 0.044, 0.217)
+position = Vector3(0.015, 0.044, 0)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(0.25, 0.042, 0.20)
 mesh = SubResource("Box")
 material_override = SubResource("BlueBook")
 
 [node name="Pages1" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0.028999999999999998, 0.045, 0.011)
-rotation_degrees = Vector3(0, 10, 0)
-scale = Vector3(0.27, 0.024, 0.20600000000000002)
+position = Vector3(0.023, 0.044, 0.008)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(0.24, 0.024, 0.19)
 mesh = SubResource("Box")
 material_override = SubResource("PaleBook")
 
-[node name="Cover2" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0.036, 0.09, 0)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(0.248, 0.044, 0.194)
+[node name="OpenScroll" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(-0.08, 0.628, -0.18)
+rotation_degrees = Vector3(0, -18, 0)
+scale = Vector3(0.28, 0.012, 0.20)
 mesh = SubResource("Box")
-material_override = SubResource("Velvet")
-
-[node name="Pages2" type="MeshInstance3D" parent="ReadingTable/ClosedFolios"]
-position = Vector3(0.047, 0.09, 0.011)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(0.239, 0.024, 0.183)
-mesh = SubResource("Box")
-material_override = SubResource("PaleBook")
-
-[node name="MantelBooks" type="Node3D" parent="Hearth"]
-position = Vector3(-0.85, 1.974, 0.4)
-
-[node name="Cover0" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0, 0, 0)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.31, 0.044, 0.24)
-mesh = SubResource("Box")
-material_override = SubResource("RedBook")
-
-[node name="Pages0" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0.011, 0, 0.011)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.301, 0.024, 0.229)
-mesh = SubResource("Box")
-material_override = SubResource("PaleBook")
-
-[node name="Cover1" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0.018, 0.045, 0)
-rotation_degrees = Vector3(0, 10, 0)
-scale = Vector3(0.279, 0.044, 0.217)
-mesh = SubResource("Box")
-material_override = SubResource("BlueBook")
-
-[node name="Pages1" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0.028999999999999998, 0.045, 0.011)
-rotation_degrees = Vector3(0, 10, 0)
-scale = Vector3(0.27, 0.024, 0.20600000000000002)
-mesh = SubResource("Box")
-material_override = SubResource("PaleBook")
-
-[node name="Cover2" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0.036, 0.09, 0)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(0.248, 0.044, 0.194)
-mesh = SubResource("Box")
-material_override = SubResource("Velvet")
-
-[node name="Pages2" type="MeshInstance3D" parent="Hearth/MantelBooks"]
-position = Vector3(0.047, 0.09, 0.011)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(0.239, 0.024, 0.183)
-mesh = SubResource("Box")
-material_override = SubResource("PaleBook")
+material_override = ExtResource("Parchment")
 
 [node name="CupSaucer" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0.22, 0.627, -0.14)
-scale = Vector3(0.2, 0.026, 0.2)
+position = Vector3(0.20, 0.628, 0.02)
+scale = Vector3(0.13, 0.016, 0.13)
 mesh = SubResource("Cylinder")
-material_override = ExtResource("Brass")
+material_override = SubResource("Porcelain")
 
 [node name="Cup" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0.22, 0.683, -0.14)
-scale = Vector3(0.106, 0.092, 0.106)
+position = Vector3(0.20, 0.665, 0.02)
+scale = Vector3(0.076, 0.068, 0.076)
 mesh = SubResource("Cylinder")
-material_override = SubResource("PaleBook")
+material_override = SubResource("Porcelain")
 
 [node name="CupRim" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0.22, 0.728, -0.14)
-scale = Vector3(0.116, 0.027, 0.116)
+position = Vector3(0.20, 0.698, 0.02)
+scale = Vector3(0.082, 0.012, 0.082)
 mesh = SubResource("Cylinder")
 material_override = ExtResource("Brass")
 
 [node name="CupHandle" type="MeshInstance3D" parent="ReadingTable"]
-position = Vector3(0.289, 0.695, -0.14)
+position = Vector3(0.245, 0.668, 0.02)
 rotation_degrees = Vector3(90, 0, 0)
-scale = Vector3(0.039, 0.047, 0.033)
+scale = Vector3(0.024, 0.028, 0.018)
 mesh = SubResource("Orbit")
 material_override = ExtResource("Brass")
 
-[node name="CurtainedAlcove" type="Node3D" parent="."]
-position = Vector3(4.82, 0, 0.04)
-rotation_degrees = Vector3(0, -90, 0)
-
-[node name="Backing" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.88, 0.014)
-scale = Vector3(2.87, 2.76, 0.065)
-mesh = SubResource("Box")
-material_override = SubResource("Soot")
-
-[node name="CurtainRod" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 4.15, 0.21)
-rotation_degrees = Vector3(0, 0, 90)
-scale = Vector3(0.082, 3.26, 0.082)
-mesh = SubResource("Cylinder")
-material_override = ExtResource("Brass")
-
-[node name="LeftFinial" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.67, 4.15, 0.21)
-scale = Vector3(0.14, 0.14, 0.14)
+[node name="TeapotBody" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(0.18, 0.695, -0.17)
+scale = Vector3(0.085, 0.075, 0.085)
 mesh = SubResource("Sphere")
 material_override = ExtResource("Brass")
 
-[node name="LeftPleat0" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-0.91, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
-
-[node name="LeftPleat1" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.048, 2.93, 0.218)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Cushion")
-
-[node name="LeftPleat2" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.186, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
-
-[node name="LeftPleat3" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.324, 2.93, 0.218)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Cushion")
-
-[node name="LeftPleat4" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.4620000000000002, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
-
-[node name="LeftTie" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-1.19, 2.45, 0.27)
-scale = Vector3(0.72, 0.071, 0.18)
-mesh = SubResource("Box")
-material_override = ExtResource("Brass")
-
-[node name="RightFinial" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.67, 4.15, 0.21)
-scale = Vector3(0.14, 0.14, 0.14)
+[node name="TeapotLid" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(0.18, 0.775, -0.17)
+scale = Vector3(0.024, 0.024, 0.024)
 mesh = SubResource("Sphere")
 material_override = ExtResource("Brass")
 
-[node name="RightPleat0" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0.91, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
+[node name="StudyBookcaseSW" type="StaticBody3D" parent="."]
+position = Vector3(-2.85, 0, 4.55)
+rotation_degrees = Vector3(0, 180, 0)
 
-[node name="RightPleat1" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.048, 2.93, 0.218)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Cushion")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 1.32, 0)
+shape = SubResource("BookcaseShape")
 
-[node name="RightPleat2" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.186, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
-
-[node name="RightPleat3" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.324, 2.93, 0.218)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Cushion")
-
-[node name="RightPleat4" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.4620000000000002, 2.93, 0.15)
-scale = Vector3(0.215, 2.34, 0.2)
-mesh = SubResource("Cylinder")
-material_override = SubResource("Velvet")
-
-[node name="RightTie" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(1.19, 2.45, 0.27)
-scale = Vector3(0.72, 0.071, 0.18)
-mesh = SubResource("Box")
-material_override = ExtResource("Brass")
-
-[node name="StarChartFrame" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.97, 0.12)
-scale = Vector3(1.32, 1.54, 0.09)
+[node name="BackPanel" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 1.32, -0.21)
+scale = Vector3(1.98, 2.58, 0.05)
 mesh = SubResource("Box")
 material_override = ExtResource("Oak")
 
-[node name="StarChartPlate" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.97, 0.172)
-scale = Vector3(1.2, 1.42, 0.035)
+[node name="SideLeft" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(-0.96, 1.32, 0)
+scale = Vector3(0.09, 2.60, 0.48)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="SideRight" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.96, 1.32, 0)
+scale = Vector3(0.09, 2.60, 0.48)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Crown" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 2.64, 0.02)
+scale = Vector3(2.12, 0.14, 0.54)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="BrassTrim" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 2.55, 0.25)
+scale = Vector3(1.96, 0.03, 0.03)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Shelf0" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 0.12, 0)
+scale = Vector3(1.90, 0.06, 0.45)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Shelf1" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 0.72, 0)
+scale = Vector3(1.90, 0.06, 0.45)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Shelf2" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 1.32, 0)
+scale = Vector3(1.90, 0.06, 0.45)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Shelf3" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0, 1.92, 0)
+scale = Vector3(1.90, 0.06, 0.45)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Books1A" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(-0.56, 0.93, 0.02)
+scale = Vector3(0.46, 0.36, 0.26)
+mesh = SubResource("Box")
+material_override = SubResource("RedBook")
+
+[node name="Books1B" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.02, 0.91, 0.02)
+scale = Vector3(0.48, 0.32, 0.26)
+mesh = SubResource("Box")
+material_override = SubResource("PaleBook")
+
+[node name="Books1C" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.58, 0.92, 0.02)
+scale = Vector3(0.42, 0.34, 0.26)
+mesh = SubResource("Box")
+material_override = SubResource("GreenBook")
+
+[node name="Books2A" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(-0.48, 1.53, 0.02)
+scale = Vector3(0.54, 0.35, 0.26)
 mesh = SubResource("Box")
 material_override = SubResource("BlueBook")
 
-[node name="StarChartCircle" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.97, 0.204)
-rotation_degrees = Vector3(90, 0, 0)
-scale = Vector3(0.47, 0.11, 0.47)
-mesh = SubResource("Orbit")
-material_override = ExtResource("Brass")
-
-[node name="StarChartArc" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.97, 0.21)
-rotation_degrees = Vector3(90, 0, 26)
-scale = Vector3(0.39, 0.1, 0.217)
-mesh = SubResource("Orbit")
-material_override = ExtResource("Brass")
-
-[node name="Star0" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0, 2.97, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
+[node name="Books2B" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.36, 1.52, 0.02)
+scale = Vector3(0.56, 0.33, 0.26)
 mesh = SubResource("Box")
-material_override = ExtResource("Brass")
+material_override = SubResource("RedBook")
 
-[node name="Star1" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0.24, 3.21, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
+[node name="Books3A" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(-0.36, 2.13, 0.02)
+scale = Vector3(0.48, 0.35, 0.26)
 mesh = SubResource("Box")
-material_override = ExtResource("Brass")
+material_override = SubResource("GreenBook")
 
-[node name="Star2" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-0.25, 3.1900000000000004, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
+[node name="Books3B" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.42, 2.12, 0.02)
+scale = Vector3(0.42, 0.33, 0.26)
 mesh = SubResource("Box")
-material_override = ExtResource("Brass")
+material_override = SubResource("PaleBook")
 
-[node name="Star3" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0.19, 2.6700000000000004, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
-mesh = SubResource("Box")
-material_override = ExtResource("Brass")
-
-[node name="Star4" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-0.29, 2.72, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
-mesh = SubResource("Box")
-material_override = ExtResource("Brass")
-
-[node name="Star5" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(0.03, 3.49, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
-mesh = SubResource("Box")
-material_override = ExtResource("Brass")
-
-[node name="Star6" type="MeshInstance3D" parent="CurtainedAlcove"]
-position = Vector3(-0.04, 2.49, 0.215)
-rotation_degrees = Vector3(0, 0, 45)
-scale = Vector3(0.065, 0.065, 0.025)
-mesh = SubResource("Box")
+[node name="BrassGlobe" type="MeshInstance3D" parent="StudyBookcaseSW"]
+position = Vector3(0.0, 2.09, 0.04)
+scale = Vector3(0.14, 0.14, 0.14)
+mesh = SubResource("Sphere")
 material_override = ExtResource("Brass")

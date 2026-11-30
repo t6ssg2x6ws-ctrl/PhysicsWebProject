@@ -1,0 +1,226 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/player_entry.gd" id="1_entry"]
+[ext_resource type="Shader" path="res://assets/shaders/great_hall.gdshader" id="2_hall"]
+[ext_resource type="Shader" path="res://assets/shaders/parchment.gdshader" id="3_parch"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="4_cinzel"]
+[ext_resource type="FontFile" path="res://assets/fonts/CrimsonPro-Regular.ttf" id="5_crimson"]
+[ext_resource type="Script" path="res://scripts/ui/hogwarts_filigree.gd" id="6_filigree"]
+
+[sub_resource type="FontVariation" id="FontVariation_cinzel"]
+base_font = ExtResource("4_cinzel")
+variation_opentype = {
+2003265652: 400
+}
+
+[sub_resource type="FontVariation" id="FontVariation_cinzel_b"]
+base_font = ExtResource("4_cinzel")
+variation_opentype = {
+2003265652: 700
+}
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hall"]
+shader = ExtResource("2_hall")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_parch"]
+shader = ExtResource("3_parch")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold"]
+bg_color = Color(0.42, 0.28, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.80, 0.42, 1)
+shadow_color = Color(0.05, 0.02, 0.0, 0.65)
+shadow_size = 28
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wood"]
+bg_color = Color(0.22, 0.10, 0.05, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.62, 0.42, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
+bg_color = Color(0.96, 0.90, 0.72, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+border_width_bottom = 2
+border_color = Color(0.42, 0.26, 0.10, 0.85)
+content_margin_left = 14
+content_margin_top = 10
+content_margin_right = 14
+content_margin_bottom = 10
+
+[node name="PlayerEntry" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_entry")
+
+[node name="DarkBackdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+material = SubResource("ShaderMaterial_hall")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardBundle" type="Control" parent="Center"]
+custom_minimum_size = Vector2(640, 390)
+layout_mode = 2
+
+[node name="GoldFrame" type="Panel" parent="Center/CardBundle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gold")
+
+[node name="WoodFrame" type="Panel" parent="Center/CardBundle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wood")
+
+[node name="ParchmentFill" type="ColorRect" parent="Center/CardBundle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_parch")
+
+[node name="Margin" type="MarginContainer" parent="Center/CardBundle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Center/CardBundle/Margin"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/CardBundle/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.10, 0.04, 1)
+theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
+theme_override_font_sizes/font_size = 28
+text = "WIZARDING CASTLE"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/CardBundle/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.22, 0.08, 1)
+theme_override_fonts/font = ExtResource("5_crimson")
+theme_override_font_sizes/font_size = 18
+text = "Inscribe your name before entering the Sorting Trials. It will appear on your Hogwarts Student Card."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NameBox" type="VBoxContainer" parent="Center/CardBundle/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Center/CardBundle/Margin/Layout/NameBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 12
+text = "PLAYER / WIZARD NAME"
+
+[node name="LineName" type="LineEdit" parent="Center/CardBundle/Margin/Layout/NameBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
+theme_override_colors/font_color = Color(0.16, 0.08, 0.04, 1)
+theme_override_colors/font_placeholder_color = Color(0.48, 0.36, 0.24, 1)
+theme_override_fonts/font = ExtResource("5_crimson")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
+placeholder_text = "Enter your wizard name..."
+
+[node name="ValidationLabel" type="Label" parent="Center/CardBundle/Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.08, 0.08, 1)
+theme_override_fonts/font = ExtResource("5_crimson")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/CardBundle/Margin/Layout"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="BtnStart" type="Button" parent="Center/CardBundle/Margin/Layout/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
+theme_override_font_sizes/font_size = 16
+text = "Enter the Castle"
+
+[node name="BtnSkip" type="Button" parent="Center/CardBundle/Margin/Layout/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 15
+text = "Skip Mission (Test)"
+
+[node name="Filigree" type="Control" parent="Center/CardBundle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_filigree")

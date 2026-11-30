@@ -192,6 +192,8 @@ func press_button(action: String) -> void:
 		return
 	if action != "restart" and (game_won or game_lost):
 		return
+	if action == "restart" and game_won:
+		return
 	if not ACTION_LABELS.has(action) or action == "":
 		return
 	if OS.is_debug_build():

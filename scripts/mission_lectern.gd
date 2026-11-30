@@ -1,5 +1,7 @@
 extends Interactable
 
+const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+
 @onready var scroll_mesh: MeshInstance3D = $ScrollMesh
 @onready var scroll_light: OmniLight3D = $ScrollLight
 
@@ -36,6 +38,7 @@ func get_prompt() -> String:
 
 
 func interact(_player: Node3D) -> void:
+	SoundFX.play_3d(self, &"scroll_open", global_position, -4.0, 1.0, 14.0)
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		GameManager.request_mission_modal()
 	else:

@@ -115,7 +115,7 @@ func transition_to_namecard() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/hogwarts_namecard.tscn")
 
 func transition_to_game() -> void:
-	get_tree().change_scene_to_file("res://scenes/game/main_game.tscn")
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 # ------------------------------------------------------------------------------
 # Built-in Options Database
