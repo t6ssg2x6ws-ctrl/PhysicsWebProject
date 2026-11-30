@@ -267,7 +267,7 @@ text = "1. Complete the four trials in order."
 layout_mode = 2
 theme_override_colors/font_color = Color(0.37, 0.24, 0.08, 1)
 theme_override_font_sizes/font_size = 22
-text = "2. Visit the Sorting Hat at the North Altar."
+text = "2. Visit the Sorting Hat in the Sorting Chamber."
 
 [node name="SealedDoor" type="Label" parent="Root/ToastPanel/Margin/VBox/MissionSteps"]
 layout_mode = 2
@@ -376,7 +376,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.04, 0.06, 1)
 theme_override_font_sizes/font_size = 22
-text = "After the trials: Visit the Sorting Hat at the North Altar."
+text = "After the trials: Visit the Sorting Hat in the Sorting Chamber."
 horizontal_alignment = 1
 autowrap_mode = 3
 

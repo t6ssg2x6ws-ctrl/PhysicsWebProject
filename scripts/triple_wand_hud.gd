@@ -13,7 +13,7 @@ const MUTED_INK := Color("614736")
 const LIGHT_PARCHMENT := Color("f4e5c8")
 const PARCHMENT_EDGE := Color("cbb286")
 const BURGUNDY := Color(0.23, 0.025, 0.043, 0.92)
-const ROMAN := ["I", "II", "III"]
+const TrialClues := preload("res://scripts/triple_wand_clues.gd")
 const SCROLL_FRAME := preload("res://assets/materials/scroll_frame.tres")
 
 var _display: Control
@@ -51,11 +51,10 @@ func set_elapsed(seconds: float) -> void:
 
 func set_wands(volts: Array[float], calibrated: Array[bool], active: int) -> void:
 	_progress.text = "%d/3 WANDS" % calibrated.count(true)
-	for i in range(ROMAN.size()):
-		_marks[i].text = "◆" if calibrated[i] else "◇"
-		_marks[i].modulate = GOLD if calibrated[i] else PARCHMENT
+	for i in range(TrialClues.SYMBOLS.size()):
+		_marks[i].modulate = GOLD if calibrated[i] else PARCHMENT.darkened(0.35)
 		var state := "Awakened" if calibrated[i] else ("Selected" if i == active else "Dormant")
-		_readouts[i].text = "%s · %.2f V\n%s" % [ROMAN[i], volts[i], state]
+		_readouts[i].text = "%s %s\n%.2f V · %s" % [TrialClues.SYMBOLS[i], TrialClues.SYMBOL_NAMES[i], volts[i], state]
 		_readouts[i].modulate = GOLD if calibrated[i] or i == active else PARCHMENT
 
 
@@ -135,8 +134,8 @@ func _build_display(root: Control) -> Control:
 	var marks := HBoxContainer.new()
 	marks.alignment = BoxContainer.ALIGNMENT_CENTER
 	_add(right, marks)
-	for i in range(ROMAN.size()):
-		var mark := _label("◇", 24, PARCHMENT)
+	for symbol in TrialClues.SYMBOLS:
+		var mark := _label(symbol, 24, PARCHMENT)
 		_marks.append(mark)
 		_add(marks, mark)
 	var spacer := Control.new()
@@ -149,9 +148,9 @@ func _build_display(root: Control) -> Control:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 36)
 	_add(card, row)
-	for i in range(ROMAN.size()):
+	for i in range(TrialClues.SYMBOLS.size()):
 		var readout := _label("", 19, PARCHMENT)
-		readout.custom_minimum_size.x = 112
+		readout.custom_minimum_size.x = 142
 		_readouts.append(readout)
 		_add(row, readout)
 	_instructions = _label("", 17, PARCHMENT)
@@ -164,8 +163,8 @@ func _build_start(root: Control) -> CenterContainer:
 	_attach_full(root, center)
 	var panel := _card(center, true, Vector2(610, 0))
 	_add(panel, _label("The Trial of Courage", 40, WINE))
-	_instruction_step(panel, "1", "Read the voltage cores", "Find all three targets in the room before you begin.\nUse Back if you still need to check a core.")
-	_instruction_step(panel, "2", "Turn the knobs", "Drag or scroll over a knob.\nKeyboard: select with 1–3, adjust with ← / →.")
+	_instruction_step(panel, "1", "Read the voltage cores", "Two cores show a voltage. Solve the calculation on the third.\nUse Back to check any clue before starting.")
+	_instruction_step(panel, "2", "Match each symbol to a knob", "Match the Moon, Star, and Diamond. Drag or scroll to adjust.\nKeyboard: select with 1–3, adjust with ← / →.")
 	_instruction_step(panel, "3", "Awaken all three wands", "Get all three wands glowing gold to stop the timer.")
 	var buttons := _buttons(panel)
 	_button(buttons, "Back", func(): back_requested.emit())

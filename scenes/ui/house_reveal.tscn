@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="1_scroll"]
+
+[node name="HouseReveal" type="CanvasLayer"]
+layer = 9
+visible = false
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.025, 0.02, 0.38)
+
+[node name="Center" type="CenterContainer" parent="Dimmer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scroll" type="PanelContainer" parent="Dimmer/Center"]
+custom_minimum_size = Vector2(520, 278)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("1_scroll")
+
+[node name="Content" type="VBoxContainer" parent="Dimmer/Center/Scroll"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Intro" type="Label" parent="Dimmer/Center/Scroll/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+text = "The Sorting Hat has chosen"
+horizontal_alignment = 1
+
+[node name="HouseName" type="Label" parent="Dimmer/Center/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 57
+horizontal_alignment = 1
+
+[node name="AcceptHouse" type="Button" parent="Dimmer/Center/Scroll/Content"]
+custom_minimum_size = Vector2(220, 55)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "Accept House"

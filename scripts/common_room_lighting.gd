@@ -1,5 +1,7 @@
 extends Node3D
 
+const CLUE_FONT := preload("res://assets/materials/wizard_serif.tres")
+
 @onready var trial = $Station1_WandTrial
 @onready var hearth_flames: Node3D = $CommonRoomFurnishings/Hearth/Flames
 @onready var hearth_light: OmniLight3D = $CommonRoomFurnishings/Hearth/FireLight
@@ -26,15 +28,24 @@ func _ready() -> void:
 		var core: MeshInstance3D = obelisk.get_node("GlowTarget")
 		var material := core.get_surface_override_material(0) as StandardMaterial3D
 		material.emission_energy_multiplier = 0.45
+		var plaque := obelisk.get_node("PlaqueLabel") as Label3D
+		plaque.font = CLUE_FONT
+		plaque.font_size = 34
+		plaque.outline_size = 7
 	trial.trial_completed.connect(_reveal_room)
-	trial.voltage_targets_changed.connect(_update_voltage_clues)
-	_update_voltage_clues(trial.get_voltage_targets())
+	trial.voltage_clues_changed.connect(_update_voltage_clues)
+	GameManager.wand_trial_visibility_changed.connect(_set_clues_visible_in_room)
+	_update_voltage_clues(trial.get_voltage_clues())
 
 
-func _update_voltage_clues(targets: Array[float]) -> void:
-	var wand_names := ["I", "II", "III"]
+func _update_voltage_clues(clues: Array[String]) -> void:
 	for i in range(voltage_cores.size()):
-		voltage_cores[i].display_label = "WAND %s: %.1f V" % [wand_names[i], targets[i]]
+		voltage_cores[i].display_label = clues[i]
+
+
+func _set_clues_visible_in_room(booth_open: bool) -> void:
+	for core in voltage_cores:
+		core.get_node("PlaqueLabel").visible = not booth_open
 
 
 func _register_fixture(fixture: Node3D, light_name: String, flame_prefix: String) -> void:

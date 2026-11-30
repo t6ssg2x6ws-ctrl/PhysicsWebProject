@@ -248,17 +248,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 [node name="VoltageCoreI" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -3.55, 0, -2.8)
 glow_color = Color(1, 0.65, 0.16, 1)
-display_label = "WAND I"
+display_label = "Moon"
 
 [node name="VoltageCoreII" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 3.55, 0, -2.8)
 glow_color = Color(1, 0.88, 0.28, 1)
-display_label = "WAND II"
+display_label = "Star"
 
 [node name="VoltageCoreIII" parent="." instance=ExtResource("16_obelisk")]
 transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 3.55, 0, 2.8)
 glow_color = Color(0.28, 0.95, 0.52, 1)
-display_label = "WAND III"
+display_label = "Diamond"
 
 [node name="WandDisplayTable" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.95, 0, 3.85)

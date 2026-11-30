@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/room_mission2_snape.tscn" id="6_room2"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/room_mission3_flitwick.tscn" id="7_room3"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/room_mission4_guess.tscn" id="8_room4"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/room_sorting_chamber.tscn" id="16_sorting"]
 [ext_resource type="PackedScene" path="res://scenes/props/enchanted_door.tscn" id="9_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/chamber_door.tscn" id="11_cdoor"]
 [ext_resource type="PackedScene" path="res://scenes/props/briefing_steel_gate.tscn" id="15_steel_gate"]
@@ -68,6 +69,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33.25)
 [node name="RoomMission4_Guess" parent="." unique_id=1561168038 instance=ExtResource("8_room4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44.5)
 
+[node name="SortingChamber" parent="." instance=ExtResource("16_sorting")]
+position = Vector3(0, 0, -55.5)
+
 [node name="DividingWall" type="Node3D" parent="." unique_id=112789488]
 
 [node name="WallLeft" type="StaticBody3D" parent="DividingWall" unique_id=1833637957]
@@ -113,14 +117,27 @@ locked_instruction = "Accept the mission at the Trial Guide."
 [node name="Door2_ToSnape" parent="." unique_id=1310814345 instance=ExtResource("11_cdoor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.5)
 door_title = "SNAPE'S MEMORY TRIAL"
+is_locked = true
 
 [node name="Door3_ToFlitwick" parent="." instance=ExtResource("11_cdoor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28.0)
 door_title = "FLITWICK'S STEADY HAND TEST"
+is_locked = true
+locked_instruction = "Make an attempt at Snape's Memory Trial to open this door."
 
 [node name="Door4_ToGuess" parent="." unique_id=594905486 instance=ExtResource("11_cdoor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38.5)
 door_title = "GUESS THE NUMBER"
+is_locked = true
+
+[node name="DoorToSorting" parent="." instance=ExtResource("11_cdoor")]
+position = Vector3(0, 0, -50.5)
+door_title = "SORTING CHAMBER"
+is_locked = true
+locked_instruction = "Solve the cipher and accept the Room 4 result."
+
+[node name="LobbyReturn" type="Marker3D" parent="."]
+position = Vector3(0, 0.05, 7.8)
 
 [node name="Player" parent="." unique_id=531267284 instance=ExtResource("12_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 7.8)

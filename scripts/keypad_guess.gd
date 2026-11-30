@@ -7,6 +7,8 @@
 ## ──────────────────────────────────────────────────────────────────────────────
 extends Interactable
 
+signal result_accepted
+
 # ── tunables ──────────────────────────────────────────────────────────────────
 const MAX_TRIES   := 3
 const NUM_MIN     := 0
@@ -403,6 +405,7 @@ func _on_popup_btn_pressed() -> void:
 		game_active = false
 		oled_text.text = "SOLVED  ✦\nWell done!"
 		GameManager.collect_part("Cipher Riddle")
+		result_accepted.emit()
 	else:
 		if tries_left <= 0:
 			_start_new_game()

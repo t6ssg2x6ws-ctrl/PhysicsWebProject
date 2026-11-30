@@ -14,7 +14,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/house_banner.tscn" id="12_banner"]
 [ext_resource type="PackedScene" path="res://scenes/props/bookshelf.tscn" id="13_shelf"]
 [ext_resource type="PackedScene" path="res://scenes/props/station_guess_spell.tscn" id="14_station4"]
-[ext_resource type="PackedScene" path="res://scenes/props/station_sorting_hat.tscn" id="15_sorting"]
 [ext_resource type="PackedScene" path="res://scenes/props/prop_cipher_monolith.tscn" id="16_monolith"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
@@ -31,34 +30,6 @@ size = Vector3(0.5, 5.6, 12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wainscot"]
 size = Vector3(0.08, 1.15, 11.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_north_side"]
-size = Vector3(3.9, 5.6, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_north_side"]
-size = Vector3(3.9, 5.6, 0.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_north_low"]
-size = Vector3(2.8, 2.5, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_north_low"]
-size = Vector3(2.8, 2.5, 0.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_north_top"]
-size = Vector3(2.8, 1.1, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_north_top"]
-size = Vector3(2.8, 1.1, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_window_glass"]
-size = Vector3(2.8, 2, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moon_glass"]
-albedo_color = Color(0.45, 0.62, 0.9, 1)
-roughness = 0.25
-emission_enabled = true
-emission = Color(0.35, 0.52, 0.88, 1)
-emission_energy_multiplier = 1.4
 
 [sub_resource type="BoxMesh" id="BoxMesh_beam"]
 size = Vector3(10.2, 0.34, 0.36)
@@ -135,58 +106,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.96, 0.58, 0)
 mesh = SubResource("BoxMesh_wainscot")
 surface_material_override/0 = ExtResource("3_oak")
 
-[node name="NorthWallLeft" type="StaticBody3D" parent="." unique_id=1548173066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 2.8, -6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWallLeft" unique_id=523408818]
-shape = SubResource("BoxShape3D_north_side")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NorthWallLeft" unique_id=1675492597]
-mesh = SubResource("BoxMesh_north_side")
-surface_material_override/0 = ExtResource("2_stone")
-
-[node name="NorthWallRight" type="StaticBody3D" parent="." unique_id=498615686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 2.8, -6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWallRight" unique_id=29102528]
-shape = SubResource("BoxShape3D_north_side")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NorthWallRight" unique_id=1606940855]
-mesh = SubResource("BoxMesh_north_side")
-surface_material_override/0 = ExtResource("2_stone")
-
-[node name="NorthWallBelowWindow" type="StaticBody3D" parent="." unique_id=1364526537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWallBelowWindow" unique_id=1383346889]
-shape = SubResource("BoxShape3D_north_low")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NorthWallBelowWindow" unique_id=1937079360]
-mesh = SubResource("BoxMesh_north_low")
-surface_material_override/0 = ExtResource("2_stone")
-
-[node name="NorthWallAboveWindow" type="StaticBody3D" parent="." unique_id=1128842956]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWallAboveWindow" unique_id=1223402067]
-shape = SubResource("BoxShape3D_north_top")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NorthWallAboveWindow" unique_id=1013522235]
-mesh = SubResource("BoxMesh_north_top")
-surface_material_override/0 = ExtResource("2_stone")
-
-[node name="MoonWindowGlass" type="MeshInstance3D" parent="." unique_id=243574535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -5.95)
-mesh = SubResource("BoxMesh_window_glass")
-surface_material_override/0 = SubResource("StandardMaterial3D_moon_glass")
-
-[node name="MoonWindowMullion" type="MeshInstance3D" parent="." unique_id=455897046]
-transform = Transform3D(0.05, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, 3.5, -5.9)
-mesh = SubResource("BoxMesh_window_glass")
-surface_material_override/0 = ExtResource("4_iron")
-
 [node name="MoonlightSpot" type="SpotLight3D" parent="." unique_id=1621968275]
-transform = Transform3D(1, 0, 0, 0, 0.819, 0.574, 0, -0.574, 0.819, 0, 3.7, -5.4)
+transform = Transform3D(1, 0, 0, 0, 0.819, 0.574, 0, -0.574, 0.819, -2.8, 3.7, -5.4)
 light_color = Color(0.58, 0.74, 1, 1)
 light_energy = 5.5
 shadow_enabled = true
@@ -347,6 +268,3 @@ display_label = "# SUBMIT
 
 [node name="Station4_GuessSpell" parent="." unique_id=441097742 instance=ExtResource("14_station4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 1.4)
-
-[node name="Station5_SortingHat" parent="." unique_id=1506559118 instance=ExtResource("15_sorting")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)

@@ -1,12 +1,13 @@
 extends "res://scripts/mission_station.gd"
 
 signal trial_completed(result: Dictionary)
-signal voltage_targets_changed(targets: Array[float])
+signal voltage_clues_changed(clues: Array[String])
 
 enum TrialState { READY, PLAYING, COMPLETED }
 
 const TrialHUD := preload("res://scripts/triple_wand_hud.gd")
 const TrialScore := preload("res://scripts/triple_wand_score.gd")
+const TrialClues := preload("res://scripts/triple_wand_clues.gd")
 const WAND_COUNT := 3
 const GOLD := Color("ffc66a")
 const MAX_VOLTAGE := 5.0
@@ -31,6 +32,7 @@ var _started_usec := 0
 var _result: Dictionary = {}
 var _voltages: Array[float] = [0.0, 0.0, 0.0]
 var _targets: Array[float] = []
+var _clues: Array[String] = []
 var _calibrated: Array[bool] = [false, false, false]
 var _selected := 0
 var _dragging := false
@@ -59,6 +61,8 @@ func _ready() -> void:
 		var plate := get_node("DialPlate%d" % (i + 1)) as MeshInstance3D
 		var wand := get_node("Wand%d" % (i + 1)) as MeshInstance3D
 		var led := get_node("Led%d" % (i + 1)) as MeshInstance3D
+		var symbol := get_node("KnobSymbol%d" % (i + 1)) as Label3D
+		symbol.text = TrialClues.SYMBOLS[i]
 		_knobs.append(knob)
 		_dial_bases.append(plate.basis.orthonormalized())
 		_wand_materials.append(_copy_material(wand))
@@ -114,6 +118,10 @@ func get_voltage_targets() -> Array[float]:
 	return _targets.duplicate()
 
 
+func get_voltage_clues() -> Array[String]:
+	return _clues.duplicate()
+
+
 func _roll_voltage_targets() -> void:
 	var chosen: Array[int] = []
 	var next_targets: Array[float] = []
@@ -135,7 +143,8 @@ func _roll_voltage_targets() -> void:
 		chosen.append(next)
 		next_targets.append(next / 10.0)
 	_targets = next_targets
-	voltage_targets_changed.emit(get_voltage_targets())
+	_clues = TrialClues.build(_targets)
+	voltage_clues_changed.emit(get_voltage_clues())
 
 
 func _prepare_attempt() -> void:
