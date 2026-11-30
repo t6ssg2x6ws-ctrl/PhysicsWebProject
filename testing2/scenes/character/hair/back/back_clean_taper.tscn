@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_back_scalp"]
+radius = 0.48
+height = 0.58
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_crown_tress"]
+radius = 0.12
+height = 0.45
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_nape_taper"]
+radius = 0.08
+height = 0.32
+
+[node name="BackCleanTaper" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="BackScalp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0.12, -0.15)
+mesh = SubResource("CapsuleMesh_back_scalp")
+
+[node name="UpperCrown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0.16, -0.22)
+mesh = SubResource("CapsuleMesh_crown_tress")
+
+[node name="TaperNape" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 0.966, -0.259, 0, 0.259, 0.966, 0, -0.14, -0.26)
+mesh = SubResource("CapsuleMesh_nape_taper")

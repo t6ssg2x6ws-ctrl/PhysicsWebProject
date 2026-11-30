@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+radius = 0.50
+height = 0.68
+
+[sub_resource type="SphereMesh" id="SphereMesh_tuft"]
+radius = 0.24
+height = 0.35
+
+[node name="HairBedhead" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.04)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="Tuft1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, -0.5, 0, 0.5, 0.866, 0, 0, 0, 1, -0.22, 0.38, -0.06)
+mesh = SubResource("SphereMesh_tuft")
+
+[node name="Tuft2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.26, 0.34, -0.08)
+mesh = SubResource("SphereMesh_tuft")
+
+[node name="TuftBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0.05, 0.28, -0.35)
+mesh = SubResource("SphereMesh_tuft")
