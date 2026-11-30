@@ -1,4 +1,6 @@
 extends "res://scripts/mission_station.gd"
+
+signal attempt_recorded
 ## All gameplay, presentation and session records belong to this station only.
 const LEVELS := 5
 const MAX_ATTEMPTS := 3
@@ -12,6 +14,8 @@ var level := 1
 var cursor := 0
 var score := 0
 var highest := 0
+var last_attempt_score := -1
+var _attempt_has_input := false
 var mistakes := 0
 var attempts_left := MAX_ATTEMPTS
 var generation := 0
@@ -155,10 +159,14 @@ func _new_attempt() -> void:
 	level = 1
 	cursor = 0
 	score = 0
+	_attempt_has_input = false
 	mistakes = 0
 	attempts_left = MAX_ATTEMPTS
 	phase = Phase.INTRO
-	_say("Observe the potions, then repeat their order using the rune keys. Five rounds, each with a fresh, longer and faster sequence. Three mistakes end the trial. Try not to embarrass yourself.")
+	var instructions := "Observe the potions, then repeat their order using the rune keys. Five rounds, each with a fresh, longer and faster sequence. Three mistakes end the trial. Try not to embarrass yourself."
+	if last_attempt_score >= 0:
+		instructions += " Last attempt: %d points." % last_attempt_score
+	_say(instructions)
 	_set_action("Begin trial")
 	_refresh()
 
@@ -243,6 +251,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _choose(index: int) -> void:
 	if phase != Phase.INPUT:
 		return
+	_attempt_has_input = true
 	phase = Phase.FEEDBACK
 	_press(index)
 	var token := generation
@@ -262,11 +271,17 @@ func _choose(index: int) -> void:
 			_set_action("Retry round")
 		else:
 			phase = Phase.LOST
-			_say("Three mistakes. Class dismissed. Final score: %d. Levels completed: %d/%d. Best level: %d." % [score, level - 1, LEVELS, highest])
+			_record_attempt()
+			_say("Three mistakes. Class dismissed. Final score: %d. Levels completed: %d/%d. You may leave for Flitwick's chamber or replay the trial." % [score, level - 1, LEVELS])
 			_set_action("Replay trial")
 		_refresh()
 		return
 	cursor += 1
+	var round_completed := cursor == sequence.size()
+	var bonus := 50 if mistakes == 0 else 0
+	if round_completed:
+		score += level * 100 + bonus
+		highest = maxi(highest, level)
 	_glow(index, true, 0.08)
 	_burst(caps[index].position, GREEN)
 	_say("Correct. Even a stopped clock is right twice a day.")
@@ -275,16 +290,12 @@ func _choose(index: int) -> void:
 	if not _valid(token):
 		return
 	_glow(index, false, 0.13)
-	if cursor < sequence.size():
+	if not round_completed:
 		phase = Phase.INPUT
 		return
-	# Credit a round only once, and award its bonus only if the attempt was clean.
-	var bonus := 50 if mistakes == 0 else 0
-	score += level * 100 + bonus
-	highest = maxi(highest, level)
-	_refresh()
 	if level == LEVELS:
 		phase = Phase.WON
+		_record_attempt()
 		_say("Impressive. Five rounds, and not a single cauldron exploded. Final score: %d. Chances left: %d. Slytherin would approve. Quietly." % [score, attempts_left])
 		_set_action("Replay trial")
 		_victory(token)
@@ -385,7 +396,16 @@ func _reset_glows() -> void:
 	sparks.emitting = false
 	_sly_reset_visuals()
 
+func _record_attempt() -> void:
+	if not _attempt_has_input:
+		return
+	_attempt_has_input = false
+	last_attempt_score = score
+	attempt_recorded.emit()
+
+
 func _close() -> void:
+	_record_attempt()
 	generation += 1
 	opened = false
 	phase = Phase.CLOSED

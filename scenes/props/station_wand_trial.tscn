@@ -1,10 +1,11 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/triple_wand_trial.gd" id="1_station"]
 [ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="2_oak"]
 [ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="3_brass"]
 [ext_resource type="Material" path="res://assets/materials/mat_gryffindor.tres" id="4_gryff"]
 [ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="5_slate"]
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="6_symbol_font"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.72, 1.25, 0.92)
@@ -224,6 +225,33 @@ text = "DUMBLEDORE'S WAND TRIAL"
 font_size = 20
 outline_size = 4
 modulate = Color(0.16, 0.08, 0.03, 1)
+
+[node name="KnobSymbol1" type="Label3D" parent="."]
+position = Vector3(-0.44, 1.089, 0.089)
+rotation_degrees = Vector3(-55, 0, 0)
+pixel_size = 0.0024
+font = ExtResource("6_symbol_font")
+font_size = 38
+outline_size = 5
+modulate = Color(1, 0.85, 0.54, 1)
+
+[node name="KnobSymbol2" type="Label3D" parent="."]
+position = Vector3(0, 1.089, 0.089)
+rotation_degrees = Vector3(-55, 0, 0)
+pixel_size = 0.0024
+font = ExtResource("6_symbol_font")
+font_size = 38
+outline_size = 5
+modulate = Color(1, 0.85, 0.54, 1)
+
+[node name="KnobSymbol3" type="Label3D" parent="."]
+position = Vector3(0.44, 1.089, 0.089)
+rotation_degrees = Vector3(-55, 0, 0)
+pixel_size = 0.0024
+font = ExtResource("6_symbol_font")
+font_size = 38
+outline_size = 5
+modulate = Color(1, 0.85, 0.54, 1)
 
 [node name="AccentLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.15)

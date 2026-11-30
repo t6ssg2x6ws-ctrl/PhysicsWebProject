@@ -19,6 +19,7 @@ signal camera_shake_requested(intensity: float, duration: float)
 signal mission_station_interacted(station_id: String, step_number: int, station_title: String)
 signal wand_trial_visibility_changed(open: bool)
 signal wand_trial_result_accepted(result: Dictionary)
+signal sorting_progress_changed
 
 const TOTAL_PARTS := 3
 
@@ -26,6 +27,9 @@ var state: MissionState = MissionState.EXPLORING_ROOM1
 var collected_parts: Array[String] = []
 var is_modal_open: bool = false
 var wand_trial_open: bool = false
+var sorting_unlocked := false
+var sorting_open := false
+var accepted_house := -1
 var _wand_trial_result: Dictionary = {}
 
 
@@ -60,6 +64,9 @@ func reset_game() -> void:
 	state = MissionState.EXPLORING_ROOM1
 	collected_parts.clear()
 	is_modal_open = false
+	sorting_unlocked = false
+	sorting_open = false
+	accepted_house = -1
 	_wand_trial_result.clear()
 	if wand_trial_open:
 		set_wand_trial_open(false)
@@ -81,6 +88,23 @@ func accept_wand_trial_result(result: Dictionary) -> void:
 
 func get_wand_trial_result() -> Dictionary:
 	return _wand_trial_result.duplicate()
+
+
+func unlock_sorting() -> void:
+	if sorting_unlocked:
+		return
+	sorting_unlocked = true
+	sorting_progress_changed.emit()
+
+
+func accept_house(house: int) -> void:
+	if not sorting_open or accepted_house >= 0:
+		return
+	accepted_house = house
+	sorting_open = false
+	is_modal_open = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	sorting_progress_changed.emit()
 
 
 func trigger_room2_lockdown() -> void:
@@ -170,6 +194,10 @@ func complete_door_repair() -> void:
 
 
 func get_objective_text() -> String:
+	if accepted_house >= 0:
+		return "Take the return door beside the dais to the lobby."
+	if sorting_unlocked:
+		return "Visit the Sorting Hat in the Sorting Chamber."
 	match state:
 		MissionState.EXPLORING_ROOM1:
 			return "Follow the golden lights to the rune, then pass through the Serpent Gate."
@@ -178,7 +206,7 @@ func get_objective_text() -> String:
 		MissionState.MISSION_ACTIVE:
 			return "Complete the 4 Chamber Trials step by step, then visit the Sorting Hat."
 		MissionState.PARTS_COLLECTED:
-			return "Proceed to the Sorting Hat Dais at the North Altar."
+			return "Visit the Sorting Hat in the Sorting Chamber."
 		MissionState.SEAL_FORGED:
 			return "Return to the Serpent Gate and cast Reparo [E] to open it."
 		MissionState.DOOR_FIXED:

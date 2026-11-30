@@ -57,6 +57,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("interact") and current_interactable != null:
 		current_interactable.interact(self)
+		if GameManager.is_modal_open:
+			interactable_changed.emit("")
 
 
 func _physics_process(delta: float) -> void:

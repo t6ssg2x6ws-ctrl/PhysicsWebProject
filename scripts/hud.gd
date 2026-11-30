@@ -52,13 +52,13 @@ func _ready() -> void:
 	pause_overlay.visible = false
 
 	GameManager.state_changed.connect(_on_state_changed)
+	GameManager.sorting_progress_changed.connect(_refresh_mission_ui)
 	GameManager.notification_requested.connect(_on_notification_requested)
 	GameManager.chamber_sealed_warning_requested.connect(_show_chamber_sealed_warning)
 	GameManager.mission_accepted.connect(_show_mission_accepted)
 	GameManager.mission_modal_requested.connect(_on_mission_modal_requested)
 	GameManager.wand_trial_visibility_changed.connect(_on_wand_trial_visibility_changed)
 	get_viewport().size_changed.connect(_position_notice)
-	guess_rng.randomize()
 
 	var accept_btn := get_node_or_null("Root/MissionModal/Panel/Margin/VBox/Buttons/AcceptButton")
 	if accept_btn is Button:
@@ -158,6 +158,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
+	if GameManager.sorting_open:
+		return
+
 	if event.is_action_pressed("pause"):
 		_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
@@ -229,9 +232,11 @@ func set_current_chamber(chamber: int) -> void:
 
 func _refresh_mission_ui() -> void:
 	objective_label.text = GameManager.get_objective_text()
-	if GameManager.state == GameManager.MissionState.MISSION_ACTIVE:
+	if GameManager.state == GameManager.MissionState.MISSION_ACTIVE and not GameManager.sorting_unlocked:
 		objective_label.text = "Complete the chamber trials.\nThen visit the Sorting Hat."
-	objective_games.visible = GameManager.state in [GameManager.MissionState.MISSION_ACTIVE, GameManager.MissionState.PARTS_COLLECTED]
+	objective_games.visible = GameManager.accepted_house < 0 and GameManager.state in [
+		GameManager.MissionState.MISSION_ACTIVE, GameManager.MissionState.PARTS_COLLECTED
+	]
 	_update_objective_marker()
 	_position_notice()
 
@@ -249,7 +254,7 @@ func _build_objective_games() -> void:
 
 func _update_objective_marker() -> void:
 	var active_row := _current_chamber
-	if _current_chamber == TRIALS.size() - 1 and GameManager.state == GameManager.MissionState.PARTS_COLLECTED:
+	if _current_chamber == TRIALS.size() - 1 and GameManager.sorting_unlocked:
 		active_row = TRIALS.size()
 	for i in range(_objective_titles.size()):
 		var active := i == active_row

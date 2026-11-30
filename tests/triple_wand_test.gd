@@ -3,6 +3,7 @@ extends Node
 const MainScene := preload("res://scenes/main.tscn")
 const Trial := preload("res://scripts/triple_wand_trial.gd")
 const Score := preload("res://scripts/triple_wand_score.gd")
+const Clues := preload("res://scripts/triple_wand_clues.gd")
 
 var _failures := 0
 var _completed := 0
@@ -19,8 +20,12 @@ func _run() -> void:
 	var trial := main.get_node("RoomMission1_Dumbledore/Station1_WandTrial") as Trial
 	var common_room = trial.get_parent()
 	var targets := trial.get_voltage_targets()
+	var clues := trial.get_voltage_clues()
 	_check(targets.size() == 3, "the first attempt has three voltage targets on room load")
 	_check_voltage_clues(common_room, targets)
+	for operation in Clues.Operation.values():
+		for target in range(5, 46):
+			_check(is_equal_approx(_solve_clue(Clues.format_calculation(target, operation)), target / 10.0), "every arithmetic operator produces the correct voltage across the target range")
 	var player := main.get_node("Player") as CharacterBody3D
 	var castle_hud = main.get_node("HUD")
 	var player_camera := player.get_node("Head/Camera3D") as Camera3D
@@ -245,6 +250,9 @@ func _run() -> void:
 	_check(not get_tree().paused, "the castle pause menu resumes the trial")
 
 	_check(trial.get_voltage_targets() == targets, "opening the booth and starting the clock do not change the clues")
+	_check(trial.get_voltage_clues() == clues, "the calculated clue also stays fixed while playing")
+	for core in common_room.voltage_cores:
+		_check(not core.get_node("PlaqueLabel").visible, "the core clues are hidden from the booth camera")
 	trial._set_voltage(0, targets[0] - trial.tolerance_volts)
 	trial._set_voltage(1, targets[1])
 	_check(trial._calibrated[0] and _completed == 0, "tolerance boundary counts, two wands do not finish")
@@ -271,6 +279,8 @@ func _run() -> void:
 	_check(not GameManager.wand_trial_open and player_camera.current, "Retry returns to first-person view to read the new clues")
 	var retry_targets := trial.get_voltage_targets()
 	_check_voltage_clues(common_room, retry_targets, targets)
+	for core in common_room.voltage_cores:
+		_check(core.get_node("PlaqueLabel").visible, "returning to the room reveals the new clues")
 	_check(common_room.hearth_light.visible and common_room.hearth_light.light_energy > 3.0, "the room stays lit on retry")
 	trial.interact(player)
 	_finish_and_accept(trial)
@@ -304,13 +314,39 @@ func _finish_and_accept(trial: Trial) -> void:
 
 func _check_voltage_clues(room: Node, targets: Array[float], previous: Array[float] = []) -> void:
 	var numerals := ["I", "II", "III"]
+	var calculations := 0
+	var trial := room.get_node("Station1_WandTrial") as Trial
 	for i in range(targets.size()):
 		_check(targets[i] >= 0.5 and targets[i] <= 4.5 and is_equal_approx(targets[i], snappedf(targets[i], 0.1)), "each target is in range and reachable with the arrow keys")
 		_check(targets.count(targets[i]) == 1, "the three target values are distinct")
 		if not previous.is_empty():
 			_check(absf(previous[i] - targets[i]) > 0.15, "each wand requires a new setting after a completed attempt")
 		var clue := room.get_node("VoltageCore%s/PlaqueLabel" % numerals[i]) as Label3D
-		_check(clue.text == "WAND %s: %.1f V" % [numerals[i], targets[i]], "each voltage core displays the target used by the puzzle")
+		var lines := clue.text.split("\n", false, 1)
+		var knob_symbol := trial.get_node("KnobSymbol%d" % (i + 1)) as Label3D
+		_check(lines[0].begins_with(knob_symbol.text + " ") and trial._hud._readouts[i].text.begins_with(knob_symbol.text + " "), "the voltage core, knob and HUD share the same symbol")
+		var expression := lines[1]
+		if expression != "%.1f V" % targets[i]:
+			calculations += 1
+		_check(is_equal_approx(_solve_clue(expression), targets[i]), "each clue resolves to the target used by the puzzle")
+	_check(calculations == 1, "exactly one of the three cores shows a calculation")
+
+
+func _solve_clue(clue: String) -> float:
+	if clue.ends_with("% of 5 V"):
+		return clue.trim_suffix("% of 5 V").to_float() / 20.0
+	var expression := clue.trim_prefix("(").trim_suffix(") V")
+	var fields := expression.split(" ")
+	if fields.size() == 2 and fields[1] == "V":
+		return fields[0].to_float()
+	if fields.size() == 3:
+		var left := fields[0].to_float()
+		var right := fields[2].to_float()
+		match fields[1]:
+			"+": return left + right
+			"−": return left - right
+			"÷": return left / right
+	return NAN
 
 
 func _check(condition: bool, description: String) -> void:

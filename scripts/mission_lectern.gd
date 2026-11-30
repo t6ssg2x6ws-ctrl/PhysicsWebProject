@@ -27,7 +27,7 @@ func get_prompt() -> String:
 		GameManager.MissionState.MISSION_ACTIVE:
 			return "[E] Check Chamber Trials Guide"
 		GameManager.MissionState.PARTS_COLLECTED:
-			return "[E] Scroll: Proceed to the Sorting Hat Dais"
+			return "[E] Scroll: Visit the Sorting Chamber"
 		GameManager.MissionState.SEAL_FORGED:
 			return "[E] Scroll: Return to Door & Cast Reparo"
 		GameManager.MissionState.DOOR_FIXED:
