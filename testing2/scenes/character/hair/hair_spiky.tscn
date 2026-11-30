@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+radius = 0.48
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spike"]
+top_radius = 0.01
+bottom_radius = 0.16
+height = 0.42
+
+[node name="HairSpiky" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.04)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="SpikeTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0, 0.44, 0.05)
+mesh = SubResource("CylinderMesh_spike")
+
+[node name="SpikeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, -0.5, 0, 0.47, 0.814, -0.34, 0.17, 0.295, 0.94, -0.25, 0.36, 0.1)
+mesh = SubResource("CylinderMesh_spike")
+
+[node name="SpikeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, 0.5, 0, -0.47, 0.814, -0.34, -0.17, 0.295, 0.94, 0.25, 0.36, 0.1)
+mesh = SubResource("CylinderMesh_spike")

@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_scalp"]
+radius = 0.47
+height = 0.55
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_long_tress"]
+radius = 0.075
+height = 0.68
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_part_brow"]
+radius = 0.05
+height = 0.25
+
+[node name="FrontFaceFraming" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="BaseScalp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 0.88, 0.28, 0, -0.28, 0.88, 0, 0.16, 0.02)
+mesh = SubResource("CapsuleMesh_scalp")
+
+[node name="CenterPart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0, 0.18, 0.34)
+mesh = SubResource("CapsuleMesh_part_brow")
+
+[node name="FramingLockLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, -0.259, 0, 1, 0, 0.259, 0, 0.966, -0.35, -0.15, 0.20)
+mesh = SubResource("CapsuleMesh_long_tress")
+
+[node name="FramingLockRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, 0.35, -0.15, 0.20)
+mesh = SubResource("CapsuleMesh_long_tress")

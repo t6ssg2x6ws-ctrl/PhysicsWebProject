@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/glasses_base.gd" id="1_gb"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.088
+outer_radius = 0.108
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bridge"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lens"]
+top_radius = 0.092
+bottom_radius = 0.092
+height = 0.004
+
+[node name="GlassesRoundPotter" type="Node3D"]
+script = ExtResource("1_gb")
+frame_color = Color(0.18, 0.16, 0.15, 1)
+
+[node name="RimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.17, 0, 0)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="RimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.17, 0, 0)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="Bridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("CylinderMesh_bridge")
+
+[node name="TempleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.27, 0.02, -0.12)
+mesh = SubResource("CylinderMesh_bridge")
+
+[node name="TempleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.27, 0.02, -0.12)
+mesh = SubResource("CylinderMesh_bridge")
+
+[node name="LensLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.17, 0, 0)
+mesh = SubResource("CylinderMesh_lens")
+
+[node name="LensRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.17, 0, 0)
+mesh = SubResource("CylinderMesh_lens")
