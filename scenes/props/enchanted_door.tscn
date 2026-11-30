@@ -188,6 +188,7 @@ scale_amount_max = 1.4
 
 [node name="Room2LockTrigger" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.55)
+collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Room2LockTrigger"]
 shape = SubResource("BoxShape3D_trigger")

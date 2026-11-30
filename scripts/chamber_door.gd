@@ -11,6 +11,8 @@ extends Interactable
 		is_locked = value
 		_update_lock_visuals()
 
+@export var locked_instruction: String = ""
+
 @onready var door_pivot: Node3D = get_node_or_null("DoorPivot")
 @onready var lock_plate: MeshInstance3D = get_node_or_null("DoorPivot/DoorLeaf/LockPlate")
 @onready var lock_light: OmniLight3D = get_node_or_null("DoorPivot/DoorLeaf/LockLight")
@@ -48,8 +50,10 @@ func _update_lock_visuals() -> void:
 
 func get_prompt() -> String:
 	if is_locked:
+		if not locked_instruction.is_empty():
+			return "[LOCKED] " + locked_instruction
 		return "[LOCKED] Complete this Chamber's Trial to unlock %s" % door_title
-	return "[E] Close Door (%s)" % door_title if is_open else "[E] Open Door (%s)" % door_title
+	return "[E] Close Door" if is_open else "[E] Open Door"
 
 
 func interact(_player: Node3D) -> void:
@@ -58,7 +62,7 @@ func interact(_player: Node3D) -> void:
 		GameManager.emit_signal(
 			"notification_requested",
 			"CHAMBER SEALED",
-			"Complete the current room's trial to unseal %s." % door_title,
+			locked_instruction if not locked_instruction.is_empty() else "Complete the current room's trial to unseal %s." % door_title,
 			Color(0.92, 0.36, 0.28)
 		)
 		return

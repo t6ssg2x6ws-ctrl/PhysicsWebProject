@@ -6,6 +6,7 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.0022
 @export var bob_frequency: float = 2.1
 @export var bob_amplitude: float = 0.045
+@export_range(-30.0, 30.0) var starting_pitch_degrees: float = 0.0
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -30,6 +31,7 @@ signal lumos_toggled(enabled: bool)
 
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	head.rotation.x = deg_to_rad(starting_pitch_degrees)
 	base_cam_pos = camera.position
 	base_wand_pos = wand_pivot.position
 	_apply_lumos_state(false)

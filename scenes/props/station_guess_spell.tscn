@@ -345,8 +345,7 @@ surface_material_override/0 = ExtResource("3_brass")
 
 [node name="TitleLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.48)
-text = "IV. GUESS THE NUMBER"
-font = SubResource("SystemFont_riddle")
+text = "GUESS THE NUMBER"
 font_size = 20
 outline_size = 4
 modulate = Color(0.14, 0.1, 0.04, 1)
