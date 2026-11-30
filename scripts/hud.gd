@@ -193,15 +193,27 @@ func _submit_guess() -> void:
 		guess_submit.disabled = true
 	elif tries_left == 0:
 		guess_round_active = false
-		guess_feedback.text = "Out of tries. The number was %d. Try another round!" % secret_number
+		guess_feedback.text = "Out of tries. The number was between %s. The correct answer was %d. Try another round!" % [_range_hint(secret_number), secret_number]
 		guess_input.editable = false
 		guess_submit.disabled = true
+	elif tries_left == 1:
+		guess_feedback.text = "The number is between %s. One try left!" % _range_hint(secret_number)
+		_enable_next_guess()
 	elif guess > secret_number:
 		guess_feedback.text = "Too high. Try a smaller number."
 		_enable_next_guess()
 	else:
 		guess_feedback.text = "Too low. Try a larger number."
 		_enable_next_guess()
+
+
+func _range_hint(value: int) -> String:
+	var low := (value / 10) * 10
+	var high := low + 9
+	if value == 100:
+		low = 90
+		high = 100
+	return "%d-%d" % [low, high]
 
 
 func _enable_next_guess() -> void:

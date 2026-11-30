@@ -102,7 +102,12 @@ func _on_enter_pressed() -> void:
 	elif guess < secret_number:
 		tries_left -= 1
 		if tries_left <= 0:
-			popup.show_message("OUT OF TRIES!\nThe number was %d." % secret_number, 0, true)
+			popup.show_message("OUT OF TRIES!\nThe number was between %s.\nThe answer was %d." % [_range_hint(secret_number), secret_number], 0, true)
+		elif tries_left == 1:
+			popup.show_message(
+				"THE NUMBER IS BETWEEN %s.\nONE TRY LEFT!" % _range_hint(secret_number),
+				tries_left, false
+			)
 		else:
 			popup.show_message(
 				"THE NUMBER IS TOO LOW.\nTRY HIGHER.",
@@ -111,12 +116,26 @@ func _on_enter_pressed() -> void:
 	else:   # guess > secret_number
 		tries_left -= 1
 		if tries_left <= 0:
-			popup.show_message("OUT OF TRIES!\nThe number was %d." % secret_number, 0, true)
+			popup.show_message("OUT OF TRIES!\nThe number was between %s.\nThe answer was %d." % [_range_hint(secret_number), secret_number], 0, true)
+		elif tries_left == 1:
+			popup.show_message(
+				"THE NUMBER IS BETWEEN %s.\nONE TRY LEFT!" % _range_hint(secret_number),
+				tries_left, false
+			)
 		else:
 			popup.show_message(
 				"THE NUMBER IS TOO HIGH.\nTRY LOWER.",
 				tries_left, false
 			)
+
+
+func _range_hint(value: int) -> String:
+	var low := (value / 10) * 10
+	var high := low + 9
+	if value == NUM_MAX:
+		low = NUM_MAX - 9
+		high = NUM_MAX
+	return "%d-%d" % [low, high]
 
 
 # ══════════════════════════════════════════════════════════════════════════════
