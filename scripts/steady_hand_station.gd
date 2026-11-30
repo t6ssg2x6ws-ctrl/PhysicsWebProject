@@ -1,8 +1,8 @@
 extends "res://scripts/mission_station.gd"
 ## Game 3: makes Flitwick's Steady Hand table playable. Press E to play.
 
-## Sent when the player finishes, so the door logic can listen for it.
-signal trial_completed(step: int, hit_count: int)
+## Finishing or leaving a started attempt lets the player continue.
+signal attempt_recorded
 
 const RING_RADIUS := 0.075
 const RING_TUBE := 0.01
@@ -20,14 +20,25 @@ var ring_material: StandardMaterial3D
 var game_camera: Camera3D
 var hud: CanvasLayer
 var info: Label
+var trial_status: Label
+var hit_count: Label
+var keyboard_hint: Label
+var buttons: HBoxContainer
+var start_button: Button
+var leave_button: Button
 var sound: AudioStreamPlayer
 
 var player: Node3D = null
 var active := false
+var started := false
 var finished := false
+var previous_mouse := Input.MOUSE_MODE_CAPTURED
 var touching := false
 var progress := 0
 var hits := 0
+var last_attempt_hits := -1
+var last_attempt_elapsed_ms := 0
+var _attempt_started_ms := -1
 
 
 func _ready() -> void:
@@ -45,11 +56,13 @@ func _ready() -> void:
 func get_prompt() -> String:
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		return super()
+	if last_attempt_hits >= 0:
+		return "[E] View Flitwick’s Trial Record"
 	return "[E] Play Flitwick's Steady Hand Test"
 
 
 func interact(who: Node3D) -> void:
-	if active:
+	if active or GameManager.is_modal_open:
 		return
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		super(who)  # "read the lectern first" message
@@ -57,35 +70,61 @@ func interact(who: Node3D) -> void:
 	GameManager.emit_signal("mission_station_interacted", station_id, step_number, station_title)
 	player = who
 	active = true
+	started = false
+	previous_mouse = Input.get_mouse_mode()
 	GameManager.is_modal_open = true  # freezes player movement
 	player.set("velocity", Vector3.ZERO)
 	player.emit_signal("interactable_changed", "")
 	player.visible = false
 	game_camera.make_current()
 	hud.visible = true
-	_reset_ring()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if last_attempt_hits >= 0:
+		_show_record()
+	else:
+		_set_button_roles(false)
+		_reset_ring()
+		start_button.grab_focus()
 	# Stops this same E press from closing the game again.
 	get_viewport().set_input_as_handled()
 
 
 func _leave() -> void:
+	_record_attempt()
+	sound.stop()
 	active = false
 	GameManager.is_modal_open = false
 	hud.visible = false
+	Input.set_mouse_mode(previous_mouse)
 	player.visible = true
 	var player_camera: Camera3D = player.get_node("Head/Camera3D")
 	player_camera.make_current()
 
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not active:
+func _start() -> void:
+	if not active or (not started and last_attempt_hits >= 0):
 		return
-	if event.is_action_pressed("interact"):
+	started = true
+	_attempt_started_ms = Time.get_ticks_msec()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_reset_ring()
+
+
+func _input(event: InputEvent) -> void:
+	if not active or get_tree().paused:
+		return
+	if event.is_action_pressed("interact") or event.is_action_pressed("pause"):
 		_leave()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		_reset_ring()
-	elif event is InputEventMouseMotion:
+		if started:
+			_start()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not active or not started or finished:
+		return
+	if event is InputEventMouseMotion:
 		_move_ring(Vector3(event.relative.x, -event.relative.y, 0.0) * MOUSE_SPEED)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -96,7 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if not active:
+	if not active or not started or finished:
 		return
 	var depth := Input.get_axis("move_forward", "move_backward")
 	if depth != 0.0:
@@ -113,12 +152,12 @@ func _reset_ring() -> void:
 	ring_material.albedo_color = Color(1.0, 0.78, 0.2)
 	_face_wire()
 	_update_info()
-	if active:
+	if active and started:
 		_play([523.0, 784.0], 0.14)
 
 
 func _move_ring(step: Vector3) -> void:
-	if finished:
+	if not active or not started or finished:
 		return
 	# Small steps only, so the ring cannot jump through the wire.
 	ring.position += step.limit_length(0.02)
@@ -135,10 +174,12 @@ func _move_ring(step: Vector3) -> void:
 	_face_wire()
 
 	var now_touching := distance > RING_RADIUS - RING_TUBE - WIRE_RADIUS
-	if now_touching and not touching:
-		hits += 1
-		_play([110.0], 0.2)
-	touching = now_touching
+	if now_touching != touching:
+		touching = now_touching
+		if touching:
+			hits += 1
+			_play([110.0], 0.2)
+		_update_hit_count()
 	ring_material.albedo_color = Color(1.0, 0.15, 0.15) if touching else Color(1.0, 0.78, 0.2)
 
 	# Completely off the wire: put the ring back on.
@@ -147,9 +188,12 @@ func _move_ring(step: Vector3) -> void:
 
 	if progress >= SAMPLES - 5:
 		finished = true
-		trial_completed.emit(step_number, hits)
+		_record_attempt()
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		_play([523.0, 659.0, 784.0, 1047.0], 0.18)
-	_update_info()
+		_set_button_roles(true)
+		_update_info()
+		leave_button.grab_focus()
 
 
 func _face_wire() -> void:
@@ -160,12 +204,62 @@ func _face_wire() -> void:
 
 
 func _update_info() -> void:
-	var text := "STEADY HAND TEST    Hits: %d\n" % hits
+	buttons.visible = not started or finished
+	keyboard_hint.visible = started and not finished
+	hit_count.visible = started
+	_update_hit_count()
 	if finished:
-		text += "Success!  R: play again   E: leave"
+		trial_status.text = "Trial Complete"
+		info.text = "Time: %s\nYou reached the end of the wire.\nThe next chamber is open." % _recorded_time()
+		start_button.text = "Play Again [R]"
+		leave_button.text = "Continue [E]"
+	elif started:
+		trial_status.text = "Guide the Ring"
+		info.text = "Mouse: move the ring along the wire\nW / S or scroll: adjust depth"
 	else:
-		text += "Mouse: move ring   W/S or scroll: depth   R: restart   E: leave"
-	info.text = text
+		trial_status.text = "How to Play"
+		info.text = "1. Move the mouse to guide the ring along the wire.\n2. Use W / S or scroll to adjust depth.\n3. Reach the end with as few wire touches as possible."
+		start_button.text = "Begin Trial"
+		leave_button.text = "Leave Trial [E]"
+
+
+func _record_attempt() -> void:
+	if _attempt_started_ms < 0:
+		return
+	last_attempt_hits = hits
+	last_attempt_elapsed_ms = Time.get_ticks_msec() - _attempt_started_ms
+	_attempt_started_ms = -1
+	attempt_recorded.emit()
+
+
+func _recorded_time() -> String:
+	var seconds := floori(last_attempt_elapsed_ms / 1000.0)
+	return "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
+
+
+func _show_record() -> void:
+	trial_status.text = "Saved Record"
+	hit_count.text = "Wire touches: %d" % last_attempt_hits
+	hit_count.add_theme_color_override("font_color", Color("f5d98e"))
+	hit_count.show()
+	info.text = "Time: %s" % _recorded_time()
+	keyboard_hint.hide()
+	buttons.show()
+	start_button.hide()
+	leave_button.text = "Close [E]"
+	_set_button_roles(true)
+	leave_button.grab_focus()
+
+
+func _update_hit_count() -> void:
+	hit_count.text = "Wire touches: %d" % hits
+	hit_count.add_theme_color_override("font_color", Color("ffc4ab") if touching else Color("f5d98e"))
+
+
+func _set_button_roles(result: bool) -> void:
+	_style_button(start_button, not result)
+	_style_button(leave_button, result)
+	buttons.move_child(leave_button, 1 if result else 0)
 
 
 # ---------- Sound ----------
@@ -263,18 +357,87 @@ func _build_screen() -> void:
 	add_child(game_camera)
 
 	hud = CanvasLayer.new()
-	hud.layer = 0
+	hud.layer = 20
 	hud.visible = false
-	info = Label.new()
-	info.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	info.offset_top = -190.0
-	info.offset_bottom = -135.0
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_theme_font_size_override("font_size", 22)
-	info.add_theme_constant_override("outline_size", 6)
-	info.add_theme_color_override("font_outline_color", Color.BLACK)
-	hud.add_child(info)
 	add_child(hud)
+	var dock := VBoxContainer.new()
+	hud.add_child(dock)
+	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dock.anchor_left = 0.225
+	dock.anchor_right = 0.775
+	dock.offset_bottom = -24
+	dock.alignment = BoxContainer.ALIGNMENT_END
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	dock.add_child(panel)
+	var panel_style := _panel_style(Color("172132"), Color("7895b7"), 10)
+	panel_style.content_margin_left = 22
+	panel_style.content_margin_right = 22
+	panel_style.content_margin_top = 16
+	panel_style.content_margin_bottom = 16
+	panel.add_theme_stylebox_override("panel", panel_style)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 8)
+	panel.add_child(content)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 16)
+	content.add_child(heading)
+	var title := _screen_label(heading, 32, Color("fff0cb"))
+	title.text = "Flitwick’s Steady Hand Test"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trial_status = _screen_label(heading, 23, Color("b5dcff"))
+	hit_count = _screen_label(content, 21, Color("f5d98e"))
+	info = _screen_label(content, 22, Color("f7f1de"))
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_constant_override("line_spacing", 4)
+	keyboard_hint = _screen_label(content, 18, Color("c2d2e2"))
+	keyboard_hint.text = "R: restart    •    E or Esc: leave"
+	buttons = HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	buttons.add_theme_constant_override("separation", 12)
+	content.add_child(buttons)
+	leave_button = _screen_button(_leave)
+	start_button = _screen_button(_start)
 
 	sound = AudioStreamPlayer.new()
 	add_child(sound)
+
+
+func _screen_label(parent: Control, font_size: int, ink: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", ink)
+	parent.add_child(label)
+	return label
+
+
+func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	return style
+
+
+func _screen_button(on_pressed: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(155, 46)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var focus := _panel_style(Color.TRANSPARENT, Color("fff4d4"), 6)
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus)
+	button.pressed.connect(on_pressed)
+	buttons.add_child(button)
+	return button
+
+
+func _style_button(button: Button, primary: bool) -> void:
+	button.add_theme_font_size_override("font_size", 22 if primary else 20)
+	var ink := Color("272015") if primary else Color("f7f1de")
+	for color_slot in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+		button.add_theme_color_override(color_slot, ink)
+	var border := Color("f5d98e") if primary else Color("7895b7")
+	button.add_theme_stylebox_override("normal", _panel_style(Color("f1d58c") if primary else Color("26354d"), border, 6))
+	button.add_theme_stylebox_override("hover", _panel_style(Color("ffe8ae") if primary else Color("3c5272"), border, 6))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("d2b468") if primary else Color("1a273b"), border, 6))

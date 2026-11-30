@@ -16,7 +16,9 @@ func _ready() -> void:
 	$RoomMission2_Snape/Station2_SnapeMemory.attempt_recorded.connect(
 		$Door3_ToFlitwick.unlock_and_open, CONNECT_ONE_SHOT
 	)
-	$RoomMission3_Flitwick/Station3_FlitwickMaze.trial_completed.connect($Door4_ToGuess.unlock_and_open.unbind(2))
+	$RoomMission3_Flitwick/Station3_FlitwickMaze.attempt_recorded.connect(
+		$Door4_ToGuess.unlock_and_open, CONNECT_ONE_SHOT
+	)
 	$RoomMission4_Guess/Station4_GuessSpell.result_accepted.connect(_on_cipher_result_accepted)
 	GameManager.sorting_progress_changed.connect(_update_sorting_doors)
 	$SortingChamber/ReturnThreshold.body_entered.connect(_on_return_threshold_entered)

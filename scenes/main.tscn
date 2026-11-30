@@ -115,6 +115,7 @@ locked_instruction = "Make an attempt at Snape's Memory Trial to open this door.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38.5)
 door_title = "GUESS THE NUMBER"
 is_locked = true
+locked_instruction = "Make an attempt at Flitwick’s Steady Hand Test to open this door."
 
 [node name="DoorToSorting" parent="." instance=ExtResource("18_sorting_entry")]
 position = Vector3(0, 0, -57.5)

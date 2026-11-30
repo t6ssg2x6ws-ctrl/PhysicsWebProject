@@ -57,16 +57,33 @@ func _run() -> void:
 	await _wait_for_snape_phase(snape, snape.Phase.LOST)
 	_check(snape.last_attempt_score == 150, "Snape records the points earned before losing")
 	_check(not flitwick_door.is_locked and flitwick_door.is_open, "Losing Snape's trial opens Flitwick's door")
+	var recorded_time: int = snape.last_attempt_elapsed_ms
 	_press_key(KEY_ESCAPE)
 	snape.interact(player)
-	_check(snape.dialogue.text.contains("Last attempt: 150 points"), "Reopening the trial shows the recorded score")
+	_check(snape.phase == snape.Phase.RECORD and not snape.action.visible, "Reopening the station shows a read-only record")
+	_check(snape.dialogue.text == "Score: 150 points\nTime: %s" % snape._recorded_time(), "Snape's record displays the saved score and time")
 	snape.action.pressed.emit()
-	await _wait_for_snape_phase(snape, snape.Phase.INPUT)
-	_press_key(KEY_1 + (snape.sequence[0] + 1) % 3)
+	_press_key(KEY_1)
+	_check(snape.phase == snape.Phase.RECORD and recorded_time == snape.last_attempt_elapsed_ms, "The record ignores play inputs and its time stays fixed")
 	_press_key(KEY_ESCAPE)
-	_check(snape.last_attempt_score == 0 and flitwick_door.is_open, "Leaving after a guess records zero points and keeps the door open")
-	flitwick.trial_completed.emit(3, 0)
+	flitwick.interact(player)
+	_check(flitwick.buttons.visible and not flitwick.started, "Flitwick opens instructions and a Begin Trial button")
+	flitwick.start_button.pressed.emit()
+	_check(flitwick.started and not flitwick.buttons.visible, "Begin Trial gives control to the ring")
+	for sample in range(1, flitwick.points.size()):
+		flitwick._move_ring(flitwick.points[sample] - flitwick.ring.position)
+	_check(flitwick.finished and flitwick.buttons.visible and flitwick.hit_count.text == "Wire touches: 0", "Completing Flitwick's trial shows the touch count and result buttons")
 	_check(not cipher_door.is_locked and cipher_door.is_open, "Flitwick's victory opens Room 4")
+	flitwick.leave_button.pressed.emit()
+	_check(not flitwick.active and player.visible, "Continue restores first-person control")
+	var flitwick_time: int = flitwick.last_attempt_elapsed_ms
+	flitwick.interact(player)
+	_check(flitwick.trial_status.text == "Saved Record" and not flitwick.start_button.visible, "Flitwick shows a read-only record after the player leaves")
+	_check(flitwick.hit_count.text == "Wire touches: 0" and flitwick.info.text.begins_with("Time: "), "Flitwick's record displays the saved touch count and time")
+	_press_key(KEY_R)
+	flitwick.start_button.pressed.emit()
+	_check(not flitwick.started and flitwick.last_attempt_elapsed_ms == flitwick_time, "The saved Flitwick attempt cannot be restarted")
+	_press_key(KEY_ESCAPE)
 
 	cipher.current_input = str((cipher.secret_number + 1) % 101)
 	cipher._submit_guess()
@@ -111,9 +128,33 @@ func _run() -> void:
 	await _walk_until("move_right", func() -> bool: return player.position.z > 0.0)
 	_check(player.position.distance_to(castle.get_node("LobbyReturn").global_position) < 0.6, "Walking through the open return door delivers the player to the lobby")
 	_check(GameManager.accepted_house >= 0, "The assignment remains accepted in the lobby")
+	castle.queue_free()
+	await get_tree().process_frame
+	_check_early_flitwick_exit()
 
 	print("Sorting Chamber checks finished with %d failure(s)." % _failures)
 	get_tree().quit(_failures)
+
+
+func _check_early_flitwick_exit() -> void:
+	var castle := MAIN.instantiate()
+	add_child(castle)
+	GameManager.state = GameManager.MissionState.MISSION_ACTIVE
+	var player := castle.get_node("Player") as Node3D
+	var flitwick = castle.get_node("RoomMission3_Flitwick/Station3_FlitwickMaze")
+	var cipher_door = castle.get_node("Door4_ToGuess")
+	flitwick.interact(player)
+	_press_key(KEY_ESCAPE)
+	_check(flitwick.last_attempt_hits == -1 and cipher_door.is_locked, "Leaving before Begin Trial keeps the attempt available")
+	flitwick.interact(player)
+	flitwick.start_button.pressed.emit()
+	for step in range(4):
+		flitwick._move_ring(Vector3(0, 0, -0.02))
+	_press_key(KEY_ESCAPE)
+	_check(not flitwick.finished and flitwick.last_attempt_hits == 1 and cipher_door.is_open, "Leaving early records the touches and opens the next chamber")
+	flitwick.interact(player)
+	_check(flitwick.hit_count.text == "Wire touches: 1" and not flitwick.start_button.visible, "An early exit also shows only the Flitwick record")
+	_press_key(KEY_ESCAPE)
 
 
 func _walk_until(action: StringName, reached: Callable) -> void:
