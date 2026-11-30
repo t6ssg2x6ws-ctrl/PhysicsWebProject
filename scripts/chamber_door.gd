@@ -14,8 +14,7 @@ extends Interactable
 @export var locked_instruction: String = ""
 
 @onready var door_pivot: Node3D = get_node_or_null("DoorPivot")
-@onready var lock_plate: MeshInstance3D = get_node_or_null("DoorPivot/DoorLeaf/LockPlate")
-@onready var lock_light: OmniLight3D = get_node_or_null("DoorPivot/DoorLeaf/LockLight")
+@onready var right_door_pivot: Node3D = get_node_or_null("RightDoorPivot")
 @onready var label_south: Label3D = get_node_or_null("LabelSouth")
 @onready var label_north: Label3D = get_node_or_null("LabelNorth")
 
@@ -37,15 +36,20 @@ func _update_labels() -> void:
 
 func _update_lock_visuals() -> void:
 	var glow := Color(0.95, 0.25, 0.2) if is_locked else Color(0.95, 0.78, 0.34)
-	if lock_light:
-		lock_light.light_color = glow
-		lock_light.light_energy = 1.2 if is_locked else 0.75
-	if lock_plate:
-		var mat := lock_plate.get_surface_override_material(0)
-		if mat is StandardMaterial3D:
-			var dup := mat.duplicate() as StandardMaterial3D
-			dup.emission = glow
-			lock_plate.set_surface_override_material(0, dup)
+	for pivot: Node3D in [door_pivot, right_door_pivot]:
+		if not pivot:
+			continue
+		var lock_light := pivot.get_node_or_null("DoorLeaf/LockLight") as OmniLight3D
+		if lock_light:
+			lock_light.light_color = glow
+			lock_light.light_energy = 1.2 if is_locked else 0.75
+		var lock_plate := pivot.get_node_or_null("DoorLeaf/LockPlate") as MeshInstance3D
+		if lock_plate:
+			var mat := lock_plate.get_surface_override_material(0)
+			if mat is StandardMaterial3D:
+				var dup := mat.duplicate() as StandardMaterial3D
+				dup.emission = glow
+				lock_plate.set_surface_override_material(0, dup)
 
 
 func get_prompt() -> String:
@@ -76,7 +80,7 @@ func toggle_door() -> void:
 		door_tween.kill()
 	door_tween = create_tween()
 	door_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", target_deg, 0.75)
+	_append_motion(target_deg, 0.75)
 
 
 func unlock_and_open() -> void:
@@ -89,6 +93,12 @@ func _rattle_door() -> void:
 	if door_tween != null and door_tween.is_running():
 		return
 	door_tween = create_tween()
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", 2.5, 0.06)
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", -1.5, 0.06)
-	door_tween.tween_property(door_pivot, "rotation_degrees:y", 0.0, 0.08)
+	_append_motion(2.5, 0.06)
+	_append_motion(-1.5, 0.06)
+	_append_motion(0.0, 0.08)
+
+
+func _append_motion(angle: float, duration: float) -> void:
+	door_tween.tween_property(door_pivot, "rotation_degrees:y", angle, duration)
+	if right_door_pivot:
+		door_tween.parallel().tween_property(right_door_pivot, "rotation_degrees:y", -angle, duration)

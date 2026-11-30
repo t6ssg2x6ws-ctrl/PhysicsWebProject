@@ -270,28 +270,46 @@ func _run() -> void:
 	trial._finish_attempt()
 	_check(_completed == 1 and trial._result == final, "three wands finish once and freeze the result")
 	_check(float(final.get("completion_time_seconds", 0.0)) >= 0.06, "result stores fractional elapsed time")
-	_check(GameManager.get_wand_trial_result().is_empty(), "completion remains unaccepted until Continue")
+	_check(GameManager.get_wand_trial_result() == final and _accepted == 0, "finishing records the result immediately and waits for Continue to open the next door")
+	castle_hud._set_paused(true)
+	_check(castle_hud.restart_button.disabled and castle_hud.restart_hint.visible, "the pause menu blocks a restart after Game 1 and before sorting")
+	castle_hud._on_restart_button_pressed()
+	_check(GameManager.get_wand_trial_result() == final, "a locked restart cannot erase the result")
+	castle_hud._set_paused(false)
 	await get_tree().create_timer(0.9).timeout
 	_check(trial._hud._finish.visible and trial._hud._final_wands.text == "3 / 3", "completion panel shows the wand count")
 	_check(trial._hud._final_time.text.contains(".") and trial._hud._final_score.text.ends_with(" / 100"), "completion shows time and score in separate readouts")
-	trial._hud.retry_requested.emit()
-	_check(trial.trial_state == Trial.TrialState.READY and trial._voltages == [0.0, 0.0, 0.0], "Retry resets the dials and state")
-	_check(not GameManager.wand_trial_open and player_camera.current, "Retry returns to first-person view to read the new clues")
-	var retry_targets := trial.get_voltage_targets()
-	_check_voltage_clues(common_room, retry_targets, targets)
-	for core in common_room.voltage_cores:
-		_check(core.get_node("PlaqueLabel").visible, "returning to the room reveals the new clues")
-	_check(common_room.hearth_light.visible and common_room.hearth_light.light_energy > 3.0, "the room stays lit on retry")
-	trial.interact(player)
-	_finish_and_accept(trial)
-	var accepted := GameManager.get_wand_trial_result()
-	_check(_accepted == 1 and accepted.get("completed", false), "Continue accepts exactly one result")
+	var displayed_time: String = trial._hud._final_time.text
+	var displayed_score: String = trial._hud._final_score.text
+	trial._hud.continue_requested.emit()
+	_check(_accepted == 1 and GameManager.get_wand_trial_result() == final, "Continue hands off the original record once")
 	var door = main.get_node("Door2_ToSnape")
 	_check(door.is_open and player_camera.current, "Continue restores the player view and opens Game 2's door")
-	_check_voltage_clues(common_room, trial.get_voltage_targets(), retry_targets)
+	_check(trial.get_voltage_targets() == targets and trial.get_voltage_clues() == clues, "voltage targets and clues do not change after the completed trial")
+	_check_voltage_clues(common_room, targets)
+	for core in common_room.voltage_cores:
+		_check(core.get_node("PlaqueLabel").visible, "the original clues are still visible in the room")
+	_check(trial.get_prompt() == "[E] View Trial Record", "the completed station advertises the record")
 	trial.interact(player)
-	_finish_and_accept(trial)
-	_check(_accepted == 2 and GameManager.get_wand_trial_result().size() == accepted.size(), "replay replaces the previous result")
+	_check(trial._hud._result_heading.text == "Trial Record" and trial._hud._finish.visible and not trial._hud._start.visible, "reopening only shows the record")
+	_check(trial._hud._final_time.text == displayed_time and trial._hud._final_score.text == displayed_score, "the record shows the original time and score")
+	var completed_voltages: Array[float] = trial._voltages.duplicate()
+	trial._hud.start_requested.emit()
+	trial._set_voltage(0, 0.0)
+	_check(trial.trial_state == Trial.TrialState.COMPLETED and trial._voltages == completed_voltages, "a completed trial cannot be started or adjusted again")
+	trial._hud.continue_requested.emit()
+	GameManager.accept_wand_trial_result({"completed": true, "performance_score": -1.0})
+	_check(_accepted == 1 and GameManager.get_wand_trial_result() == final and player_camera.current, "closing the record does not change or resubmit the score")
+	GameManager.sorting_open = true
+	GameManager.accept_house(0)
+	castle_hud._set_paused(true)
+	_check(not castle_hud.restart_button.disabled and not castle_hud.restart_hint.visible, "accepting a house enables a full restart")
+	castle_hud._set_paused(false)
+	main.free()
+	var restarted := MainScene.instantiate()
+	add_child(restarted)
+	var fresh_trial := restarted.get_node("RoomMission1_Dumbledore/Station1_WandTrial") as Trial
+	_check(fresh_trial.trial_state == Trial.TrialState.READY and GameManager.get_wand_trial_result().is_empty(), "a new playthrough clears the record and unlocks the trial")
 
 	_check(Score.calculate(20.0, 20.0, 90.0).performance_score == 100.0, "fast benchmark earns 100")
 	_check(Score.calculate(120.0, 20.0, 90.0).performance_score == 0.0, "slow attempts clamp to zero")
@@ -303,24 +321,13 @@ func _run() -> void:
 	get_tree().quit(0 if _failures == 0 else 1)
 
 
-func _finish_and_accept(trial: Trial) -> void:
-	trial._hud.start_requested.emit()
-	var targets := trial.get_voltage_targets()
-	for i in range(targets.size()):
-		trial._set_voltage(i, targets[i])
-	trial._hud.continue_requested.emit()
-	trial._hud.continue_requested.emit()
-
-
-func _check_voltage_clues(room: Node, targets: Array[float], previous: Array[float] = []) -> void:
+func _check_voltage_clues(room: Node, targets: Array[float]) -> void:
 	var numerals := ["I", "II", "III"]
 	var calculations := 0
 	var trial := room.get_node("Station1_WandTrial") as Trial
 	for i in range(targets.size()):
 		_check(targets[i] >= 0.5 and targets[i] <= 4.5 and is_equal_approx(targets[i], snappedf(targets[i], 0.1)), "each target is in range and reachable with the arrow keys")
 		_check(targets.count(targets[i]) == 1, "the three target values are distinct")
-		if not previous.is_empty():
-			_check(absf(previous[i] - targets[i]) > 0.15, "each wand requires a new setting after a completed attempt")
 		var clue := room.get_node("VoltageCore%s/PlaqueLabel" % numerals[i]) as Label3D
 		var lines := clue.text.split("\n", false, 1)
 		var knob_symbol := trial.get_node("KnobSymbol%d" % (i + 1)) as Label3D

@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/sorting_oak.tres" id="1_oak"]
+
+[sub_resource type="BoxMesh" id="Wainscot"]
+size = Vector3(2.8, 1.1, 0.11)
+
+[sub_resource type="BoxMesh" id="Stile"]
+size = Vector3(0.052, 0.88, 0.07)
+
+[sub_resource type="BoxMesh" id="Rail"]
+size = Vector3(2.81, 0.077, 0.11)
+
+[sub_resource type="BoxMesh" id="Panel"]
+size = Vector3(0.45, 0.66, 0.048)
+
+[sub_resource type="BoxMesh" id="Plinth"]
+size = Vector3(0.22, 0.18, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Limestone"]
+albedo_color = Color(0.44, 0.35, 0.275, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="RecessStone"]
+albedo_color = Color(0.20, 0.145, 0.105, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="InsetWood"]
+albedo_color = Color(0.067, 0.043, 0.03, 1)
+roughness = 0.66
+
+[node name="HallWallBay" type="Node3D"]
+
+[node name="Wainscot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0.02)
+mesh = SubResource("Wainscot")
+material_override = ExtResource("1_oak")
+
+[node name="Stile0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.39, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="RaisedPanel0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1119999999999999, 0.56, 0.082)
+mesh = SubResource("Panel")
+material_override = SubResource("InsetWood")
+
+[node name="Stile1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.83, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="RaisedPanel1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5519999999999999, 0.56, 0.082)
+mesh = SubResource("Panel")
+material_override = SubResource("InsetWood")
+
+[node name="Stile2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="RaisedPanel2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0020000000000000018, 0.56, 0.082)
+mesh = SubResource("Panel")
+material_override = SubResource("InsetWood")
+
+[node name="Stile3" type="MeshInstance3D" parent="."]
+position = Vector3(0.28, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="RaisedPanel3" type="MeshInstance3D" parent="."]
+position = Vector3(0.558, 0.56, 0.082)
+mesh = SubResource("Panel")
+material_override = SubResource("InsetWood")
+
+[node name="Stile4" type="MeshInstance3D" parent="."]
+position = Vector3(0.83, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="RaisedPanel4" type="MeshInstance3D" parent="."]
+position = Vector3(1.108, 0.56, 0.082)
+mesh = SubResource("Panel")
+material_override = SubResource("InsetWood")
+
+[node name="Stile5" type="MeshInstance3D" parent="."]
+position = Vector3(1.39, 0.57, 0.09)
+mesh = SubResource("Stile")
+material_override = ExtResource("1_oak")
+
+[node name="UpperRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.105, 0.111)
+mesh = SubResource("Rail")
+material_override = ExtResource("1_oak")
+
+[node name="Skirting" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0.105)
+mesh = SubResource("Rail")
+material_override = ExtResource("1_oak")
+
+[node name="Recess" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 1.14, 0.055)
+polygon = PackedVector2Array(-1.12, 0, -1.12, 2.55, -1.04, 2.7634, -0.96, 2.8991, -0.88, 3.0156, -0.8, 3.1211, -0.72, 3.2192, -0.64, 3.3116, -0.56, 3.3997, -0.48, 3.4842, -0.4, 3.5657, -0.32, 3.6446, -0.24, 3.7213, -0.16, 3.7959, -0.08, 3.8688, 0, 3.94, 0.08, 3.8688, 0.16, 3.7959, 0.24, 3.7213, 0.32, 3.6446, 0.4, 3.5657, 0.48, 3.4842, 0.56, 3.3997, 0.64, 3.3116, 0.72, 3.2192, 0.8, 3.1211, 0.88, 3.0156, 0.96, 2.8991, 1.04, 2.7634, 1.12, 2.55, 1.12, 0)
+depth = 0.022
+material = SubResource("RecessStone")
+
+[node name="PointedMoulding" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 1.14, 0.16)
+polygon = PackedVector2Array(-1.225, 0, -1.225, 2.55, -1.1375, 2.7796, -1.05, 2.9255, -0.9625, 3.0508, -0.875, 3.1643, -0.7875, 3.2697, -0.7, 3.3692, -0.6125, 3.4639, -0.525, 3.5548, -0.4375, 3.6425, -0.35, 3.7273, -0.2625, 3.8097, -0.175, 3.89, -0.0875, 3.9684, 0, 4.045, 0.0875, 3.9684, 0.175, 3.89, 0.2625, 3.8097, 0.35, 3.7273, 0.4375, 3.6425, 0.525, 3.5548, 0.6125, 3.4639, 0.7, 3.3692, 0.7875, 3.2697, 0.875, 3.1643, 0.9625, 3.0508, 1.05, 2.9255, 1.1375, 2.7796, 1.225, 2.55, 1.225, 0, 1.12, 0, 1.12, 2.55, 1.04, 2.7634, 0.96, 2.8991, 0.88, 3.0156, 0.8, 3.1211, 0.72, 3.2192, 0.64, 3.3116, 0.56, 3.3997, 0.48, 3.4842, 0.4, 3.5657, 0.32, 3.6446, 0.24, 3.7213, 0.16, 3.7959, 0.08, 3.8688, 0, 3.94, -0.08, 3.8688, -0.16, 3.7959, -0.24, 3.7213, -0.32, 3.6446, -0.4, 3.5657, -0.48, 3.4842, -0.56, 3.3997, -0.64, 3.3116, -0.72, 3.2192, -0.8, 3.1211, -0.88, 3.0156, -0.96, 2.8991, -1.04, 2.7634, -1.12, 2.55, -1.12, 0)
+depth = 0.14
+material = SubResource("Limestone")
+
+[node name="Base0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 1.23, 0.153)
+mesh = SubResource("Plinth")
+material_override = SubResource("Limestone")
+
+[node name="Capital0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 3.69, 0.149)
+mesh = SubResource("Plinth")
+material_override = SubResource("Limestone")
+
+[node name="Base1" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 1.23, 0.153)
+mesh = SubResource("Plinth")
+material_override = SubResource("Limestone")
+
+[node name="Capital1" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 3.69, 0.149)
+mesh = SubResource("Plinth")
+material_override = SubResource("Limestone")
