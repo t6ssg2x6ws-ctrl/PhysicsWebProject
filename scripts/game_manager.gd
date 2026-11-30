@@ -31,7 +31,6 @@ var sorting_unlocked := false
 var sorting_open := false
 var accepted_house := -1
 var _wand_trial_result: Dictionary = {}
-var _wand_trial_result_accepted := false
 
 
 func _ready() -> void:
@@ -69,7 +68,6 @@ func reset_game() -> void:
 	sorting_open = false
 	accepted_house = -1
 	_wand_trial_result.clear()
-	_wand_trial_result_accepted = false
 	if wand_trial_open:
 		set_wand_trial_open(false)
 	emit_signal("state_changed", state)
@@ -83,25 +81,13 @@ func set_wand_trial_open(open: bool) -> void:
 	wand_trial_visibility_changed.emit(open)
 
 
-func record_wand_trial_result(result: Dictionary) -> void:
-	if _wand_trial_result.is_empty() and result.get("completed", false):
-		_wand_trial_result = result.duplicate()
-
-
 func accept_wand_trial_result(result: Dictionary) -> void:
-	record_wand_trial_result(result)
-	if _wand_trial_result.is_empty() or _wand_trial_result_accepted:
-		return
-	_wand_trial_result_accepted = true
+	_wand_trial_result = result.duplicate()
 	wand_trial_result_accepted.emit(_wand_trial_result.duplicate())
 
 
 func get_wand_trial_result() -> Dictionary:
 	return _wand_trial_result.duplicate()
-
-
-func can_restart_chamber() -> bool:
-	return _wand_trial_result.is_empty() or accepted_house >= 0
 
 
 func unlock_sorting() -> void:

@@ -1,42 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/sorting_chamber_preview.gd" id="1_preview"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/room_sorting_chamber.tscn" id="2_room"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://scenes/props/sorting_entry.tscn" id="4_entry"]
-[ext_resource type="Environment" path="res://assets/materials/castle_environment.tres" id="5_environment"]
 
-[node name="SortingChamberPreview" type="Node3D"]
+[node name="SortingChamberPreview" type="Node"]
 script = ExtResource("1_preview")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("5_environment")
-
-[node name="SortingChamber" parent="." instance=ExtResource("2_room")]
-
-[node name="EntryWall" parent="." instance=ExtResource("4_entry")]
-position = Vector3(0, 0, 5)
-door_title = "SORTING CHAMBER"
-is_locked = true
-
-[node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector3(0, 0.05, 3.85)
-starting_pitch_degrees = 3.0
-
-[node name="Controls" type="CanvasLayer" parent="."]
-
-[node name="Prompt" type="Label" parent="Controls"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = 20.0
-offset_right = 180.0
-offset_bottom = 56.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.93, 0.75, 1)
-theme_override_colors/font_outline_color = Color(0.10, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
