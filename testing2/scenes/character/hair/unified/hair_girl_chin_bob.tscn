@@ -1,0 +1,95 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_hb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_CrownDome"]
+radius = 0.47
+height = 1.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_SolidBack"]
+radius = 0.38
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_TopSmooth"]
+radius = 0.17
+height = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_FringeCenter"]
+radius = 0.17
+height = 0.24
+
+[sub_resource type="SphereMesh" id="SphereMesh_FringeRight"]
+radius = 0.17
+height = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobLeft"]
+radius = 0.24
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobRight"]
+radius = 0.24
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobBackUpper"]
+radius = 0.42
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobBackLower"]
+radius = 0.36
+height = 0.38
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobCurveLeft"]
+radius = 0.18
+height = 0.26
+
+[sub_resource type="SphereMesh" id="SphereMesh_BobCurveRight"]
+radius = 0.18
+height = 0.26
+
+[node name="HairGirlChinBob" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="CrownDome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.28, 0, 0, 0, 0.82, 0, 0.27, 0)
+mesh = SubResource("CapsuleMesh_CrownDome")
+
+[node name="TopSmooth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, -0.18, 0.18, 0.40)
+mesh = SubResource("SphereMesh_TopSmooth")
+
+[node name="FringeCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, 0, 0.20, 0.40)
+mesh = SubResource("SphereMesh_FringeCenter")
+
+[node name="FringeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, 0.18, 0.18, 0.40)
+mesh = SubResource("SphereMesh_FringeRight")
+
+[node name="BobLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.78, -0.42, -0.08, -0.06)
+mesh = SubResource("SphereMesh_BobLeft")
+
+[node name="BobRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.78, 0.42, -0.08, -0.06)
+mesh = SubResource("SphereMesh_BobRight")
+
+[node name="BobBackUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.22)
+mesh = SubResource("SphereMesh_BobBackUpper")
+
+[node name="BobBackLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.75, 0, 0, 0, 1, 0, -0.14, -0.26)
+mesh = SubResource("SphereMesh_BobBackLower")
+
+[node name="BobCurveLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, 0.08, 0, -0.08, 0.95, 0, 0, 0, 0.9, -0.38, -0.22, -0.26)
+mesh = SubResource("SphereMesh_BobCurveLeft")
+
+[node name="BobCurveRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, -0.08, 0, 0.08, 0.95, 0, 0, 0, 0.9, 0.38, -0.22, -0.26)
+mesh = SubResource("SphereMesh_BobCurveRight")
+
+[node name="SolidBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 0, 0.06, -0.3)
+mesh = SubResource("CapsuleMesh_SolidBack")
+

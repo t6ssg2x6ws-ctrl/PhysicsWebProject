@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_back_scalp"]
+radius = 0.48
+height = 0.58
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_long_center"]
+radius = 0.14
+height = 0.95
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_long_side"]
+radius = 0.11
+height = 0.85
+
+[node name="BackLongCascade" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="BackScalp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0.12, -0.15)
+mesh = SubResource("CapsuleMesh_back_scalp")
+
+[node name="BackCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.4, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, -0.32, -0.28)
+mesh = SubResource("CapsuleMesh_long_center")
+
+[node name="BackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.28, -0.28, -0.16)
+mesh = SubResource("CapsuleMesh_long_side")
+
+[node name="BackRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, -0.259, 0, 1, 0, 0.259, 0, 0.966, 0.28, -0.28, -0.16)
+mesh = SubResource("CapsuleMesh_long_side")

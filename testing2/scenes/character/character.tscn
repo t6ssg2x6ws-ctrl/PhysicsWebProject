@@ -1,0 +1,142 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/character/character.gd" id="1_char"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.35
+height = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sweater"]
+albedo_color = Color(0.85, 0.78, 0.68, 1)
+roughness = 0.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_limb"]
+radius = 0.09
+height = 0.48
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+radius = 0.11
+height = 0.52
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pants"]
+albedo_color = Color(0.42, 0.48, 0.45, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.45
+height = 0.82
+
+[sub_resource type="SphereMesh" id="SphereMesh_eyewhite"]
+radius = 0.10
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_white"]
+albedo_color = Color(0.98, 0.98, 0.98, 1)
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_iris"]
+radius = 0.075
+height = 0.11
+
+[sub_resource type="SphereMesh" id="SphereMesh_shine"]
+radius = 0.028
+height = 0.04
+
+[sub_resource type="SphereMesh" id="SphereMesh_blush"]
+radius = 0.09
+height = 0.04
+
+[sub_resource type="TorusMesh" id="TorusMesh_mouth"]
+inner_radius = 0.04
+outer_radius = 0.07
+
+[node name="Character" type="Node3D"]
+script = ExtResource("1_char")
+
+[node name="BodyRoot" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("CapsuleMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_sweater")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(0.966, 0.259, 0, -0.259, 0.966, 0, 0, 0, 1, -0.42, 0.52, 0)
+mesh = SubResource("CapsuleMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_sweater")
+
+[node name="ArmRight" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0.42, 0.52, 0)
+mesh = SubResource("CapsuleMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_sweater")
+
+[node name="LegLeft" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.22, 0)
+mesh = SubResource("CapsuleMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_pants")
+
+[node name="LegRight" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.22, 0)
+mesh = SubResource("CapsuleMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_pants")
+
+[node name="HeadAnchor" type="Marker3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="BodyRoot/HeadAnchor"]
+mesh = SubResource("SphereMesh_head")
+
+[node name="FaceAnchor" type="Marker3D" parent="BodyRoot/HeadAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.38)
+
+[node name="LeftEye" type="Node3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.04, 0.02)
+
+[node name="White" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/LeftEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0)
+mesh = SubResource("SphereMesh_eyewhite")
+surface_material_override/0 = SubResource("StandardMaterial3D_white")
+
+[node name="Iris" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/LeftEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0.04)
+mesh = SubResource("SphereMesh_iris")
+
+[node name="Shine" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/LeftEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.03, 0.03, 0.07)
+mesh = SubResource("SphereMesh_shine")
+surface_material_override/0 = SubResource("StandardMaterial3D_white")
+
+[node name="RightEye" type="Node3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.04, 0.02)
+
+[node name="White" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/RightEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0)
+mesh = SubResource("SphereMesh_eyewhite")
+surface_material_override/0 = SubResource("StandardMaterial3D_white")
+
+[node name="Iris" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/RightEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0.04)
+mesh = SubResource("SphereMesh_iris")
+
+[node name="Shine" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor/RightEye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.03, 0.03, 0.07)
+mesh = SubResource("SphereMesh_shine")
+surface_material_override/0 = SubResource("StandardMaterial3D_white")
+
+[node name="LeftBlush" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.3, -0.24, -0.06, -0.02)
+mesh = SubResource("SphereMesh_blush")
+
+[node name="RightBlush" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.3, 0.24, -0.06, -0.02)
+mesh = SubResource("SphereMesh_blush")
+
+[node name="Mouth" type="MeshInstance3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0, -0.12, 0.02)
+mesh = SubResource("TorusMesh_mouth")
+
+[node name="GlassesAnchor" type="Marker3D" parent="BodyRoot/HeadAnchor/FaceAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.05)
+
+[node name="HairAnchor" type="Marker3D" parent="BodyRoot/HeadAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

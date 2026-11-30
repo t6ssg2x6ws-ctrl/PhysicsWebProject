@@ -1,0 +1,111 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_hb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_CrownBase"]
+radius = 0.47
+height = 1.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_SolidBack"]
+radius = 0.38
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_TieLeft"]
+radius = 0.08
+height = 0.07
+
+[sub_resource type="SphereMesh" id="SphereMesh_TieRight"]
+radius = 0.08
+height = 0.07
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailLeftUpper"]
+radius = 0.11
+height = 0.44
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailLeftMid"]
+radius = 0.10
+height = 0.38
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailLeftTip"]
+radius = 0.08
+height = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailRightUpper"]
+radius = 0.11
+height = 0.44
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailRightMid"]
+radius = 0.10
+height = 0.38
+
+[sub_resource type="SphereMesh" id="SphereMesh_PigtailRightTip"]
+radius = 0.08
+height = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_SideLeft"]
+radius = 0.18
+height = 0.36
+
+[sub_resource type="SphereMesh" id="SphereMesh_SideRight"]
+radius = 0.18
+height = 0.36
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackBase"]
+radius = 0.38
+height = 0.48
+
+[node name="HairGirlTwinPigtails" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="CrownBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 0.82, 0, 0.18, 0)
+mesh = SubResource("CapsuleMesh_CrownBase")
+
+[node name="TieLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, -0.36, 0.26, 0.04)
+mesh = SubResource("SphereMesh_TieLeft")
+
+[node name="TieRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0.36, 0.26, 0.04)
+mesh = SubResource("SphereMesh_TieRight")
+
+[node name="PigtailLeftUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0.12, 0, -0.12, 0.9, 0, 0, 0, 0.6, -0.46, 0.14, -0.04)
+mesh = SubResource("SphereMesh_PigtailLeftUpper")
+
+[node name="PigtailLeftMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.85, 0.14, 0.06, -0.12, 0.88, 0.08, -0.04, -0.06, 0.95, -0.52, -0.06, -0.14)
+mesh = SubResource("SphereMesh_PigtailLeftMid")
+
+[node name="PigtailLeftTip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0.14, 0.10, -0.10, 0.85, 0.12, -0.08, -0.10, 0.92, -0.50, -0.22, -0.22)
+mesh = SubResource("SphereMesh_PigtailLeftTip")
+
+[node name="PigtailRightUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, -0.12, 0, 0.12, 0.9, 0, 0, 0, 0.6, 0.46, 0.14, -0.04)
+mesh = SubResource("SphereMesh_PigtailRightUpper")
+
+[node name="PigtailRightMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.85, -0.14, 0.06, 0.12, 0.88, 0.08, -0.04, -0.06, 0.95, 0.52, -0.06, -0.14)
+mesh = SubResource("SphereMesh_PigtailRightMid")
+
+[node name="PigtailRightTip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, -0.14, 0.10, 0.10, 0.85, 0.12, -0.08, -0.10, 0.92, 0.50, -0.22, -0.22)
+mesh = SubResource("SphereMesh_PigtailRightTip")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.72, -0.40, 0.00, -0.04)
+mesh = SubResource("SphereMesh_SideLeft")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.72, 0.40, 0.00, -0.04)
+mesh = SubResource("SphereMesh_SideRight")
+
+[node name="BackBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.20)
+mesh = SubResource("SphereMesh_BackBase")
+
+[node name="SolidBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 0, 0.06, -0.3)
+mesh = SubResource("CapsuleMesh_SolidBack")
+

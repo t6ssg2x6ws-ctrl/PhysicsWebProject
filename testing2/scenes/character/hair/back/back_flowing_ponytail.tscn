@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_back_scalp"]
+radius = 0.48
+height = 0.58
+
+[sub_resource type="TorusMesh" id="TorusMesh_tie"]
+inner_radius = 0.08
+outer_radius = 0.14
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tail"]
+radius = 0.14
+height = 0.68
+
+[node name="BackFlowingPonytail" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="BackScalp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0.12, -0.15)
+mesh = SubResource("CapsuleMesh_back_scalp")
+
+[node name="HairTie" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, -0.707, 0, 0.707, 0.707, 0, 0.28, -0.30)
+mesh = SubResource("TorusMesh_tie")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0, 0.08, -0.46)
+mesh = SubResource("CapsuleMesh_tail")
