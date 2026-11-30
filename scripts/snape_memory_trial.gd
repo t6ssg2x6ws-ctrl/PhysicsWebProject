@@ -7,7 +7,7 @@ const MAX_ATTEMPTS := 3
 const GREEN := Color(0.35, 0.95, 0.58)
 const SILVER := Color(0.78, 0.86, 0.9)
 const RED := Color(1.0, 0.19, 0.23)
-enum Phase { CLOSED, INTRO, WATCH, INPUT, FEEDBACK, RETRY, LOST, WON }
+enum Phase { CLOSED, INTRO, WATCH, INPUT, FEEDBACK, RETRY, LOST, WON, RECORD }
 var phase := Phase.CLOSED
 var sequence: Array[int] = []
 var level := 1
@@ -15,7 +15,8 @@ var cursor := 0
 var score := 0
 var highest := 0
 var last_attempt_score := -1
-var _attempt_has_input := false
+var last_attempt_elapsed_ms := 0
+var _attempt_started_ms := -1
 var mistakes := 0
 var attempts_left := MAX_ATTEMPTS
 var generation := 0
@@ -53,8 +54,15 @@ var previous_mouse: int
 var trial_camera: Camera3D
 var overlay: CanvasLayer
 var dialogue: Label
-var stats: Label
+var phase_label: Label
+var stats_row: HBoxContainer
+var round_label: Label
+var score_label: Label
+var best_label: Label
+var chances_label: Label
+var steps_label: Label
 var action: Button
+var leave_button: Button
 var progress: ProgressBar
 # CLEAR INSTRUCTION UI
 
@@ -138,6 +146,11 @@ func _make_particles(count: int, burst: bool, color: Color) -> CPUParticles3D:
 	add_child(p)
 	return p
 
+func get_prompt() -> String:
+	if last_attempt_score >= 0 and GameManager.state != GameManager.MissionState.TRAPPED_IN_ROOM2:
+		return "[E] View Snape’s Trial Record"
+	return super.get_prompt()
+
 func interact(player: Node3D) -> void:
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		super.interact(player)
@@ -153,7 +166,13 @@ func interact(player: Node3D) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	trial_camera.make_current()
 	overlay.show()
-	_new_attempt()
+	if last_attempt_score >= 0:
+		phase = Phase.RECORD
+		_say("Score: %d points\nTime: %s" % [last_attempt_score, _recorded_time()])
+		_set_action("")
+		_refresh()
+	else:
+		_new_attempt()
 
 func _new_attempt() -> void:
 	generation += 1
@@ -162,22 +181,14 @@ func _new_attempt() -> void:
 	level = 1
 	cursor = 0
 	score = 0
-	_attempt_has_input = false
 	mistakes = 0
 	attempts_left = MAX_ATTEMPTS
 	phase = Phase.INTRO
-		var instructions := (
-		"1. Watch the glowing potions carefully.\n" +
-		"2. Memorize and repeat their exact order.\n" +
-		"3. Complete all five rounds to win.\n" +
-		"Note: You have only three chances."
-	)
-
+	var instructions := "1. Watch which potions light up.\n2. Repeat their order with the rune buttons or keys.\n     1 = Left     2 = Top     3 = Right\n3. Play five rounds. Each sequence gets longer and faster.\nYou have three chances. Each mistake costs one."
 	if last_attempt_score >= 0:
 		instructions += "\nLast attempt: %d points." % last_attempt_score
-
 	_say(instructions)
-	_set_action("Begin trial")
+	_set_action("Begin Trial")
 	_refresh()
 
 func _generate_sequence() -> void:
@@ -203,7 +214,7 @@ func _start_round() -> void:
 	_generate_sequence()
 	_refresh()
 	_set_action("")
-	_say("Round %d. %s" % [level, ["Observe carefully.", "A little concentration, if you please.", "Now, without hesitation.", "The brew grows impatient.", "Your final examination."][level - 1]])
+	_say("Remember the order of the glowing potions.")
 	var token := generation
 	await get_tree().create_timer(1.15, false).timeout
 	if not _valid(token):
@@ -218,8 +229,11 @@ func _start_round() -> void:
 		await get_tree().create_timer(maxf(0.18, duration * 0.42), false).timeout
 		if not _valid(token):
 			return
+	_show_input_prompt()
+
+func _show_input_prompt() -> void:
 	phase = Phase.INPUT
-	_say("Repeat the sequence now.\nClick the rune buttons or use keys 1, 2 and 3.")
+	_say("Click the rune buttons or use the number keys.\n1 = Left     2 = Top     3 = Right")
 	_refresh()
 
 func _valid(token: int) -> bool:
@@ -261,14 +275,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _choose(index: int) -> void:
 	if phase != Phase.INPUT:
 		return
-	_attempt_has_input = true
 	phase = Phase.FEEDBACK
 	_press(index)
 	var token := generation
 	if index != sequence[cursor]:
 		mistakes += 1
 		attempts_left -= 1
-		_say("Wrong. A remarkable talent for remembering absolutely nothing. Chances remaining: %d." % attempts_left)
+		_say("That rune was out of order.")
 		_flash(RED, 1.7)
 		_burst(caps[index].position, RED)
 		_refresh()
@@ -277,13 +290,11 @@ func _choose(index: int) -> void:
 			return
 		if attempts_left > 0:
 			phase = Phase.RETRY
-			_say("Again. A different sequence awaits. You have %d chances left; do not squander them." % attempts_left)
-			_set_action("Retry round")
+			_say("Watch a new sequence when you retry this round.")
+			_set_action("Retry Round")
 		else:
 			phase = Phase.LOST
-			_record_attempt()
-			_say("Three mistakes. Class dismissed. Final score: %d. Levels completed: %d/%d. You may leave for Flitwick's chamber or replay the trial." % [score, level - 1, LEVELS])
-			_set_action("Replay trial")
+			_show_result(level - 1)
 		_refresh()
 		return
 	cursor += 1
@@ -294,25 +305,22 @@ func _choose(index: int) -> void:
 		highest = maxi(highest, level)
 	_glow(index, true, 0.08)
 	_burst(caps[index].position, GREEN)
-	_say("Correct! Continue the sequence.")
+	_say("Correct rune.")
 	_refresh()
 	await get_tree().create_timer(0.24, false).timeout
 	if not _valid(token):
 		return
 	_glow(index, false, 0.13)
 	if not round_completed:
-		phase = Phase.INPUT
-		_refresh()
+		_show_input_prompt()
 		return
 	if level == LEVELS:
 		phase = Phase.WON
-		_record_attempt()
-		_say("Impressive. Five rounds, and not a single cauldron exploded. Final score: %d. Chances left: %d. Slytherin would approve. Quietly." % [score, attempts_left])
-		_set_action("Replay trial")
+		_show_result(LEVELS)
 		_refresh()
 		_victory(token)
 	else:
-		_say("Adequate. Round complete: +%d points. Prepare for a longer sequence." % (level * 100 + bonus))
+		_say("Round cleared. +%d points\nGet ready for a longer sequence." % (level * 100 + bonus))
 		await get_tree().create_timer(1.25, false).timeout
 		if not _valid(token):
 			return
@@ -409,12 +417,16 @@ func _reset_glows() -> void:
 	_sly_reset_visuals()
 
 func _record_attempt() -> void:
-	if not _attempt_has_input:
+	if _attempt_started_ms < 0:
 		return
-	_attempt_has_input = false
+	last_attempt_elapsed_ms = Time.get_ticks_msec() - _attempt_started_ms
+	_attempt_started_ms = -1
 	last_attempt_score = score
 	attempt_recorded.emit()
 
+func _recorded_time() -> String:
+	var seconds := floori(last_attempt_elapsed_ms / 1000.0)
+	return "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 func _close() -> void:
 	_record_attempt()
@@ -436,58 +448,53 @@ func _exit_tree() -> void:
 func _say(line: String) -> void:
 	dialogue.text = line
 
+func _show_result(rounds_cleared: int) -> void:
+	_record_attempt()
+	_say("Final score: %d points\nTime: %s\nRounds cleared: %d of %d\nFlitwick’s chamber is open." % [score, _recorded_time(), rounds_cleared, LEVELS])
+	_set_action("Play Again")
+
 func _refresh() -> void:
-	var status := "READY"
-	var status_color := SILVER
-
 	match phase:
-		Phase.INTRO:
-			status = "READY TO BEGIN"
-			status_color = GREEN
-
-		Phase.WATCH:
-			status = "WATCH THE SEQUENCE"
-			status_color = Color("#ffd580")
-
-		Phase.INPUT:
-			status = "YOUR TURN"
-			status_color = GREEN
-
-		Phase.FEEDBACK:
-			status = "CHECKING ANSWER"
-
-		Phase.RETRY:
-			status = "TRY AGAIN"
-			status_color = RED
-
-		Phase.LOST:
-			status = "TRIAL FAILED"
-			status_color = RED
-
-		Phase.WON:
-			status = "VICTORY"
-			status_color = GREEN
-
-	stats.text = (
-		"%s\n" % status +
-		"Level: %d/%d    Score: %d    Chances: %d/%d\n" %
-		[level, LEVELS, score, attempts_left, MAX_ATTEMPTS] +
-		"Steps: %d/%d    Best Level: %d" %
-		[cursor, sequence.size(), highest]
-	)
-
-	stats.modulate = status_color
-
+		Phase.INTRO: phase_label.text = "How to Play"
+		Phase.WATCH: phase_label.text = "Watch"
+		Phase.INPUT: phase_label.text = "Your Turn"
+		Phase.FEEDBACK: phase_label.text = "Round %d" % level
+		Phase.RETRY: phase_label.text = "Try Again"
+		Phase.LOST: phase_label.text = "Out of Chances"
+		Phase.WON: phase_label.text = "Trial Cleared"
+		Phase.RECORD: phase_label.text = "Saved Record"
+	var warning := Color("ffc1a8")
+	phase_label.add_theme_color_override("font_color", warning if phase in [Phase.RETRY, Phase.LOST] else GREEN)
+	stats_row.visible = phase in [Phase.WATCH, Phase.INPUT, Phase.FEEDBACK, Phase.RETRY]
+	round_label.text = "Round %d / %d" % [level, LEVELS]
+	score_label.text = "Score %d" % score
+	best_label.text = "Best round %d" % highest
+	chances_label.text = "Chances %d / %d" % [attempts_left, MAX_ATTEMPTS]
+	chances_label.add_theme_color_override("font_color", warning if attempts_left <= 1 else SILVER)
+	steps_label.text = "Runes %d / %d" % [cursor, sequence.size()]
+	progress.visible = stats_row.visible
 	progress.max_value = maxi(1, sequence.size())
 	progress.value = cursor
 
 func _set_action(label: String) -> void:
+	var finished := phase in [Phase.LOST, Phase.WON]
+	var close_only := finished or phase == Phase.RECORD
 	action.text = label
 	action.visible = not label.is_empty()
+	leave_button.text = "Continue to Flitwick [Esc]" if finished else "Close [Esc]" if phase == Phase.RECORD else "Leave Trial [Esc]"
+	action.theme_type_variation = &"TrialSecondary" if finished else &"TrialPrimary"
+	leave_button.theme_type_variation = &"TrialPrimary" if close_only else &"TrialSecondary"
+	leave_button.get_parent().move_child(leave_button, 1 if finished else 0)
+	if close_only:
+		leave_button.grab_focus()
+	elif action.visible:
+		action.grab_focus()
 
 func _action_pressed() -> void:
 	match phase:
-		Phase.INTRO: _start_round()
+		Phase.INTRO:
+			_attempt_started_ms = Time.get_ticks_msec()
+			_start_round()
 		Phase.RETRY: _retry()
 		Phase.LOST, Phase.WON: _new_attempt()
 
@@ -508,157 +515,105 @@ func _build_ui() -> void:
 	)
 
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
+	var dock := VBoxContainer.new()
+	root.add_child(dock)
+	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dock.anchor_left = 0.225
+	dock.anchor_right = 0.775
+	dock.offset_bottom = -24
+	dock.alignment = BoxContainer.ALIGNMENT_END
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel := PanelContainer.new()
-	root.add_child(panel)
-
-	panel.set_anchors_and_offsets_preset(
-		Control.PRESET_BOTTOM_WIDE
-	)
-
-	panel.offset_left = 180
-	panel.offset_right = -180
-	panel.offset_top = -18
-	panel.offset_bottom = -18
-
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-	var style := StyleBoxFlat.new()
-
-	style.bg_color = Color(0.025, 0.065, 0.045, 0.96)
-	style.border_color = Color(0.55, 0.72, 0.65)
-
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-
-	style.content_margin_left = 20
-	style.content_margin_right = 20
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-
+	dock.add_child(panel)
+	var style := _trial_style(Color("101d18"), Color("759784"), 10)
+	style.content_margin_left = 22
+	style.content_margin_right = 22
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
 	panel.add_theme_stylebox_override("panel", style)
 
 	var box := VBoxContainer.new()
-
-	box.add_theme_constant_override("separation", 6)
-
+	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
-
-	# Original title
-
-	var title := Label.new()
-
-	title.text = "PROFESSOR SNAPE  •  THE MEMORY TRIAL"
-
-	title.add_theme_color_override("font_color", GREEN)
-	title.add_theme_font_size_override("font_size", 22)
-
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-	box.add_child(title)
-
-	# Clear gameplay statistics
-
-	stats = Label.new()
-
-	stats.add_theme_font_size_override("font_size", 17)
-	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-	box.add_child(stats)
-
-	# Original progress bar
-
+	var heading := HBoxContainer.new()
+	box.add_child(heading)
+	var title := _trial_label(heading, 32, Color("f2ecda"))
+	title.text = "Snape’s Memory Trial"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	phase_label = _trial_label(heading, 23, GREEN)
+	stats_row = HBoxContainer.new()
+	stats_row.add_theme_constant_override("separation", 16)
+	box.add_child(stats_row)
+	round_label = _trial_label(stats_row, 19, SILVER)
+	score_label = _trial_label(stats_row, 19, Color("f4df9e"))
+	best_label = _trial_label(stats_row, 19, SILVER)
+	chances_label = _trial_label(stats_row, 19, SILVER)
+	steps_label = _trial_label(stats_row, 19, SILVER)
+	for metric in stats_row.get_children():
+		metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	progress = ProgressBar.new()
-
-	progress.custom_minimum_size.y = 8
+	progress.custom_minimum_size.y = 5
 	progress.show_percentage = false
-
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = GREEN
-
-	progress.add_theme_stylebox_override("fill", fill)
-
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.add_theme_stylebox_override("background", _trial_style(Color("344840"), Color("344840"), 3))
+	progress.add_theme_stylebox_override("fill", _trial_style(Color("91e7ae"), Color("91e7ae"), 3))
 	box.add_child(progress)
-
-	# Clear professor dialogue
-
-	dialogue = Label.new()
-
+	dialogue = _trial_label(box, 22, Color("f2ecda"))
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-	dialogue.add_theme_font_size_override("font_size", 18)
-
-	dialogue.add_theme_color_override(
-		"font_color", Color("#f0f5f1")
-	)
-
-	box.add_child(dialogue)
-
-	# Small keyboard control guide
-
-	var keys := RichTextLabel.new()
-
-	keys.bbcode_enabled = true
-	keys.fit_content = true
-	keys.scroll_active = false
-
-	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	keys.add_theme_font_size_override(
-		"normal_font_size", 16
-	)
-
-	keys.text = (
-		"[color=#ff9292][b][1] LEFT[/b][/color]" +
-		"       " +
-		"[color=#92b5ff][b][2] TOP[/b][/color]" +
-		"       " +
-		"[color=#91efac][b][3] RIGHT[/b][/color]"
-	)
-
-	box.add_child(keys)
-
-	# Original gameplay buttons
-
+	dialogue.add_theme_constant_override("line_spacing", 4)
 	var controls := HBoxContainer.new()
-
-	controls.add_theme_constant_override(
-		"separation", 10
-	)
-
+	controls.alignment = BoxContainer.ALIGNMENT_END
+	controls.add_theme_constant_override("separation", 12)
+	controls.theme = _trial_button_theme()
 	box.add_child(controls)
-
-	action = Button.new()
-
-	action.focus_mode = Control.FOCUS_NONE
-
-	action.custom_minimum_size = Vector2(150, 34)
-
-	action.add_theme_font_size_override(
-		"font_size", 16
-	)
-
-	action.pressed.connect(_action_pressed)
-
-	controls.add_child(action)
-
-	var close := Button.new()
-
-	close.text = "Leave [Esc]"
-	close.focus_mode = Control.FOCUS_NONE
-
-	close.custom_minimum_size = Vector2(120, 34)
-
-	close.add_theme_font_size_override(
-		"font_size", 16
-	)
-
-	close.pressed.connect(_close)
-
-	controls.add_child(close)
-
+	leave_button = _trial_button(controls, _close)
+	action = _trial_button(controls, _action_pressed)
 	overlay.hide()
 
+func _trial_label(parent: Control, font_size: int, ink: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", ink)
+	parent.add_child(label)
+	return label
+
+func _trial_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	return style
+
+func _trial_button_theme() -> Theme:
+	var theme := Theme.new()
+	for variation: StringName in [&"TrialPrimary", &"TrialSecondary"]:
+		var primary := variation == &"TrialPrimary"
+		theme.set_type_variation(variation, &"Button")
+		theme.set_font_size(&"font_size", variation, 22 if primary else 19)
+		var ink := Color("10251a") if primary else Color("f2ecda")
+		for color_slot in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+			theme.set_color(color_slot, variation, ink)
+		var border := Color("aee9bc") if primary else Color("819e8c")
+		var backgrounds := [Color("a3deb0"), Color("c5efca"), Color("82c793")] if primary else [Color("202f27"), Color("35483c"), Color("18251e")]
+		var states := [&"normal", &"hover", &"pressed"]
+		for i in states.size():
+			var style := _trial_style(backgrounds[i], border, 6)
+			style.content_margin_left = 16
+			style.content_margin_right = 16
+			theme.set_stylebox(states[i], variation, style)
+		var focus := _trial_style(Color.TRANSPARENT, Color("f9e5aa"), 6)
+		focus.set_border_width_all(2)
+		theme.set_stylebox(&"focus", variation, focus)
+	return theme
+
+func _trial_button(parent: Control, on_pressed: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(145, 46)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(on_pressed)
+	parent.add_child(button)
+	return button
 # =====================================================
 # SLYTHERIN CHAMBER DECORATIONS
 # =====================================================

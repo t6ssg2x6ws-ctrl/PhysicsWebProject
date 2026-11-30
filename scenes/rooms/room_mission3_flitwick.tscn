@@ -250,6 +250,26 @@ surface_material_override/0 = SubResource("StandardMaterial3D_sapphire_glow")
 [node name="Chandelier" parent="." instance=ExtResource("12_chandelier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.15, -2.2)
 
+[node name="RoomFill" type="SpotLight3D" parent="."]
+position = Vector3(0, 4.9, 0.7)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(0.76, 0.83, 1, 1)
+light_energy = 4.0
+spot_range = 12.0
+spot_attenuation = 0.65
+spot_angle = 74.0
+spot_angle_attenuation = 0.6
+
+[node name="ExitFill" type="SpotLight3D" parent="."]
+position = Vector3(0, 4.35, -3.3)
+rotation_degrees = Vector3(-73, 0, 0)
+light_color = Color(1, 0.8, 0.56, 1)
+light_energy = 3.6
+spot_range = 10.0
+spot_attenuation = 0.75
+spot_angle = 62.0
+spot_angle_attenuation = 0.7
+
 [node name="SconceW1" parent="." instance=ExtResource("10_sconce")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.96, 2.45, -3.2)
 
@@ -431,3 +451,28 @@ surface_material_override/0 = ExtResource("7_raven")
 
 [node name="Station3_FlitwickMaze" parent="." instance=ExtResource("15_station3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+
+[node name="FlameLight" parent="Candle1" index="2"]
+visible = false
+
+[node name="FlameLight" parent="Candle2" index="2"]
+visible = false
+
+[node name="SconceLight" parent="SconceW1" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceW2" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceE1" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceE2" index="4"]
+omni_range = 5.5
+
+[editable path="Candle1"]
+[editable path="Candle2"]
+[editable path="SconceW1"]
+[editable path="SconceW2"]
+[editable path="SconceE1"]
+[editable path="SconceE2"]

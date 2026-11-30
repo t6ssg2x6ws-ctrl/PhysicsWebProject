@@ -115,6 +115,16 @@ spot_range = 16.0
 spot_attenuation = 1.1
 spot_angle = 42.0
 
+[node name="EntryFill" type="SpotLight3D" parent="."]
+position = Vector3(0, 4.25, 4.32)
+rotation_degrees = Vector3(-78, 0, 0)
+light_color = Color(1, 0.81, 0.59, 1)
+light_energy = 3.6
+spot_range = 10.0
+spot_attenuation = 0.75
+spot_angle = 62.0
+spot_angle_attenuation = 0.7
+
 [node name="Beam1" type="MeshInstance3D" parent="." unique_id=1833954078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -3.2)
 mesh = SubResource("BoxMesh_beam")
@@ -268,3 +278,36 @@ display_label = "# SUBMIT
 
 [node name="Station4_GuessSpell" parent="." unique_id=441097742 instance=ExtResource("14_station4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 1.4)
+
+[node name="FlameLight" parent="Candle1" index="2"]
+visible = false
+
+[node name="FlameLight" parent="Candle2" index="2"]
+visible = false
+
+[node name="FlameLight" parent="Candle3" index="2"]
+visible = false
+
+[node name="FlameLight" parent="Candle4" index="2"]
+visible = false
+
+[node name="SconceLight" parent="SconceW1" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceW2" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceE1" index="4"]
+omni_range = 5.5
+
+[node name="SconceLight" parent="SconceE2" index="4"]
+omni_range = 5.5
+
+[editable path="Candle1"]
+[editable path="Candle2"]
+[editable path="Candle3"]
+[editable path="Candle4"]
+[editable path="SconceW1"]
+[editable path="SconceW2"]
+[editable path="SconceE1"]
+[editable path="SconceE2"]
