@@ -60,7 +60,7 @@ func _on_cipher_result_accepted() -> void:
 	GameManager.unlock_sorting()
 	GameManager.notification_requested.emit(
 		"SORTING CHAMBER OPEN",
-		"Follow the tunnel beyond Room 4 and walk through the open Sorting Chamber doors.",
+		"Walk through the open door to visit the Sorting Hat.",
 		Color("d3a625")
 	)
 

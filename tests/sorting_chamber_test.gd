@@ -23,7 +23,6 @@ func _run() -> void:
 	var flitwick_door = castle.get_node("Door3_ToFlitwick")
 	var cipher_door = castle.get_node("Door4_ToGuess")
 	var sorting_door = castle.get_node("DoorToSorting")
-	var tunnel: Node3D = castle.get_node("SortingTunnel")
 	var chamber := castle.get_node("SortingChamber")
 	var hat = chamber.get_node("HatStation")
 	var popup: CanvasLayer = hat.get_node("HouseReveal")
@@ -79,12 +78,11 @@ func _run() -> void:
 	_check(GameManager.sorting_unlocked and sorting_door.is_open, "Continue opens the Sorting Chamber")
 	await get_tree().create_timer(0.8).timeout
 
-	player.position = tunnel.to_global(Vector3(0, 0.05, 2.5))
+	player.position = Vector3(0, 0.05, -48)
 	player.head.rotation.x = 0.0
-	var aisle_z: float = chamber.to_global(Vector3(0, 0, -1)).z
-	await _walk_until("move_forward", func() -> bool: return player.position.z < aisle_z)
+	await _walk_until("move_forward", func() -> bool: return player.position.z < -56.5)
 	await get_tree().physics_frame
-	_check(player.position.z < aisle_z, "The player can walk through the tunnel and double doors to the Sorting Chamber aisle")
+	_check(player.position.z < -56.5, "The player can walk from Room 4 down the Sorting Chamber aisle")
 	_check(player.current_interactable == hat and hat.get_prompt() == "[E] Sorting Hat", "The player can aim at the Hat to interact")
 	_check(not GameManager.sorting_open, "Approaching the stool does not start sorting automatically")
 
@@ -106,7 +104,7 @@ func _run() -> void:
 	_check(return_door.is_open, "Accept House opens the return door")
 	await get_tree().create_timer(0.8).timeout
 
-	player.position = chamber.to_global(Vector3(3.4, 0.05, -2))
+	player.position = Vector3(3.4, 0.05, -57.5)
 	player.rotation.y = 0.0
 	await _walk_until("move_right", func() -> bool: return player.position.z > 0.0)
 	_check(player.position.distance_to(castle.get_node("LobbyReturn").global_position) < 0.6, "Walking through the open return door delivers the player to the lobby")
@@ -118,7 +116,7 @@ func _run() -> void:
 
 func _walk_until(action: StringName, reached: Callable) -> void:
 	Input.action_press(action)
-	for _frame in range(300):
+	for _frame in range(160):
 		await get_tree().physics_frame
 		if reached.call():
 			break

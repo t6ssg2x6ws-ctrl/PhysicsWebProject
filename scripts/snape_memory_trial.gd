@@ -56,6 +56,9 @@ var dialogue: Label
 var stats: Label
 var action: Button
 var progress: ProgressBar
+# CLEAR INSTRUCTION UI
+
+
 var particles: CPUParticles3D
 var sparks: CPUParticles3D
 var feedback_light: OmniLight3D
@@ -163,9 +166,16 @@ func _new_attempt() -> void:
 	mistakes = 0
 	attempts_left = MAX_ATTEMPTS
 	phase = Phase.INTRO
-	var instructions := "Observe the potions, then repeat their order using the rune keys. Five rounds, each with a fresh, longer and faster sequence. Three mistakes end the trial. Try not to embarrass yourself."
+		var instructions := (
+		"1. Watch the glowing potions carefully.\n" +
+		"2. Memorize and repeat their exact order.\n" +
+		"3. Complete all five rounds to win.\n" +
+		"Note: You have only three chances."
+	)
+
 	if last_attempt_score >= 0:
-		instructions += " Last attempt: %d points." % last_attempt_score
+		instructions += "\nLast attempt: %d points." % last_attempt_score
+
 	_say(instructions)
 	_set_action("Begin trial")
 	_refresh()
@@ -209,7 +219,7 @@ func _start_round() -> void:
 		if not _valid(token):
 			return
 	phase = Phase.INPUT
-	_say("Your turn. Click the original rune keys, or press 1 (left), 2 (top), 3 (right). In the exact order, naturally.")
+	_say("Repeat the sequence now.\nClick the rune buttons or use keys 1, 2 and 3.")
 	_refresh()
 
 func _valid(token: int) -> bool:
@@ -284,7 +294,7 @@ func _choose(index: int) -> void:
 		highest = maxi(highest, level)
 	_glow(index, true, 0.08)
 	_burst(caps[index].position, GREEN)
-	_say("Correct. Even a stopped clock is right twice a day.")
+	_say("Correct! Continue the sequence.")
 	_refresh()
 	await get_tree().create_timer(0.24, false).timeout
 	if not _valid(token):
@@ -292,12 +302,14 @@ func _choose(index: int) -> void:
 	_glow(index, false, 0.13)
 	if not round_completed:
 		phase = Phase.INPUT
+		_refresh()
 		return
 	if level == LEVELS:
 		phase = Phase.WON
 		_record_attempt()
 		_say("Impressive. Five rounds, and not a single cauldron exploded. Final score: %d. Chances left: %d. Slytherin would approve. Quietly." % [score, attempts_left])
 		_set_action("Replay trial")
+		_refresh()
 		_victory(token)
 	else:
 		_say("Adequate. Round complete: +%d points. Prepare for a longer sequence." % (level * 100 + bonus))
@@ -425,9 +437,47 @@ func _say(line: String) -> void:
 	dialogue.text = line
 
 func _refresh() -> void:
-	var status := "WATCH" if phase == Phase.WATCH else "REPEAT" if phase == Phase.INPUT else "RETRY" if phase == Phase.RETRY else "FAILED" if phase == Phase.LOST else "VICTORY" if phase == Phase.WON else "READY" if phase == Phase.INTRO else "FEEDBACK"
-	stats.text = "%s   |   LEVEL %d/%d   |   SCORE %d   |   BEST LEVEL %d\nCHANCES %d/%d   |   STEPS %d/%d" % [status, level, LEVELS, score, highest, attempts_left, MAX_ATTEMPTS, cursor, sequence.size()]
-	stats.modulate = RED if phase == Phase.LOST or phase == Phase.RETRY else GREEN if phase == Phase.WON else SILVER
+	var status := "READY"
+	var status_color := SILVER
+
+	match phase:
+		Phase.INTRO:
+			status = "READY TO BEGIN"
+			status_color = GREEN
+
+		Phase.WATCH:
+			status = "WATCH THE SEQUENCE"
+			status_color = Color("#ffd580")
+
+		Phase.INPUT:
+			status = "YOUR TURN"
+			status_color = GREEN
+
+		Phase.FEEDBACK:
+			status = "CHECKING ANSWER"
+
+		Phase.RETRY:
+			status = "TRY AGAIN"
+			status_color = RED
+
+		Phase.LOST:
+			status = "TRIAL FAILED"
+			status_color = RED
+
+		Phase.WON:
+			status = "VICTORY"
+			status_color = GREEN
+
+	stats.text = (
+		"%s\n" % status +
+		"Level: %d/%d    Score: %d    Chances: %d/%d\n" %
+		[level, LEVELS, score, attempts_left, MAX_ATTEMPTS] +
+		"Steps: %d/%d    Best Level: %d" %
+		[cursor, sequence.size(), highest]
+	)
+
+	stats.modulate = status_color
+
 	progress.max_value = maxi(1, sequence.size())
 	progress.value = cursor
 
@@ -441,66 +491,174 @@ func _action_pressed() -> void:
 		Phase.RETRY: _retry()
 		Phase.LOST, Phase.WON: _new_attempt()
 
+# =====================================================
+# CLEAR GAMEPLAY INSTRUCTIONS
+# =====================================================
+
 func _build_ui() -> void:
 	overlay = CanvasLayer.new()
 	overlay.layer = 20
 	add_child(overlay)
+
 	var root := Control.new()
 	overlay.add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	root.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	var panel := PanelContainer.new()
 	root.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+
+	panel.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_WIDE
+	)
+
 	panel.offset_left = 180
 	panel.offset_right = -180
-	panel.offset_top = -250
-	panel.offset_bottom = -22
+	panel.offset_top = -18
+	panel.offset_bottom = -18
+
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
 	var style := StyleBoxFlat.new()
+
 	style.bg_color = Color(0.025, 0.065, 0.045, 0.96)
 	style.border_color = Color(0.55, 0.72, 0.65)
+
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(10)
-	style.content_margin_left = 22
-	style.content_margin_right = 22
-	style.content_margin_top = 13
-	style.content_margin_bottom = 13
+
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+
 	panel.add_theme_stylebox_override("panel", style)
+
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+
+	box.add_theme_constant_override("separation", 6)
+
 	panel.add_child(box)
+
+	# Original title
+
 	var title := Label.new()
+
 	title.text = "PROFESSOR SNAPE  •  THE MEMORY TRIAL"
+
 	title.add_theme_color_override("font_color", GREEN)
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 22)
+
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
 	box.add_child(title)
+
+	# Clear gameplay statistics
+
 	stats = Label.new()
-	stats.add_theme_font_size_override("font_size", 18)
+
+	stats.add_theme_font_size_override("font_size", 17)
+	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
 	box.add_child(stats)
+
+	# Original progress bar
+
 	progress = ProgressBar.new()
-	progress.custom_minimum_size.y = 9
+
+	progress.custom_minimum_size.y = 8
 	progress.show_percentage = false
+
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = GREEN
+
 	progress.add_theme_stylebox_override("fill", fill)
+
 	box.add_child(progress)
+
+	# Clear professor dialogue
+
 	dialogue = Label.new()
+
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue.add_theme_font_size_override("font_size", 21)
-	dialogue.custom_minimum_size.y = 55
+
+	dialogue.add_theme_font_size_override("font_size", 18)
+
+	dialogue.add_theme_color_override(
+		"font_color", Color("#f0f5f1")
+	)
+
 	box.add_child(dialogue)
+
+	# Small keyboard control guide
+
+	var keys := RichTextLabel.new()
+
+	keys.bbcode_enabled = true
+	keys.fit_content = true
+	keys.scroll_active = false
+
+	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	keys.add_theme_font_size_override(
+		"normal_font_size", 16
+	)
+
+	keys.text = (
+		"[color=#ff9292][b][1] LEFT[/b][/color]" +
+		"       " +
+		"[color=#92b5ff][b][2] TOP[/b][/color]" +
+		"       " +
+		"[color=#91efac][b][3] RIGHT[/b][/color]"
+	)
+
+	box.add_child(keys)
+
+	# Original gameplay buttons
+
 	var controls := HBoxContainer.new()
+
+	controls.add_theme_constant_override(
+		"separation", 10
+	)
+
 	box.add_child(controls)
+
 	action = Button.new()
+
 	action.focus_mode = Control.FOCUS_NONE
+
+	action.custom_minimum_size = Vector2(150, 34)
+
+	action.add_theme_font_size_override(
+		"font_size", 16
+	)
+
 	action.pressed.connect(_action_pressed)
+
 	controls.add_child(action)
+
 	var close := Button.new()
+
 	close.text = "Leave [Esc]"
 	close.focus_mode = Control.FOCUS_NONE
+
+	close.custom_minimum_size = Vector2(120, 34)
+
+	close.add_theme_font_size_override(
+		"font_size", 16
+	)
+
 	close.pressed.connect(_close)
+
 	controls.add_child(close)
+
 	overlay.hide()
+
 # =====================================================
 # SLYTHERIN CHAMBER DECORATIONS
 # =====================================================

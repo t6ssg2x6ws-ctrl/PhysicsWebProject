@@ -1,6 +1,7 @@
 extends "res://scripts/mission_station.gd"
 
 signal trial_completed(result: Dictionary)
+signal voltage_clues_changed(clues: Array[String])
 
 enum TrialState { READY, PLAYING, COMPLETED }
 
@@ -84,15 +85,10 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.start_requested.connect(_start_attempt)
 	_hud.back_requested.connect(_close_trial)
+	_hud.retry_requested.connect(_retry_attempt)
 	_hud.continue_requested.connect(_accept_result)
 	_prepare_attempt()
 	_hud.hide()
-
-
-func get_prompt() -> String:
-	if trial_state == TrialState.COMPLETED:
-		return "[E] View Trial Record"
-	return super.get_prompt()
 
 
 func interact(player: Node3D) -> void:
@@ -105,11 +101,9 @@ func interact(player: Node3D) -> void:
 	_previous_camera = get_viewport().get_camera_3d()
 	booth_camera.make_current()
 	GameManager.set_wand_trial_open(true)
+	_prepare_attempt()
 	_hud.show()
-	if trial_state == TrialState.COMPLETED:
-		_hud.show_completion(_result, true)
-		return
-	_hud.show_instructions()
+	_hud.focus_start()
 	GameManager.mission_station_interacted.emit(station_id, step_number, station_title)
 
 
@@ -131,9 +125,13 @@ func get_voltage_clues() -> Array[String]:
 func _roll_voltage_targets() -> void:
 	var chosen: Array[int] = []
 	var next_targets: Array[float] = []
+	var retry_spacing := maxi(TARGET_SPACING_TENTHS, floori(tolerance_volts * 10.0) + 1)
 	for i in range(WAND_COUNT):
+		var previous := roundi(_targets[i] * 10.0) if i < _targets.size() else -100
 		var candidates: Array[int] = []
 		for volts in range(MIN_TARGET_TENTHS, MAX_TARGET_TENTHS + 1):
+			if absi(volts - previous) < retry_spacing:
+				continue
 			var separated := true
 			for other in chosen:
 				if absi(volts - other) < TARGET_SPACING_TENTHS:
@@ -146,10 +144,11 @@ func _roll_voltage_targets() -> void:
 		next_targets.append(next / 10.0)
 	_targets = next_targets
 	_clues = TrialClues.build(_targets)
+	voltage_clues_changed.emit(get_voltage_clues())
 
 
 func _prepare_attempt() -> void:
-	if trial_state != TrialState.READY:
+	if trial_state == TrialState.PLAYING:
 		return
 	trial_state = TrialState.READY
 	console_downlight.hide()
@@ -212,7 +211,6 @@ func _finish_attempt() -> void:
 	console_downlight.hide()
 	_dragging = false
 	_result = TrialScore.calculate(elapsed, fast_time, slow_time)
-	GameManager.record_wand_trial_result(_result)
 	_hud.set_elapsed(elapsed)
 	_hud.show_completion(_result)
 	_burst.restart()
@@ -228,7 +226,20 @@ func _accept_result() -> void:
 		return
 	var accepted := _result.duplicate()
 	_close_trial()
+	_roll_voltage_targets()
 	GameManager.accept_wand_trial_result(accepted)
+
+
+func _retry_attempt() -> void:
+	if not _open or trial_state != TrialState.COMPLETED or get_tree().paused:
+		return
+	_close_trial()
+	_roll_voltage_targets()
+	_prepare_attempt()
+	_hud.hide()
+	GameManager.notification_requested.emit(
+		"New Voltage Clues", "Check the three voltage cores before returning to the console.", GOLD
+	)
 
 
 func _close_trial() -> void:

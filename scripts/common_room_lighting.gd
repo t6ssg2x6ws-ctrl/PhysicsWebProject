@@ -33,6 +33,7 @@ func _ready() -> void:
 		plaque.font_size = 34
 		plaque.outline_size = 7
 	trial.trial_completed.connect(_reveal_room)
+	trial.voltage_clues_changed.connect(_update_voltage_clues)
 	GameManager.wand_trial_visibility_changed.connect(_set_clues_visible_in_room)
 	_update_voltage_clues(trial.get_voltage_clues())
 
