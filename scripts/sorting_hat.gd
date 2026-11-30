@@ -27,6 +27,11 @@ const HOUSE_MOTTO := [
 	"Loyalty and dedication"
 ]
 
+# The hat speaks assets/audio/hat_<house>.mp3 (or .ogg/.wav) for the house it picks.
+const VOICE_PITCH := 0.9  # below 1.0 = deeper and slower
+const FALLBACK_PAUSE := 1.2  # used only if a house has no audio file
+
+var _voice_player: AudioStreamPlayer
 var _house_decor: Node3D
 var _house_particles: CPUParticles3D
 var _house_tween: Tween
@@ -44,6 +49,9 @@ var _assigned_house := -1
 
 func _ready() -> void:
 	_accept_button.pressed.connect(_accept_house)
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.pitch_scale = VOICE_PITCH
+	add_child(_voice_player)
 
 
 func get_prompt() -> String:
@@ -58,14 +66,23 @@ func interact(_player: Node3D) -> void:
 	GameManager.sorting_open = true
 	GameManager.is_modal_open = true
 	_pause_line.show()
+	# Pick the house first so the matching clip can play, but keep the result hidden.
+	_assigned_house = randi_range(0, HOUSE_NAMES.size() - 1)
 	_hat.set_speaking(true)
-	await get_tree().create_timer(1.2, false).timeout
-	if not GameManager.sorting_open:
-		return
+	var voice := _load_voice(_assigned_house)
+	if voice != null:
+		_voice_player.stream = voice
+		_voice_player.play()
+		await _voice_player.finished
+	else:
+		await get_tree().create_timer(FALLBACK_PAUSE, false).timeout
 
 	_pause_line.hide()
 	_hat.set_speaking(false)
-	_assigned_house = randi_range(0, HOUSE_NAMES.size() - 1)
+	if not GameManager.sorting_open:
+		return
+
+	# The audio has ended: only now reveal the house.
 	var banner_light := _banner_lights.get_node(HOUSE_NAMES[_assigned_house]) as OmniLight3D
 	banner_light.show()
 
@@ -75,6 +92,15 @@ func interact(_player: Node3D) -> void:
 	_popup.show()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_accept_button.grab_focus()
+
+
+func _load_voice(house: int) -> AudioStream:
+	var base := "res://assets/audio/hat_%s" % String(HOUSE_NAMES[house]).to_lower()
+	for ext in ["mp3", "ogg", "wav"]:
+		var path := "%s.%s" % [base, ext]
+		if ResourceLoader.exists(path):
+			return load(path) as AudioStream
+	return null
 
 
 func _accept_house() -> void:
