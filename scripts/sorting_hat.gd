@@ -24,6 +24,11 @@ func _ready() -> void:
 	add_child(_voice_player)
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(MusicManager):
+		MusicManager.set_ducked(false)
+
+
 func get_prompt() -> String:
 	if not GameManager.sorting_unlocked:
 		return "[LOCKED] Complete the four trials."
@@ -45,8 +50,10 @@ func interact(_player: Node3D) -> void:
 	var voice := _load_voice(_assigned_house)
 	if voice != null:
 		_voice_player.stream = voice
+		MusicManager.set_ducked(true)
 		_voice_player.play()
 		await _voice_player.finished
+		MusicManager.set_ducked(false)
 	else:
 		await get_tree().create_timer(FALLBACK_PAUSE, false).timeout
 
