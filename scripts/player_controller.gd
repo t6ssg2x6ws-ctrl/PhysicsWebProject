@@ -112,7 +112,8 @@ func _update_head_bob_and_shake(delta: float) -> void:
 		if horiz_speed > 0.8 and step_phase != _last_step_phase:
 			_last_step_phase = step_phase
 			var sprinting := horiz_speed > walk_speed + 0.6
-			SoundFX.play_ui(self, &"step", -14.0 if sprinting else -17.5, randf_range(0.90, 1.12))
+			var step_key: StringName = [&"step", &"step2", &"step3"].pick_random()
+			SoundFX.play_ui(self, step_key, -17.0 if sprinting else -21.0, randf_range(0.92, 1.10))
 	else:
 		bob_time = 0.0
 		_last_step_phase = 0
