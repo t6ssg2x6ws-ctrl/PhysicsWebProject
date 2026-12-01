@@ -9,6 +9,11 @@ const SAMPLE_RATE := 22050
 const POOL_2D_SIZE := 6
 const POOL_3D_SIZE := 8
 const POOL_META_KEY := &"_sound_fx_pool"
+## Recorded clip used for every door opening (Serpent Gate, chamber doors, sorting doors).
+## Falls back to the synthesized creak below if the file is missing.
+const DOOR_OPEN_PATH := "res://assets/audio/door_open.mp3"
+## Extra loudness for recorded clips that are mastered quieter than the synthesized effects.
+const KEY_GAIN_DB := {&"door_open": 5.0}
 
 static var _cache: Dictionary = {}
 
@@ -28,7 +33,7 @@ static func play_ui(caller: Node, key: StringName, volume_db: float = -6.0, pitc
 	if player == null:
 		return
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + float(KEY_GAIN_DB.get(key, 0.0))
 	player.pitch_scale = maxf(0.25, pitch_scale)
 	player.play()
 
@@ -58,7 +63,7 @@ static func play_3d(
 	player.max_distance = max_distance
 	player.unit_size = clampf(max_distance * 0.25, 1.5, 5.0)
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + float(KEY_GAIN_DB.get(key, 0.0))
 	player.pitch_scale = maxf(0.25, pitch_scale)
 	player.play()
 
@@ -79,19 +84,23 @@ static func _ensure_pool(tree: SceneTree) -> _SoundFXPool:
 	return pool
 
 
-static func _get_stream(key: StringName) -> AudioStreamWAV:
+static func _get_stream(key: StringName) -> AudioStream:
 	if _cache.has(key):
-		return _cache[key] as AudioStreamWAV
+		return _cache[key] as AudioStream
 	var stream := _build_stream(key)
 	if stream != null:
 		_cache[key] = stream
 	return stream
 
 
-static func _build_stream(key: StringName) -> AudioStreamWAV:
+static func _build_stream(key: StringName) -> AudioStream:
 	match key:
 		&"step":
-			return _render_noise_thud(0.085, 115.0, 58.0, 0.26, 0.30, 12)
+			return _render_footstep(0.13, 0.10, 11)
+		&"step2":
+			return _render_footstep(0.12, 0.12, 23)
+		&"step3":
+			return _render_footstep(0.14, 0.09, 37)
 		&"jump":
 			return _render_sweep(130.0, 220.0, 0.11, 0.22, 0.16)
 		&"land":
@@ -131,6 +140,9 @@ static func _build_stream(key: StringName) -> AudioStreamWAV:
 				[880.00, 0.07, 0.28, 0.26, true],
 			], 0.05)
 		&"door_open":
+			var recorded := _load_recorded(DOOR_OPEN_PATH)
+			if recorded != null:
+				return recorded
 			return _render_sweep(110.0, 72.0, 0.34, 0.30, 0.28)
 		&"door_close":
 			return _render_noise_thud(0.22, 125.0, 48.0, 0.42, 0.32, 36)
@@ -238,6 +250,32 @@ static func _build_stream(key: StringName) -> AudioStreamWAV:
 			], 0.04)
 		&"stamp_seal":
 			return _render_noise_thud(0.15, 165.0, 72.0, 0.34, 0.24, 52)
+	return null
+
+
+## Soft shoe-on-stone footfall: a muffled low-passed scuff plus a faint low thump.
+static func _render_footstep(dur: float, scuff: float, seed_val: int) -> AudioStreamWAV:
+	var count := maxi(1, int(SAMPLE_RATE * dur))
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var phase := 0.0
+	var lp := 0.0
+	for i in range(count):
+		var u := float(i) / float(count)
+		phase += TAU * lerpf(95.0, 55.0, u) / float(SAMPLE_RATE)
+		var thump := sin(phase) * minf(u * 60.0, 1.0) * pow(1.0 - u, 3.0)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.14)
+		var grit := lp * minf(u * 120.0, 1.0) * pow(1.0 - u, 5.0)
+		var sample := clampf((thump * 0.30 + grit * scuff * 3.0) * 0.5, -1.0, 1.0)
+		data.encode_s16(i * 2, int(sample * 32767.0))
+	return _wrap_wav(data)
+
+
+static func _load_recorded(path: String) -> AudioStream:
+	if ResourceLoader.exists(path):
+		return load(path) as AudioStream
 	return null
 
 
