@@ -1,0 +1,482 @@
+[gd_scene load_steps=47 format=3]
+
+[ext_resource type="Script" path="res://scripts/steady_hand_station.gd" id="1_station"]
+[ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="2_oak"]
+[ext_resource type="Material" path="res://assets/materials/mat_copper.tres" id="3_copper"]
+[ext_resource type="Material" path="res://assets/materials/mat_ravenclaw.tres" id="4_raven"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="5_slate"]
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="6_brass"]
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="7_font"]
+[ext_resource type="Material" path="res://assets/materials/mat_obsidian.tres" id="8_obs"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.74, 1.55, 0.92)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(1.74, 0.08, 0.92)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim_fb"]
+size = Vector3(1.78, 0.032, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim_lr"]
+size = Vector3(0.03, 0.032, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron_fb"]
+size = Vector3(1.48, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron_lr"]
+size = Vector3(0.06, 0.14, 0.70)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leg"]
+top_radius = 0.052
+bottom_radius = 0.038
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_foot"]
+top_radius = 0.044
+bottom_radius = 0.05
+height = 0.08
+
+[sub_resource type="BoxMesh" id="BoxMesh_stretcher"]
+size = Vector3(1.46, 0.06, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runner"]
+size = Vector3(1.5, 0.02, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runner_trim"]
+size = Vector3(1.52, 0.024, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slate_base"]
+size = Vector3(1.22, 0.05, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slate_trim_fb"]
+size = Vector3(1.26, 0.058, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slate_trim_lr"]
+size = Vector3(0.028, 0.058, 0.58)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post_plinth"]
+top_radius = 0.058
+bottom_radius = 0.072
+height = 0.036
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_insulator"]
+top_radius = 0.042
+bottom_radius = 0.046
+height = 0.026
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+top_radius = 0.022
+bottom_radius = 0.032
+height = 0.26
+
+[sub_resource type="TorusMesh" id="TorusMesh_post_halo"]
+inner_radius = 0.042
+outer_radius = 0.056
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_start_halo"]
+albedo_color = Color(0.95, 0.76, 0.28, 1)
+emission_enabled = true
+emission = Color(1, 0.78, 0.28, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_end_halo"]
+albedo_color = Color(0.32, 0.68, 1, 1)
+emission_enabled = true
+emission = Color(0.32, 0.68, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_seg1"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.36
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_seg2"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_seg3"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.42
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_seg4"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.37
+
+[sub_resource type="SphereMesh" id="SphereMesh_joint"]
+radius = 0.022
+height = 0.044
+
+[sub_resource type="TorusMesh" id="TorusMesh_probe_ring"]
+inner_radius = 0.048
+outer_radius = 0.068
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_probe_handle"]
+top_radius = 0.012
+bottom_radius = 0.018
+height = 0.22
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_orb_socket"]
+top_radius = 0.048
+bottom_radius = 0.058
+height = 0.036
+
+[sub_resource type="SphereMesh" id="SphereMesh_error_led"]
+radius = 0.042
+height = 0.084
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ruby_led"]
+albedo_color = Color(0.96, 0.16, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.2, 0.22, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bell"]
+top_radius = 0.036
+bottom_radius = 0.068
+height = 0.08
+
+[sub_resource type="TorusMesh" id="TorusMesh_bell_rim"]
+inner_radius = 0.058
+outer_radius = 0.072
+
+[sub_resource type="BoxMesh" id="BoxMesh_bell_yoke"]
+size = Vector3(0.14, 0.018, 0.024)
+
+[sub_resource type="SphereMesh" id="SphereMesh_bell_clapper"]
+radius = 0.016
+height = 0.032
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque"]
+size = Vector3(1.28, 0.16, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque_frame"]
+size = Vector3(1.34, 0.2, 0.032)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_scroll"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_parchment"]
+albedo_color = Color(0.89, 0.81, 0.64, 1)
+roughness = 0.82
+
+[node name="StationFlitwickMaze" type="Node3D"]
+script = ExtResource("1_station")
+step_number = 3
+station_id = "flitwick_maze"
+station_title = "Flitwick's Steady Hand Test"
+station_hint = "Guide the conductive wand ring along the enchanted wire without touching it."
+accent_color = Color(0.45, 0.72, 1, 1)
+
+[node name="InteractBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="TableTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="TrimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.855, 0.465)
+mesh = SubResource("BoxMesh_trim_fb")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="TrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.855, -0.465)
+mesh = SubResource("BoxMesh_trim_fb")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="TrimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.875, 0.855, 0)
+mesh = SubResource("BoxMesh_trim_lr")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="TrimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.875, 0.855, 0)
+mesh = SubResource("BoxMesh_trim_lr")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="ApronFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0.34)
+mesh = SubResource("BoxMesh_apron_fb")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -0.34)
+mesh = SubResource("BoxMesh_apron_fb")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.73, 0)
+mesh = SubResource("BoxMesh_apron_lr")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 0.73, 0)
+mesh = SubResource("BoxMesh_apron_lr")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="LegNW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.4, -0.34)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="FootNW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.04, -0.34)
+mesh = SubResource("CylinderMesh_foot")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="LegNE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 0.4, -0.34)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="FootNE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 0.04, -0.34)
+mesh = SubResource("CylinderMesh_foot")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="LegSW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.4, 0.34)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="FootSW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.04, 0.34)
+mesh = SubResource("CylinderMesh_foot")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="LegSE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 0.4, 0.34)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="FootSE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73, 0.04, 0.34)
+mesh = SubResource("CylinderMesh_foot")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Stretcher" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("BoxMesh_stretcher")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="HouseRunner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.885, 0)
+mesh = SubResource("BoxMesh_runner")
+surface_material_override/0 = ExtResource("4_raven")
+
+[node name="RunnerTrimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.887, 0.365)
+mesh = SubResource("BoxMesh_runner_trim")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="RunnerTrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.887, -0.365)
+mesh = SubResource("BoxMesh_runner_trim")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="MazeBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.915, -0.04)
+mesh = SubResource("BoxMesh_slate_base")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="SlateTrimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.918, 0.236)
+mesh = SubResource("BoxMesh_slate_trim_fb")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="SlateTrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.918, -0.316)
+mesh = SubResource("BoxMesh_slate_trim_fb")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="SlateTrimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.616, 0.918, -0.04)
+mesh = SubResource("BoxMesh_slate_trim_lr")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="SlateTrimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.616, 0.918, -0.04)
+mesh = SubResource("BoxMesh_slate_trim_lr")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="PostStartPlinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 0.955, -0.05)
+mesh = SubResource("CylinderMesh_post_plinth")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="PostStartInsulator" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 1.01, -0.05)
+mesh = SubResource("CylinderMesh_insulator")
+surface_material_override/0 = ExtResource("8_obs")
+
+[node name="PostStart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 1.06, -0.05)
+mesh = SubResource("CylinderMesh_post")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="StartHalo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 1.185, -0.05)
+mesh = SubResource("TorusMesh_post_halo")
+surface_material_override/0 = SubResource("StandardMaterial3D_start_halo")
+
+[node name="PostEndPlinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0.955, -0.05)
+mesh = SubResource("CylinderMesh_post_plinth")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="PostEndInsulator" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.01, -0.05)
+mesh = SubResource("CylinderMesh_insulator")
+surface_material_override/0 = ExtResource("8_obs")
+
+[node name="PostEnd" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.06, -0.05)
+mesh = SubResource("CylinderMesh_post")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="EndHalo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.185, -0.05)
+mesh = SubResource("TorusMesh_post_halo")
+surface_material_override/0 = SubResource("StandardMaterial3D_end_halo")
+
+[node name="WireSeg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.786, 0.618, 0, -0.618, 0.786, 0, 0, 0, 1, -0.35, 1.32, -0.05)
+mesh = SubResource("CylinderMesh_seg1")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="WireSeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, -0.6, 0, 0.6, 0.8, 0, 0, 0, 1, -0.12, 1.3, -0.05)
+mesh = SubResource("CylinderMesh_seg2")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="WireSeg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.817, 0.577, 0, -0.577, 0.817, 0, 0, 0, 1, 0.12, 1.31, -0.05)
+mesh = SubResource("CylinderMesh_seg3")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="WireSeg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.806, -0.591, 0, 0.591, 0.806, 0, 0, 0, 1, 0.35, 1.33, -0.05)
+mesh = SubResource("CylinderMesh_seg4")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="Joint1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 1.18, -0.05)
+mesh = SubResource("SphereMesh_joint")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Joint2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.46, -0.05)
+mesh = SubResource("SphereMesh_joint")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Joint3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, -0.05)
+mesh = SubResource("SphereMesh_joint")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Joint4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.48, -0.05)
+mesh = SubResource("SphereMesh_joint")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Joint5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.18, -0.05)
+mesh = SubResource("SphereMesh_joint")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="ProbeRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.35, 1.32, -0.05)
+mesh = SubResource("TorusMesh_probe_ring")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="ProbeHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, -0.916, 0, 0.916, 0.4, -0.35, 1.24, 0.08)
+mesh = SubResource("CylinderMesh_probe_handle")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ErrorSocket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.954, 0.14)
+mesh = SubResource("CylinderMesh_orb_socket")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="ErrorOrb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.99, 0.14)
+mesh = SubResource("SphereMesh_error_led")
+surface_material_override/0 = SubResource("StandardMaterial3D_ruby_led")
+
+[node name="BuzzerBell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 1.005, 0.14)
+mesh = SubResource("CylinderMesh_bell")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Rim" type="MeshInstance3D" parent="BuzzerBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.036, 0)
+mesh = SubResource("TorusMesh_bell_rim")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="Clapper" type="MeshInstance3D" parent="BuzzerBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -0.015, 0)
+mesh = SubResource("SphereMesh_bell_clapper")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="Yoke" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 1.05, 0.14)
+mesh = SubResource("BoxMesh_bell_yoke")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ScrollProp" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951, -0.309, 0, 0, 0, -1, 0.309, 0.951, 0, 0.72, 0.905, 0.22)
+mesh = SubResource("CylinderMesh_scroll")
+surface_material_override/0 = SubResource("StandardMaterial3D_parchment")
+
+[node name="PlaqueFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.442)
+mesh = SubResource("BoxMesh_plaque_frame")
+surface_material_override/0 = ExtResource("6_brass")
+
+[node name="FrontPlaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.45)
+mesh = SubResource("BoxMesh_plaque")
+surface_material_override/0 = ExtResource("3_copper")
+
+[node name="TitleLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.482)
+text = "FLITWICK'S STEADY HAND"
+font = ExtResource("7_font")
+font_size = 20
+outline_size = 4
+modulate = Color(0.12, 0.08, 0.04, 1)
+
+[node name="StartTag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, -0.46, 0.946, 0.06)
+text = "START"
+font = ExtResource("7_font")
+font_size = 18
+pixel_size = 0.0018
+outline_size = 4
+modulate = Color(0.96, 0.84, 0.44, 1)
+
+[node name="GoalTag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0.46, 0.946, 0.06)
+text = "GOAL"
+font = ExtResource("7_font")
+font_size = 18
+pixel_size = 0.0018
+outline_size = 4
+modulate = Color(0.54, 0.82, 1, 1)
+
+[node name="AccentLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.15)
+light_color = Color(0.45, 0.7, 1, 1)
+light_energy = 1.25
+omni_range = 4.2

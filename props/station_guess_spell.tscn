@@ -1,0 +1,1190 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/keypad_guess.gd" id="1_keypad"]
+[ext_resource type="Script" path="res://scripts/keypad_ornaments.gd" id="2_ornaments"]
+[ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="3_oak"]
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="4_brass"]
+[ext_resource type="Material" path="res://assets/materials/mat_hufflepuff.tres" id="5_huff"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="6_slate"]
+[ext_resource type="Material" path="res://assets/materials/mat_parchment.tres" id="7_parch"]
+
+; ── old-quill / Tom Riddle system font ───────────────────────────────────────
+[sub_resource type="SystemFont" id="SystemFont_riddle"]
+font_names = PackedStringArray("Palatino Linotype", "Palatino", "Book Antiqua", "IM Fell English", "Georgia", "serif")
+font_style = 1
+
+; ── collision ────────────────────────────────────────────────────────────────
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.8, 1.9, 1.0)
+
+; ── desk geometry ────────────────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(1.74, 0.07, 0.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+size = Vector3(0.08, 0.84, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runner"]
+size = Vector3(1.74, 0.012, 0.52)
+
+; ── large antique brass body ─────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_console"]
+size = Vector3(1.40, 0.12, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_console_trim"]
+size = Vector3(1.44, 0.02, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_faceplate"]
+size = Vector3(1.34, 0.02, 0.66)
+
+[sub_resource type="BoxMesh" id="BoxMesh_face_rim_h"]
+size = Vector3(1.34, 0.010, 0.020)
+
+[sub_resource type="BoxMesh" id="BoxMesh_face_rim_v"]
+size = Vector3(0.020, 0.010, 0.66)
+
+[sub_resource type="BoxMesh" id="BoxMesh_face_inlay_h"]
+size = Vector3(1.24, 0.004, 0.008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_face_inlay_v"]
+size = Vector3(0.008, 0.004, 0.60)
+
+; ── arched display geometry ──────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_oled_bezel"]
+size = Vector3(0.56, 0.06, 0.60)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bez_rim_h"]
+size = Vector3(0.56, 0.012, 0.016)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bez_rim_v"]
+size = Vector3(0.016, 0.012, 0.60)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bez_inlay_h"]
+size = Vector3(0.50, 0.004, 0.008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bez_inlay_v"]
+size = Vector3(0.008, 0.004, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oled_frame_rect"]
+size = Vector3(0.42, 0.012, 0.32)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_oled_frame_arch"]
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.012
+radial_segments = 48
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_oled_recess_rect"]
+size = Vector3(0.38, 0.006, 0.30)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_oled_recess_arch"]
+top_radius = 0.19
+bottom_radius = 0.19
+height = 0.006
+radial_segments = 48
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_oled_screen_rect"]
+size = Vector3(0.36, 0.008, 0.28)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_oled_screen_arch"]
+top_radius = 0.175
+bottom_radius = 0.175
+height = 0.008
+radial_segments = 48
+rings = 2
+
+; ── keypad geometry ──────────────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_keypad_pad"]
+size = Vector3(0.60, 0.045, 0.64)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_rim_h"]
+size = Vector3(0.60, 0.012, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_rim_v"]
+size = Vector3(0.018, 0.012, 0.64)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_inlay_h"]
+size = Vector3(0.54, 0.004, 0.010)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_inlay_v"]
+size = Vector3(0.010, 0.004, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_field"]
+size = Vector3(0.54, 0.004, 0.58)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_key"]
+top_radius = 0.040
+bottom_radius = 0.047
+height = 0.030
+radial_segments = 40
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_key_face"]
+top_radius = 0.030
+bottom_radius = 0.032
+height = 0.003
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_key_bezel"]
+inner_radius = 0.047
+outer_radius = 0.058
+rings = 28
+ring_segments = 14
+
+[sub_resource type="TorusMesh" id="TorusMesh_key_groove"]
+inner_radius = 0.058
+outer_radius = 0.064
+rings = 28
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_key_highlight"]
+inner_radius = 0.039
+outer_radius = 0.0415
+rings = 28
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_screw"]
+top_radius = 0.012
+bottom_radius = 0.013
+height = 0.009
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_screw_slot"]
+size = Vector3(0.020, 0.002, 0.0025)
+
+; ── decorative desk geometry ─────────────────────────────────────────────────
+[sub_resource type="BoxMesh" id="BoxMesh_apron"]
+size = Vector3(1.40, 0.24, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stretcher"]
+size = Vector3(1.42, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_foot"]
+size = Vector3(0.12, 0.05, 0.78)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tome"]
+size = Vector3(0.24, 0.055, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tome_pages"]
+size = Vector3(0.225, 0.04, 0.305)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque"]
+size = Vector3(1.24, 0.16, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque_rim"]
+size = Vector3(1.29, 0.20, 0.025)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_inkwell"]
+top_radius = 0.028
+bottom_radius = 0.038
+height = 0.055
+
+[sub_resource type="BoxMesh" id="BoxMesh_quill"]
+size = Vector3(0.012, 0.18, 0.026)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_desk_candle_base"]
+top_radius = 0.042
+bottom_radius = 0.054
+height = 0.028
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_desk_candle_wax"]
+top_radius = 0.022
+bottom_radius = 0.024
+height = 0.12
+
+[sub_resource type="SphereMesh" id="SphereMesh_desk_flame"]
+radius = 0.014
+height = 0.036
+
+[sub_resource type="StandardMaterial3D" id="Mat_crimson_leather"]
+albedo_color = Color(0.36, 0.08, 0.09, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Mat_ivory_wax"]
+albedo_color = Color(0.92, 0.87, 0.76, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_candle_flame"]
+albedo_color = Color(1, 0.84, 0.44, 1)
+emission_enabled = true
+emission = Color(1, 0.65, 0.18, 1)
+emission_energy_multiplier = 4.2
+
+; ── antique metallic materials ───────────────────────────────────────────────
+[sub_resource type="StandardMaterial3D" id="Mat_body_brass"]
+albedo_color = Color(0.24, 0.17, 0.08, 1)
+metallic = 0.95
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Mat_antique_gold"]
+albedo_color = Color(0.55, 0.42, 0.20, 1)
+metallic = 1.0
+roughness = 0.48
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_aged_brass"]
+albedo_color = Color(0.38, 0.29, 0.14, 1)
+metallic = 1.0
+roughness = 0.55
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_polished_brass"]
+albedo_color = Color(0.68, 0.54, 0.28, 1)
+metallic = 1.0
+roughness = 0.34
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark_bronze"]
+albedo_color = Color(0.10, 0.065, 0.04, 1)
+metallic = 0.88
+roughness = 0.50
+
+[sub_resource type="StandardMaterial3D" id="Mat_key_body"]
+albedo_color = Color(0.18, 0.115, 0.06, 1)
+metallic = 0.90
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_key_face"]
+albedo_color = Color(0.13, 0.085, 0.045, 1)
+metallic = 0.85
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Mat_engraved_dark"]
+albedo_color = Color(0.035, 0.026, 0.018, 1)
+metallic = 0.35
+roughness = 0.70
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_field"]
+albedo_color = Color(0.075, 0.05, 0.03, 1)
+metallic = 0.85
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen_glass"]
+albedo_color = Color(0.022, 0.014, 0.008, 1)
+metallic = 0.0
+roughness = 0.52
+emission_enabled = true
+emission = Color(0.30, 0.15, 0.05, 1)
+emission_energy_multiplier = 0.40
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.20, 0.19, 0.17, 1)
+metallic = 1.0
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_black"]
+albedo_color = Color(0.02, 0.015, 0.01, 1)
+metallic = 0.20
+roughness = 0.80
+
+; ══════════════════════════════════════════════════════════════════════════════
+[node name="StationGuessSpell" type="Node3D"]
+script = ExtResource("1_keypad")
+
+; ── interaction collider ─────────────────────────────────────────────────────
+[node name="InteractBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_body")
+
+; ── desk furniture ────────────────────────────────────────────────────────────
+[node name="TableTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.41, 0)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="FootLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.025, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.41, 0)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="FootRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.025, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="ApronFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.37)
+mesh = SubResource("BoxMesh_apron")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="ApronBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, -0.37)
+mesh = SubResource("BoxMesh_apron")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="DeskStretcher" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("BoxMesh_stretcher")
+surface_material_override/0 = ExtResource("3_oak")
+
+[node name="HouseRunner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.885, 0)
+mesh = SubResource("BoxMesh_runner")
+surface_material_override/0 = ExtResource("5_huff")
+
+; ── console: large antique brass body tilted toward the player ───────────────
+[node name="ConsoleSlope" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.342, 0, 0.342, 0.94, 0.08, 0.96, 0)
+mesh = SubResource("BoxMesh_console")
+surface_material_override/0 = SubResource("Mat_body_brass")
+
+[node name="ConsoleTrim" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_console_trim")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Faceplate" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.061, 0)
+mesh = SubResource("BoxMesh_faceplate")
+surface_material_override/0 = SubResource("Mat_antique_gold")
+
+; ── thick raised rim around the whole faceplate ──────────────────────────────
+[node name="FaceRimN" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.074, -0.320)
+mesh = SubResource("BoxMesh_face_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="FaceRimS" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.074, 0.320)
+mesh = SubResource("BoxMesh_face_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="FaceRimW" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.660, 0.074, 0)
+mesh = SubResource("BoxMesh_face_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="FaceRimE" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.660, 0.074, 0)
+mesh = SubResource("BoxMesh_face_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+; ── recessed dark engraving lines inside the rim ─────────────────────────────
+[node name="FaceInlayN" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.078, -0.306)
+mesh = SubResource("BoxMesh_face_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="FaceInlayS" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.078, 0.306)
+mesh = SubResource("BoxMesh_face_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="FaceInlayW" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.642, 0.078, 0)
+mesh = SubResource("BoxMesh_face_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="FaceInlayE" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.642, 0.078, 0)
+mesh = SubResource("BoxMesh_face_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+; ── corner screws on the faceplate rim ───────────────────────────────────────
+[node name="FaceScrewNW" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.660, 0.081, -0.320)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/FaceScrewNW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="FaceScrewNE" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.660, 0.081, -0.320)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/FaceScrewNE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="FaceScrewSW" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.660, 0.081, 0.320)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/FaceScrewSW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="FaceScrewSE" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.660, 0.081, 0.320)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/FaceScrewSE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+; ── procedural floral relief, engraved channels and bead borders ─────────────
+[node name="Ornaments" type="Node3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0725, 0)
+script = ExtResource("2_ornaments")
+gold_material = SubResource("Mat_antique_gold")
+groove_material = SubResource("Mat_engraved_dark")
+
+; ── OLED screen on the LEFT side of the body ─────────────────────────────────
+; NOTE: OledBezel/OledText path is used by keypad_guess.gd — do not rename.
+[node name="OledBezel" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.10, 0)
+mesh = SubResource("BoxMesh_oled_bezel")
+surface_material_override/0 = SubResource("Mat_antique_gold")
+
+[node name="BezelRimN" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, -0.292)
+mesh = SubResource("BoxMesh_bez_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="BezelRimS" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, 0.292)
+mesh = SubResource("BoxMesh_bez_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="BezelRimW" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.272, 0.033, 0)
+mesh = SubResource("BoxMesh_bez_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="BezelRimE" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.272, 0.033, 0)
+mesh = SubResource("BoxMesh_bez_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="BezelInlayN" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.272)
+mesh = SubResource("BoxMesh_bez_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="BezelInlayS" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, 0.272)
+mesh = SubResource("BoxMesh_bez_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="BezelInlayW" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.252, 0.037, 0)
+mesh = SubResource("BoxMesh_bez_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="BezelInlayE" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.252, 0.037, 0)
+mesh = SubResource("BoxMesh_bez_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+; screws in the four bezel corners
+[node name="BezelScrewNW" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.258, 0.041, -0.278)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/OledBezel/BezelScrewNW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="BezelScrewNE" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.258, 0.041, -0.278)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/OledBezel/BezelScrewNE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="BezelScrewSW" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.258, 0.041, 0.278)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/OledBezel/BezelScrewSW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="BezelScrewSE" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.258, 0.041, 0.278)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/OledBezel/BezelScrewSE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+; ── arched gold frame and dark recessed glass ────────────────────────────────
+[node name="ScreenFrameRect" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0305, 0.10)
+mesh = SubResource("BoxMesh_oled_frame_rect")
+surface_material_override/0 = SubResource("Mat_antique_gold")
+
+[node name="ScreenFrameArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0295, -0.06)
+mesh = SubResource("CylinderMesh_oled_frame_arch")
+surface_material_override/0 = SubResource("Mat_antique_gold")
+
+[node name="ScreenRecessRect" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, 0.095)
+mesh = SubResource("BoxMesh_oled_recess_rect")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="ScreenRecessArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, -0.055)
+mesh = SubResource("CylinderMesh_oled_recess_arch")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="OledScreen" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, 0.09)
+mesh = SubResource("BoxMesh_oled_screen_rect")
+surface_material_override/0 = SubResource("Mat_screen_glass")
+
+[node name="OledScreenArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.05)
+mesh = SubResource("CylinderMesh_oled_screen_arch")
+surface_material_override/0 = SubResource("Mat_screen_glass")
+
+; The script updates this Label3D text at runtime with the typed digits and clues.
+[node name="OledText" type="Label3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.044, 0.025)
+text = "TOM RIDDLE'S CIPHER
+RANGE: 0–100  ·  INPUT: _
+○  ○  ○  ○  ○
+ENTER A NUMBER"
+font = SubResource("SystemFont_riddle")
+font_size = 24
+pixel_size = 0.0008
+line_spacing = 4.0
+outline_size = 3
+outline_modulate = Color(0.12, 0.06, 0.02, 1)
+modulate = Color(1.22, 0.90, 0.46, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+width = 370.0
+
+[node name="OledLight" type="OmniLight3D" parent="ConsoleSlope/OledBezel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.02)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 0.28
+omni_range = 0.75
+omni_attenuation = 1.6
+
+; ── mechanism body on the RIGHT side of the console ─────────────────────────
+; NOTE: the K_* node names are used by keypad_guess.gd — do not rename.
+[node name="KeypadPad" type="MeshInstance3D" parent="ConsoleSlope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.085, 0)
+mesh = SubResource("BoxMesh_keypad_pad")
+surface_material_override/0 = SubResource("Mat_dark_bronze")
+
+[node name="PadRimN" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, -0.311)
+mesh = SubResource("BoxMesh_pad_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="PadRimS" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0.311)
+mesh = SubResource("BoxMesh_pad_rim_h")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="PadRimW" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.291, 0.026, 0)
+mesh = SubResource("BoxMesh_pad_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="PadRimE" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.291, 0.026, 0)
+mesh = SubResource("BoxMesh_pad_rim_v")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="PadInlayN" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.030, -0.292)
+mesh = SubResource("BoxMesh_pad_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="PadInlayS" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.030, 0.292)
+mesh = SubResource("BoxMesh_pad_inlay_h")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="PadInlayW" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.272, 0.030, 0)
+mesh = SubResource("BoxMesh_pad_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="PadInlayE" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.272, 0.030, 0)
+mesh = SubResource("BoxMesh_pad_inlay_v")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+; inset field the keys are seated into
+[node name="PadField" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.024, 0)
+mesh = SubResource("BoxMesh_pad_field")
+surface_material_override/0 = SubResource("Mat_pad_field")
+
+; corner screws
+[node name="PadScrewNW" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.033, -0.295)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/PadScrewNW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="PadScrewNE" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.033, -0.295)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/PadScrewNE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="PadScrewSW" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.033, 0.295)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/PadScrewSW"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+[node name="PadScrewSE" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.033, 0.295)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Slot" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/PadScrewSE"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0.0045, 0)
+mesh = SubResource("BoxMesh_screw_slot")
+surface_material_override/0 = SubResource("Mat_black")
+
+; ══════════════════════════════════════════════════════════════════════════════
+; 12 large mechanical keys ── a ring of aged-brass bezels with dark engraved
+; grooves, polished highlight rims and recessed faces.
+; ══════════════════════════════════════════════════════════════════════════════
+[node name="K_1" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.035, -0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "1"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_2" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "2"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_3" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.035, -0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_3"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "3"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_4" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.035, -0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_4"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "4"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_5" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_5"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "5"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_6" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.035, -0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_6"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "6"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_7" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.035, 0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_7"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "7"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_8" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_8"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "8"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_9" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.035, 0.07)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_9"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "9"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+; bottom row: CLEAR   0   ENTER
+[node name="K_Star" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.035, 0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Star"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Star"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Star"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Star"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_Star"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "CLEAR"
+font = SubResource("SystemFont_riddle")
+font_size = 20
+pixel_size = 0.001
+outline_size = 3
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_0" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_0"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "0"
+font = SubResource("SystemFont_riddle")
+font_size = 40
+pixel_size = 0.001
+outline_size = 4
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+[node name="K_Hash" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.035, 0.21)
+mesh = SubResource("CylinderMesh_key")
+surface_material_override/0 = SubResource("Mat_key_body")
+
+[node name="Bezel" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Hash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0125, 0)
+mesh = SubResource("TorusMesh_key_bezel")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Groove" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Hash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("TorusMesh_key_groove")
+surface_material_override/0 = SubResource("Mat_engraved_dark")
+
+[node name="Highlight" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Hash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0145, 0)
+mesh = SubResource("TorusMesh_key_highlight")
+surface_material_override/0 = SubResource("Mat_polished_brass")
+
+[node name="Face" type="MeshInstance3D" parent="ConsoleSlope/KeypadPad/K_Hash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0165, 0)
+mesh = SubResource("CylinderMesh_key_face")
+surface_material_override/0 = SubResource("Mat_key_face")
+
+[node name="Label" type="Label3D" parent="ConsoleSlope/KeypadPad/K_Hash"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.020, 0)
+text = "ENTER"
+font = SubResource("SystemFont_riddle")
+font_size = 20
+pixel_size = 0.001
+outline_size = 3
+outline_modulate = Color(0.12, 0.05, 0.01, 1)
+modulate = Color(1.03, 0.90, 0.62, 1)
+
+; ── decorative books & scholar cluster ───────────────────────────────────────
+[node name="TomeBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.71, 0.904, -0.18)
+mesh = SubResource("BoxMesh_tome")
+surface_material_override/0 = ExtResource("6_slate")
+
+[node name="TomePages1" type="MeshInstance3D" parent="TomeBottom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0.006)
+mesh = SubResource("BoxMesh_tome_pages")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="TomeTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0, -0.342, 0, 1, 0, 0.342, 0, 0.94, -0.70, 0.958, -0.19)
+mesh = SubResource("BoxMesh_tome")
+surface_material_override/0 = SubResource("Mat_crimson_leather")
+
+[node name="TomePages2" type="MeshInstance3D" parent="TomeTop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0.006)
+mesh = SubResource("BoxMesh_tome_pages")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="Inkwell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.69, 0.916, 0.14)
+mesh = SubResource("CylinderMesh_inkwell")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="Quill" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94189, -0.28543, 0.17715, 0.32064, 0.92115, -0.22064, -0.10020, 0.26461, 0.95913, -0.67, 0.99, 0.15)
+mesh = SubResource("BoxMesh_quill")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="DeskCandleBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.904, 0.29)
+mesh = SubResource("CylinderMesh_desk_candle_base")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="DeskCandleWax" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 0.976, 0.29)
+mesh = SubResource("CylinderMesh_desk_candle_wax")
+surface_material_override/0 = SubResource("Mat_ivory_wax")
+
+[node name="DeskCandleFlame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.73, 1.056, 0.29)
+mesh = SubResource("SphereMesh_desk_flame")
+surface_material_override/0 = SubResource("Mat_candle_flame")
+
+; ── front name plaque ─────────────────────────────────────────────────────────
+[node name="FrontPlaqueRim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.398)
+mesh = SubResource("BoxMesh_plaque_rim")
+surface_material_override/0 = SubResource("Mat_dark_bronze")
+
+[node name="FrontPlaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.412)
+mesh = SubResource("BoxMesh_plaque")
+surface_material_override/0 = SubResource("Mat_aged_brass")
+
+[node name="TitleLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0.436)
+text = "TOM RIDDLE'S CIPHER"
+font = SubResource("SystemFont_riddle")
+font_size = 18
+outline_size = 4
+outline_modulate = Color(0.08, 0.05, 0.02, 1)
+modulate = Color(0.95, 0.84, 0.56, 1)
+
+; ── soft warm lighting; no emissive decorative strips ────────────────────────
+[node name="AccentLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.15)
+light_color = Color(0.98, 0.82, 0.58, 1)
+light_energy = 0.75
+omni_range = 4.4
+
+[node name="KeypadFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.20, 0.12)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 0.25
+omni_range = 1.6
+omni_attenuation = 1.5

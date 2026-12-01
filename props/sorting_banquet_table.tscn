@@ -1,0 +1,346 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/sorting_oak.tres" id="1_oak"]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wrought_iron.tres" id="2_iron"]
+
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="3_brass"]
+
+[sub_resource type="BoxMesh" id="TableTop"]
+size = Vector3(1.2, 0.095, 4.35)
+
+[sub_resource type="BoxMesh" id="Apron"]
+size = Vector3(1.06, 0.17, 4.19)
+
+[sub_resource type="BoxMesh" id="Trestle"]
+size = Vector3(1.02, 0.11, 0.38)
+
+[sub_resource type="BoxMesh" id="Foot"]
+size = Vector3(1.15, 0.13, 0.2)
+
+[sub_resource type="BoxMesh" id="Column"]
+size = Vector3(0.2, 0.72, 0.28)
+
+[sub_resource type="BoxMesh" id="Brace"]
+size = Vector3(0.15, 0.16, 3.62)
+
+[sub_resource type="BoxMesh" id="BenchSeat"]
+size = Vector3(0.36, 0.085, 4.31)
+
+[sub_resource type="BoxMesh" id="BenchLeg"]
+size = Vector3(0.31, 0.38, 0.12)
+
+[sub_resource type="BoxMesh" id="BenchRail"]
+size = Vector3(0.14, 0.12, 4.1)
+
+[sub_resource type="CylinderMesh" id="Plate"]
+top_radius = 0.14
+bottom_radius = 0.12
+height = 0.017
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Cup"]
+top_radius = 0.038
+bottom_radius = 0.023
+height = 0.071
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CupStem"]
+top_radius = 0.010
+bottom_radius = 0.030
+height = 0.049
+radial_segments = 12
+
+[sub_resource type="BoxShape3D" id="TableBounds"]
+size = Vector3(1.19, 0.94, 4.34)
+
+[sub_resource type="BoxShape3D" id="BenchBounds"]
+size = Vector3(0.36, 0.47, 4.31)
+
+[sub_resource type="StandardMaterial3D" id="Pewter"]
+albedo_color = Color(0.45, 0.43, 0.37, 1)
+metallic = 0.6
+roughness = 0.36
+
+[node name="BanquetTable" type="Node3D"]
+
+[node name="Table" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Table"]
+position = Vector3(0, 0.47, 0)
+shape = SubResource("TableBounds")
+
+[node name="Top" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.903, 0)
+mesh = SubResource("TableTop")
+material_override = ExtResource("1_oak")
+
+[node name="Apron" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.79, 0)
+mesh = SubResource("Apron")
+material_override = ExtResource("1_oak")
+
+[node name="Stretcher" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Brace")
+material_override = ExtResource("1_oak")
+
+[node name="Trestle0" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.71, -1.63)
+mesh = SubResource("Trestle")
+material_override = ExtResource("1_oak")
+
+[node name="Foot0" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.065, -1.63)
+mesh = SubResource("Foot")
+material_override = ExtResource("1_oak")
+
+[node name="Leg00" type="MeshInstance3D" parent="Table"]
+position = Vector3(-0.36, 0.41, -1.63)
+mesh = SubResource("Column")
+material_override = ExtResource("1_oak")
+rotation_degrees = Vector3(0, 0, -4.32)
+
+[node name="Leg01" type="MeshInstance3D" parent="Table"]
+position = Vector3(0.36, 0.41, -1.63)
+mesh = SubResource("Column")
+material_override = ExtResource("1_oak")
+rotation_degrees = Vector3(0, 0, 4.32)
+
+[node name="Trestle1" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.71, 1.63)
+mesh = SubResource("Trestle")
+material_override = ExtResource("1_oak")
+
+[node name="Foot1" type="MeshInstance3D" parent="Table"]
+position = Vector3(0, 0.065, 1.63)
+mesh = SubResource("Foot")
+material_override = ExtResource("1_oak")
+
+[node name="Leg10" type="MeshInstance3D" parent="Table"]
+position = Vector3(-0.36, 0.41, 1.63)
+mesh = SubResource("Column")
+material_override = ExtResource("1_oak")
+rotation_degrees = Vector3(0, 0, -4.32)
+
+[node name="Leg11" type="MeshInstance3D" parent="Table"]
+position = Vector3(0.36, 0.41, 1.63)
+mesh = SubResource("Column")
+material_override = ExtResource("1_oak")
+rotation_degrees = Vector3(0, 0, 4.32)
+
+[node name="Bench1" type="StaticBody3D" parent="."]
+position = Vector3(-0.86, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Bench1"]
+position = Vector3(0, 0.235, 0)
+shape = SubResource("BenchBounds")
+
+[node name="Seat" type="MeshInstance3D" parent="Bench1"]
+position = Vector3(0, 0.43, 0)
+mesh = SubResource("BenchSeat")
+material_override = ExtResource("1_oak")
+
+[node name="Stretcher" type="MeshInstance3D" parent="Bench1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("BenchRail")
+material_override = ExtResource("1_oak")
+
+[node name="Support0" type="MeshInstance3D" parent="Bench1"]
+position = Vector3(0, 0.191, -1.73)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="Support1" type="MeshInstance3D" parent="Bench1"]
+position = Vector3(0, 0.191, 0)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="Support2" type="MeshInstance3D" parent="Bench1"]
+position = Vector3(0, 0.191, 1.73)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="Bench2" type="StaticBody3D" parent="."]
+position = Vector3(0.86, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Bench2"]
+position = Vector3(0, 0.235, 0)
+shape = SubResource("BenchBounds")
+
+[node name="Seat" type="MeshInstance3D" parent="Bench2"]
+position = Vector3(0, 0.43, 0)
+mesh = SubResource("BenchSeat")
+material_override = ExtResource("1_oak")
+
+[node name="Stretcher" type="MeshInstance3D" parent="Bench2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("BenchRail")
+material_override = ExtResource("1_oak")
+
+[node name="Support0" type="MeshInstance3D" parent="Bench2"]
+position = Vector3(0, 0.191, -1.73)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="Support1" type="MeshInstance3D" parent="Bench2"]
+position = Vector3(0, 0.191, 0)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="Support2" type="MeshInstance3D" parent="Bench2"]
+position = Vector3(0, 0.191, 1.73)
+mesh = SubResource("BenchLeg")
+material_override = ExtResource("1_oak")
+
+[node name="PlaceSettings" type="Node3D" parent="."]
+
+[node name="Plate11" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.32, 0.96, -1.62)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem11" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 0.971, -1.4400000000000002)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl11" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 1.026, -1.4400000000000002)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate12" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.32, 0.96, -1.62)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem12" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 0.971, -1.4400000000000002)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl12" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 1.026, -1.4400000000000002)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate21" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.32, 0.96, -0.8)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem21" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 0.971, -0.6200000000000001)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl21" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 1.026, -0.6200000000000001)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate22" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.32, 0.96, -0.8)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem22" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 0.971, -0.6200000000000001)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl22" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 1.026, -0.6200000000000001)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate31" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.32, 0.96, 0)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem31" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 0.971, 0.18)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl31" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 1.026, 0.18)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate32" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.32, 0.96, 0)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem32" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 0.971, 0.18)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl32" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 1.026, 0.18)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate41" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.32, 0.96, 0.8)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem41" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 0.971, 0.98)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl41" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 1.026, 0.98)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate42" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.32, 0.96, 0.8)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem42" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 0.971, 0.98)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl42" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 1.026, 0.98)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate51" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.32, 0.96, 1.62)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem51" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 0.971, 1.8)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl51" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(-0.17600000000000002, 1.026, 1.8)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")
+
+[node name="Plate52" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.32, 0.96, 1.62)
+mesh = SubResource("Plate")
+material_override = SubResource("Pewter")
+
+[node name="GobletStem52" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 0.971, 1.8)
+mesh = SubResource("CupStem")
+material_override = ExtResource("3_brass")
+
+[node name="GobletBowl52" type="MeshInstance3D" parent="PlaceSettings"]
+position = Vector3(0.17600000000000002, 1.026, 1.8)
+mesh = SubResource("Cup")
+material_override = ExtResource("3_brass")

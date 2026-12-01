@@ -1,0 +1,524 @@
+[gd_scene load_steps=47 format=3]
+
+[ext_resource type="Script" path="res://scripts/snape_memory_trial.gd" id="1_station"]
+[ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="2_oak"]
+[ext_resource type="Material" path="res://assets/materials/mat_silver.tres" id="3_silver"]
+[ext_resource type="Material" path="res://assets/materials/mat_slytherin.tres" id="4_slyth"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_slate.tres" id="5_slate"]
+[ext_resource type="Material" path="res://assets/materials/mat_wrought_iron.tres" id="6_iron"]
+[ext_resource type="Material" path="res://assets/materials/mat_parchment.tres" id="7_parch"]
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="8_brass"]
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="9_serif"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.78, 1.35, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(1.76, 0.08, 0.94)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron_fb"]
+size = Vector3(1.56, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron_side"]
+size = Vector3(0.06, 0.14, 0.74)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leg_post"]
+top_radius = 0.055
+bottom_radius = 0.045
+height = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_foot"]
+size = Vector3(0.14, 0.07, 0.84)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stretcher"]
+size = Vector3(1.48, 0.06, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_drawer"]
+size = Vector3(0.58, 0.11, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runner_trim"]
+size = Vector3(1.56, 0.014, 0.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runner"]
+size = Vector3(1.50, 0.02, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slate_bezel"]
+size = Vector3(0.90, 0.032, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slate_pad"]
+size = Vector3(0.84, 0.042, 0.66)
+
+[sub_resource type="TorusMesh" id="TorusMesh_cradle"]
+inner_radius = 0.068
+outer_radius = 0.084
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask"]
+top_radius = 0.028
+bottom_radius = 0.068
+height = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask_neck"]
+top_radius = 0.024
+bottom_radius = 0.030
+height = 0.065
+
+[sub_resource type="TorusMesh" id="TorusMesh_flask_lip"]
+inner_radius = 0.020
+outer_radius = 0.032
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cork"]
+top_radius = 0.020
+bottom_radius = 0.017
+height = 0.032
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_glass_shell"]
+top_radius = 0.031
+bottom_radius = 0.073
+height = 0.175
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+transparency = 1
+albedo_color = Color(0.86, 0.94, 0.96, 0.22)
+metallic = 0.15
+roughness = 0.08
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cork"]
+albedo_color = Color(0.54, 0.39, 0.24, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_potion_ruby"]
+albedo_color = Color(0.88, 0.16, 0.22, 1)
+roughness = 0.14
+emission_enabled = true
+emission = Color(0.95, 0.18, 0.22, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_potion_sapphire"]
+albedo_color = Color(0.16, 0.45, 0.95, 1)
+roughness = 0.14
+emission_enabled = true
+emission = Color(0.2, 0.52, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_potion_emerald"]
+albedo_color = Color(0.14, 0.82, 0.42, 1)
+roughness = 0.14
+emission_enabled = true
+emission = Color(0.16, 0.92, 0.46, 1)
+emission_energy_multiplier = 2.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reagent_amber"]
+transparency = 1
+albedo_color = Color(0.45, 0.28, 0.10, 0.82)
+roughness = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reagent_smoke"]
+transparency = 1
+albedo_color = Color(0.16, 0.34, 0.28, 0.84)
+roughness = 0.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_btn_base"]
+size = Vector3(0.14, 0.036, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_btn_collar"]
+size = Vector3(0.11, 0.042, 0.11)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_btn_cap"]
+top_radius = 0.042
+bottom_radius = 0.048
+height = 0.038
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cauldron"]
+top_radius = 0.165
+bottom_radius = 0.125
+height = 0.18
+
+[sub_resource type="SphereMesh" id="SphereMesh_cauldron_belly"]
+radius = 0.175
+height = 0.20
+
+[sub_resource type="TorusMesh" id="TorusMesh_cauldron_rim"]
+inner_radius = 0.15
+outer_radius = 0.185
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_burner"]
+top_radius = 0.14
+bottom_radius = 0.16
+height = 0.03
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_embers"]
+albedo_color = Color(0.32, 0.08, 0.02, 1)
+emission_enabled = true
+emission = Color(0.92, 0.32, 0.06, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_brew"]
+radius = 0.14
+height = 0.055
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_scroll"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_inkwell"]
+top_radius = 0.025
+bottom_radius = 0.034
+height = 0.055
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaque"]
+size = Vector3(1.24, 0.16, 0.04)
+
+[node name="StationSnapeMemory" type="Node3D"]
+script = ExtResource("1_station")
+step_number = 2
+station_id = "snape_memory"
+station_title = "Snape's Memory Trial"
+station_hint = "Observe the triangular potion light sequence and repeat it on the rune keys."
+accent_color = Color(0.32, 0.9, 0.54, 1)
+
+[node name="InteractBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="TableTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0.39)
+mesh = SubResource("BoxMesh_apron_fb")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -0.39)
+mesh = SubResource("BoxMesh_apron_fb")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74, 0.73, 0)
+mesh = SubResource("BoxMesh_apron_side")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="ApronRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.73, 0)
+mesh = SubResource("BoxMesh_apron_side")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="DrawerLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.73, 0.425)
+mesh = SubResource("BoxMesh_drawer")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="DrawerRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.73, 0.425)
+mesh = SubResource("BoxMesh_drawer")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="LegLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74, 0, 0)
+
+[node name="FootL" type="MeshInstance3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="PostLF" type="MeshInstance3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.32)
+mesh = SubResource("CylinderMesh_leg_post")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="PostLB" type="MeshInstance3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.32)
+mesh = SubResource("CylinderMesh_leg_post")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="LegRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0, 0)
+
+[node name="FootR" type="MeshInstance3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="PostRF" type="MeshInstance3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.32)
+mesh = SubResource("CylinderMesh_leg_post")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="PostRB" type="MeshInstance3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.32)
+mesh = SubResource("CylinderMesh_leg_post")
+surface_material_override/0 = ExtResource("2_oak")
+
+[node name="Stretcher" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("BoxMesh_stretcher")
+surface_material_override/0 = ExtResource("6_iron")
+
+[node name="HouseRunnerTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.882, 0)
+mesh = SubResource("BoxMesh_runner_trim")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="HouseRunner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.886, 0)
+mesh = SubResource("BoxMesh_runner")
+surface_material_override/0 = ExtResource("4_slyth")
+
+[node name="SlateBezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.902, 0.02)
+mesh = SubResource("BoxMesh_slate_bezel")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="SequenceSlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.912, 0.02)
+mesh = SubResource("BoxMesh_slate_pad")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="CradleTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, -0.17)
+mesh = SubResource("TorusMesh_cradle")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="PotionTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.17)
+mesh = SubResource("CylinderMesh_flask")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_sapphire")
+
+[node name="GlassTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.17)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_glass_shell")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="NeckTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.135, -0.17)
+mesh = SubResource("CylinderMesh_flask_neck")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="LipTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.168, -0.17)
+mesh = SubResource("TorusMesh_flask_lip")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="CorkTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, -0.17)
+mesh = SubResource("CylinderMesh_cork")
+surface_material_override/0 = SubResource("StandardMaterial3D_cork")
+
+[node name="CradleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.94, 0.04)
+mesh = SubResource("TorusMesh_cradle")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="PotionLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.02, 0.04)
+mesh = SubResource("CylinderMesh_flask")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_ruby")
+
+[node name="GlassLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.02, 0.04)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_glass_shell")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="NeckLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.135, 0.04)
+mesh = SubResource("CylinderMesh_flask_neck")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="LipLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.168, 0.04)
+mesh = SubResource("TorusMesh_flask_lip")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="CorkLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.18, 0.04)
+mesh = SubResource("CylinderMesh_cork")
+surface_material_override/0 = SubResource("StandardMaterial3D_cork")
+
+[node name="CradleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.94, 0.04)
+mesh = SubResource("TorusMesh_cradle")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="PotionRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.02, 0.04)
+mesh = SubResource("CylinderMesh_flask")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_emerald")
+
+[node name="GlassRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.02, 0.04)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_glass_shell")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="NeckRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.135, 0.04)
+mesh = SubResource("CylinderMesh_flask_neck")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="LipRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.168, 0.04)
+mesh = SubResource("TorusMesh_flask_lip")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="CorkRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.18, 0.04)
+mesh = SubResource("CylinderMesh_cork")
+surface_material_override/0 = SubResource("StandardMaterial3D_cork")
+
+[node name="BtnBase1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.948, 0.25)
+mesh = SubResource("BoxMesh_btn_base")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="BtnCollar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.952, 0.25)
+mesh = SubResource("BoxMesh_btn_collar")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="BtnCap1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.982, 0.25)
+mesh = SubResource("CylinderMesh_btn_cap")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_ruby")
+
+[node name="KeyNum1" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4226, 0.9063, 0, -0.9063, 0.4226, -0.24, 0.946, 0.345)
+pixel_size = 0.0014
+text = "1 · RUBY"
+font = ExtResource("9_serif")
+font_size = 24
+outline_size = 5
+modulate = Color(0.95, 0.88, 0.78, 1)
+
+[node name="BtnBase2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.948, 0.25)
+mesh = SubResource("BoxMesh_btn_base")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="BtnCollar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.952, 0.25)
+mesh = SubResource("BoxMesh_btn_collar")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="BtnCap2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.982, 0.25)
+mesh = SubResource("CylinderMesh_btn_cap")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_sapphire")
+
+[node name="KeyNum2" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4226, 0.9063, 0, -0.9063, 0.4226, 0, 0.946, 0.345)
+pixel_size = 0.0014
+text = "2 · SAPPHIRE"
+font = ExtResource("9_serif")
+font_size = 24
+outline_size = 5
+modulate = Color(0.86, 0.93, 1, 1)
+
+[node name="BtnBase3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.948, 0.25)
+mesh = SubResource("BoxMesh_btn_base")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="BtnCollar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.952, 0.25)
+mesh = SubResource("BoxMesh_btn_collar")
+surface_material_override/0 = ExtResource("5_slate")
+
+[node name="BtnCap3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.982, 0.25)
+mesh = SubResource("CylinderMesh_btn_cap")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_emerald")
+
+[node name="KeyNum3" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4226, 0.9063, 0, -0.9063, 0.4226, 0.24, 0.946, 0.345)
+pixel_size = 0.0014
+text = "3 · EMERALD"
+font = ExtResource("9_serif")
+font_size = 24
+outline_size = 5
+modulate = Color(0.84, 0.98, 0.89, 1)
+
+[node name="CauldronBurner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.91, -0.05)
+mesh = SubResource("CylinderMesh_burner")
+surface_material_override/0 = ExtResource("6_iron")
+
+[node name="CauldronEmbers" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.75, 0, 0, 0, 0.5, 0, 0, 0, 0.75, -0.62, 0.922, -0.05)
+mesh = SubResource("CylinderMesh_burner")
+surface_material_override/0 = SubResource("StandardMaterial3D_embers")
+
+[node name="CauldronBelly" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.00, -0.05)
+mesh = SubResource("SphereMesh_cauldron_belly")
+surface_material_override/0 = ExtResource("6_iron")
+
+[node name="CauldronBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.03, -0.05)
+mesh = SubResource("CylinderMesh_cauldron")
+surface_material_override/0 = ExtResource("6_iron")
+
+[node name="CauldronRim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.12, -0.05)
+mesh = SubResource("TorusMesh_cauldron_rim")
+surface_material_override/0 = ExtResource("6_iron")
+
+[node name="CauldronBrew" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.105, -0.05)
+mesh = SubResource("SphereMesh_brew")
+surface_material_override/0 = SubResource("StandardMaterial3D_potion_emerald")
+
+[node name="SideFlaskA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.63, 0.98, -0.14)
+mesh = SubResource("CylinderMesh_flask")
+surface_material_override/0 = SubResource("StandardMaterial3D_reagent_smoke")
+
+[node name="SideCorkA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.63, 1.08, -0.14)
+mesh = SubResource("CylinderMesh_cork")
+surface_material_override/0 = SubResource("StandardMaterial3D_cork")
+
+[node name="SideFlaskB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.68, 0.965, 0.04)
+mesh = SubResource("CylinderMesh_flask")
+surface_material_override/0 = SubResource("StandardMaterial3D_reagent_amber")
+
+[node name="SideCorkB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.68, 1.05, 0.04)
+mesh = SubResource("CylinderMesh_cork")
+surface_material_override/0 = SubResource("StandardMaterial3D_cork")
+
+[node name="NoteScroll" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, -0.259, 0, 0, 0, 1, -0.259, -0.966, 0, 0.62, 0.922, 0.22)
+mesh = SubResource("CylinderMesh_scroll")
+surface_material_override/0 = ExtResource("7_parch")
+
+[node name="Inkwell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.922, -0.24)
+mesh = SubResource("CylinderMesh_inkwell")
+surface_material_override/0 = ExtResource("8_brass")
+
+[node name="FrontPlaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.46)
+mesh = SubResource("BoxMesh_plaque")
+surface_material_override/0 = ExtResource("3_silver")
+
+[node name="TitleLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.49)
+text = "SNAPE'S MEMORY TRIAL"
+font = ExtResource("9_serif")
+font_size = 22
+outline_size = 4
+modulate = Color(0.08, 0.14, 0.1, 1)
+
+[node name="AccentLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.15)
+light_color = Color(0.28, 0.92, 0.56, 1)
+light_energy = 1.15
+omni_range = 4.2
