@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 GameManager="*res://scripts/game_manager.gd"
 CustomizationManager="*res://scripts/autoload/customization_manager.gd"
+MusicManager="*res://scripts/autoload/music_manager.gd"
 
 [display]
 

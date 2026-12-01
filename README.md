@@ -59,6 +59,17 @@ Run the Game 1 integration checks from the project root with Godot on your path:
 godot --headless --path . res://tests/triple_wand_test.tscn
 ```
 
+## Audio
+
+| File in `assets/audio/` | Used for |
+| --- | --- |
+| `bgm_echoes_of_time.mp3` | Background music. Loops for the whole game through the `MusicManager` autoload (`scripts/autoload/music_manager.gd`), so it survives scene changes and restarts and keeps playing in the pause menu. It ducks under the Sorting Hat's voice. |
+| `hat_welcome.mp3` | The Sorting Hat's welcome in the briefing tunnel. It plays once, after the Serpent Gate seals and the player reaches the hat, before Game 1 starts (`scripts/tunnel_sorting_hat.gd`). |
+| `door_open.mp3` | Every door opening (Serpent Gate, chamber doors, Sorting Chamber doors). `SoundFX` in `scripts/audio/sound_fx.gd` serves it under the `door_open` key and falls back to the synthesized creak if the file is missing. |
+| `hat_<house>.mp3` | The Sorting Hat's house announcement. |
+
+Tune the music level with `MUSIC_VOLUME_DB` and `DUCKED_VOLUME_DB` in `music_manager.gd`. After adding new audio files, open the project in the Godot editor once so it imports them.
+
 ## UI typography and popups
 
 New Godot UI controls inherit the shared readable serif from `assets/materials/wizard_ui_theme.tres`. Give popup warnings and titles the largest type, make the next action prominent, and keep supporting copy smaller but readable. Use high-contrast colors as a second cue alongside size, with burgundy for critical headings and dark ink for details on parchment. For new 3D signs, assign `assets/materials/wizard_serif.tres` to the `Label3D` font. Use `assets/materials/scroll_frame.tres` as the panel style for new prompts, notices, and dialogs.
