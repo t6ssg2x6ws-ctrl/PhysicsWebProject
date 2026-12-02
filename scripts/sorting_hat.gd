@@ -1,7 +1,7 @@
 extends Interactable
 
 const SoundFX := preload("res://scripts/audio/sound_fx.gd")
-const HOUSE_INK := [Color("812434"), Color("205033"), Color("233d70"), Color("694607")]
+const HouseInfo := preload("res://scripts/house_info.gd")
 # The hat speaks assets/audio/hat_<house>.mp3 (or .ogg/.wav) for the house it picks.
 const VOICE_PITCH := 0.9  # below 1.0 = deeper and slower
 const FALLBACK_PAUSE := 1.2  # used only if a house has no audio file
@@ -10,8 +10,9 @@ const FALLBACK_PAUSE := 1.2  # used only if a house has no audio file
 @onready var _banner_lights := $"../BannerLights"
 @onready var _pause_line: Label3D = $PauseLine
 @onready var _popup: CanvasLayer = $HouseReveal
-@onready var _house_name: Label = $HouseReveal/Dimmer/Center/Scroll/Content/HouseName
-@onready var _accept_button: Button = $HouseReveal/Dimmer/Center/Scroll/Content/AcceptHouse
+@onready var _reveal_root: Node = $HouseReveal/Dimmer/Center/Scroll/Content
+@onready var _house_name: Label = _reveal_root.get_node("TextColumn/HouseName")
+@onready var _accept_button: Button = _reveal_root.get_node("TextColumn/AcceptHouse")
 
 var _assigned_house := -1
 var _voice_player: AudioStreamPlayer
@@ -65,12 +66,60 @@ func interact(_player: Node3D) -> void:
 	# The audio has ended: only now reveal the house.
 	var banner_light := _banner_lights.get_node(GameManager.HOUSE_NAMES[_assigned_house]) as OmniLight3D
 	banner_light.show()
-	_house_name.text = GameManager.HOUSE_NAMES[_assigned_house]
-	_house_name.add_theme_color_override("font_color", HOUSE_INK[_assigned_house])
+	_populate_reveal(_assigned_house)
 	_popup.show()
+	_animate_reveal()
 	SoundFX.play_ui(self, &"hat_reveal", -4.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_accept_button.grab_focus()
+
+
+## Fills the reveal card with the crest, title, description and facts of the house.
+func _populate_reveal(house: int) -> void:
+	var info: Dictionary = HouseInfo.DATA[house]
+	var ink: Color = info["ink"]
+	var text_column: Node = _reveal_root.get_node("TextColumn")
+	var title: Label = text_column.get_node("HouseTitle")
+	var rule: ColorRect = text_column.get_node("Rule")
+	var tagline: Label = text_column.get_node("Tagline")
+	var body_one: Label = text_column.get_node("BodyOne")
+	var body_two: Label = text_column.get_node("BodyTwo")
+	var facts: Node = _reveal_root.get_node("CrestColumn/Facts")
+	var crest: TextureRect = _reveal_root.get_node("CrestColumn/Crest")
+	_house_name.text = GameManager.HOUSE_NAMES[house]
+	_house_name.add_theme_color_override("font_color", ink)
+	title.text = info["title"]
+	title.add_theme_color_override("font_color", ink)
+	rule.color = Color(ink, 0.8)
+	tagline.text = info["tagline"]
+	body_one.text = info["body_one"]
+	body_two.text = info["body_two"]
+	(facts.get_node("FounderValue") as Label).text = info["founder"]
+	(facts.get_node("EmblemValue") as Label).text = info["emblem"]
+	(facts.get_node("ColoursValue") as Label).text = info["colours"]
+	(facts.get_node("ElementValue") as Label).text = info["element"]
+	var crest_path: String = HouseInfo.CREST_PATH % String(GameManager.HOUSE_NAMES[house]).to_lower()
+	if ResourceLoader.exists(crest_path):
+		crest.texture = load(crest_path) as Texture2D
+	crest.visible = crest.texture != null
+
+
+## The crest pops in first, then the house text fades up beside it.
+func _animate_reveal() -> void:
+	var crest: Control = _reveal_root.get_node("CrestColumn/Crest")
+	var facts: Control = _reveal_root.get_node("CrestColumn/Facts")
+	var text_column: Control = _reveal_root.get_node("TextColumn")
+	crest.modulate.a = 0.0
+	facts.modulate.a = 0.0
+	text_column.modulate.a = 0.0
+	await get_tree().process_frame
+	crest.pivot_offset = crest.size * 0.5
+	crest.scale = Vector2(0.6, 0.6)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(crest, "modulate:a", 1.0, 0.45)
+	tween.tween_property(crest, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(facts, "modulate:a", 1.0, 0.5).set_delay(0.5)
+	tween.tween_property(text_column, "modulate:a", 1.0, 0.6).set_delay(0.3)
 
 
 func _load_voice(house: int) -> AudioStream:
