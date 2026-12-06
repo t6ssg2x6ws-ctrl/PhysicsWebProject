@@ -49,7 +49,7 @@ size = Vector3(1.24, 0.004, 0.008)
 [sub_resource type="BoxMesh" id="BoxMesh_face_inlay_v"]
 size = Vector3(0.008, 0.004, 0.60)
 
-; ── arched display geometry ──────────────────────────────────────────────────
+; ── ledger display geometry ──────────────────────────────────────────────────
 [sub_resource type="BoxMesh" id="BoxMesh_oled_bezel"]
 size = Vector3(0.56, 0.06, 0.60)
 
@@ -65,35 +65,8 @@ size = Vector3(0.50, 0.004, 0.008)
 [sub_resource type="BoxMesh" id="BoxMesh_bez_inlay_v"]
 size = Vector3(0.008, 0.004, 0.54)
 
-[sub_resource type="BoxMesh" id="BoxMesh_oled_frame_rect"]
-size = Vector3(0.42, 0.012, 0.32)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_oled_frame_arch"]
-top_radius = 0.21
-bottom_radius = 0.21
-height = 0.012
-radial_segments = 48
-rings = 2
-
-[sub_resource type="BoxMesh" id="BoxMesh_oled_recess_rect"]
-size = Vector3(0.38, 0.006, 0.30)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_oled_recess_arch"]
-top_radius = 0.19
-bottom_radius = 0.19
-height = 0.006
-radial_segments = 48
-rings = 2
-
-[sub_resource type="BoxMesh" id="BoxMesh_oled_screen_rect"]
-size = Vector3(0.36, 0.008, 0.28)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_oled_screen_arch"]
-top_radius = 0.175
-bottom_radius = 0.175
-height = 0.008
-radial_segments = 48
-rings = 2
+[sub_resource type="QuadMesh" id="QuadMesh_cipher_display"]
+size = Vector2(0.50, 0.54)
 
 ; ── keypad geometry ──────────────────────────────────────────────────────────
 [sub_resource type="BoxMesh" id="BoxMesh_keypad_pad"]
@@ -263,14 +236,6 @@ cull_mode = 2
 albedo_color = Color(0.075, 0.05, 0.03, 1)
 metallic = 0.85
 roughness = 0.45
-
-[sub_resource type="StandardMaterial3D" id="Mat_screen_glass"]
-albedo_color = Color(0.022, 0.014, 0.008, 1)
-metallic = 0.0
-roughness = 0.52
-emission_enabled = true
-emission = Color(0.30, 0.15, 0.05, 1)
-emission_energy_multiplier = 0.40
 
 [sub_resource type="StandardMaterial3D" id="Mat_steel"]
 albedo_color = Color(0.20, 0.19, 0.17, 1)
@@ -446,7 +411,6 @@ gold_material = SubResource("Mat_antique_gold")
 groove_material = SubResource("Mat_engraved_dark")
 
 ; ── OLED screen on the LEFT side of the body ─────────────────────────────────
-; NOTE: OledBezel/OledText path is used by keypad_guess.gd — do not rename.
 [node name="OledBezel" type="MeshInstance3D" parent="ConsoleSlope"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.10, 0)
 mesh = SubResource("BoxMesh_oled_bezel")
@@ -533,62 +497,12 @@ transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 
 mesh = SubResource("BoxMesh_screw_slot")
 surface_material_override/0 = SubResource("Mat_black")
 
-; ── arched gold frame and dark recessed glass ────────────────────────────────
-[node name="ScreenFrameRect" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0305, 0.10)
-mesh = SubResource("BoxMesh_oled_frame_rect")
-surface_material_override/0 = SubResource("Mat_antique_gold")
-
-[node name="ScreenFrameArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0295, -0.06)
-mesh = SubResource("CylinderMesh_oled_frame_arch")
-surface_material_override/0 = SubResource("Mat_antique_gold")
-
-[node name="ScreenRecessRect" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, 0.095)
-mesh = SubResource("BoxMesh_oled_recess_rect")
-surface_material_override/0 = SubResource("Mat_engraved_dark")
-
-[node name="ScreenRecessArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.033, -0.055)
-mesh = SubResource("CylinderMesh_oled_recess_arch")
-surface_material_override/0 = SubResource("Mat_engraved_dark")
-
-[node name="OledScreen" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, 0.09)
-mesh = SubResource("BoxMesh_oled_screen_rect")
-surface_material_override/0 = SubResource("Mat_screen_glass")
-
-[node name="OledScreenArch" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.05)
-mesh = SubResource("CylinderMesh_oled_screen_arch")
-surface_material_override/0 = SubResource("Mat_screen_glass")
-
-; The script updates this Label3D text at runtime with the typed digits and clues.
-[node name="OledText" type="Label3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.044, 0.025)
-text = "TOM RIDDLE'S CIPHER
-RANGE: 0–100  ·  INPUT: _
-○  ○  ○  ○  ○
-ENTER A NUMBER"
-font = SubResource("SystemFont_riddle")
-font_size = 24
-pixel_size = 0.0008
-line_spacing = 4.0
-outline_size = 3
-outline_modulate = Color(0.12, 0.06, 0.02, 1)
-modulate = Color(1.22, 0.90, 0.46, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
-width = 370.0
-
-[node name="OledLight" type="OmniLight3D" parent="ConsoleSlope/OledBezel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.02)
-light_color = Color(1, 0.78, 0.42, 1)
-light_energy = 0.28
-omni_range = 0.75
-omni_attenuation = 1.6
+; The live ledger texture is provided by keypad_guess.gd.
+[node name="CipherDisplay" type="MeshInstance3D" parent="ConsoleSlope/OledBezel"]
+position = Vector3(0, 0.040, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_cipher_display")
 
 ; ── mechanism body on the RIGHT side of the console ─────────────────────────
 ; NOTE: the K_* node names are used by keypad_guess.gd — do not rename.

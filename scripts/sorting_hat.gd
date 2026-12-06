@@ -1,28 +1,74 @@
 extends Interactable
 
 const SoundFX := preload("res://scripts/audio/sound_fx.gd")
-const HouseInfo := preload("res://scripts/house_info.gd")
+const HouseReveal := preload("res://scripts/ui/house_reveal.gd")
 # The hat speaks assets/audio/hat_<house>.mp3 (or .ogg/.wav) for the house it picks.
 const VOICE_PITCH := 0.9  # below 1.0 = deeper and slower
 const FALLBACK_PAUSE := 1.2  # used only if a house has no audio file
+# Each cue starts at a position in the original voice clip, before pitch adjustment.
+const VOICE_CAPTIONS := {
+	"Gryffindor": [
+		[0.24, "Hmm…"],
+		[1.66, "Difficult."],
+		[3.12, "Very difficult."],
+		[5.02, "I see great courage in you."],
+		[7.78, "Yes."],
+		[8.86, "Better be…"],
+		[9.98, "Gryffindor!"],
+	],
+	"Hufflepuff": [
+		[0.22, "Hmm…"],
+		[1.64, "Difficult."],
+		[3.18, "Very difficult."],
+		[4.78, "I see loyalty, patience, and a kind heart."],
+		[8.98, "Better be…"],
+		[10.24, "Hufflepuff!"],
+	],
+	"Ravenclaw": [
+		[0.24, "Hmm…"],
+		[1.74, "Difficult."],
+		[3.20, "Very difficult."],
+		[5.04, "I see a sharp mind and a thirst to learn."],
+		[8.90, "Better be…"],
+		[10.22, "Ravenclaw!"],
+	],
+	"Slytherin": [
+		[0.24, "Hmm…"],
+		[1.62, "Difficult."],
+		[3.12, "Very difficult."],
+		[5.08, "I see cunning and a hunger to prove yourself."],
+		[8.98, "Better be…"],
+		[10.06, "Slytherin!"],
+	],
+}
 
 @onready var _hat = $Hat
 @onready var _banner_lights := $"../BannerLights"
-@onready var _pause_line: Label3D = $PauseLine
-@onready var _popup: CanvasLayer = $HouseReveal
-@onready var _reveal_root: Node = $HouseReveal/Dimmer/Center/Scroll/Content
-@onready var _house_name: Label = _reveal_root.get_node("TextColumn/HouseName")
-@onready var _accept_button: Button = _reveal_root.get_node("TextColumn/AcceptHouse")
+@onready var _captions: CanvasLayer = $Captions
+@onready var _dialogue: Label = $Captions/Panel/Lines/Dialogue
+@onready var _popup: HouseReveal = $HouseReveal
 
 var _assigned_house := -1
 var _voice_player: AudioStreamPlayer
+var _voice_cues: Array = []
+var _next_cue := 0
 
 
 func _ready() -> void:
-	_accept_button.pressed.connect(_accept_house)
+	set_process(false)
+	_popup.accepted.connect(_accept_house)
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.pitch_scale = VOICE_PITCH
 	add_child(_voice_player)
+
+
+func _process(_delta: float) -> void:
+	# The playback position already accounts for the slower voice pitch.
+	var position := _voice_player.get_playback_position()
+	while _next_cue < _voice_cues.size() and position >= _voice_cues[_next_cue][0]:
+		_dialogue.text = _voice_cues[_next_cue][1]
+		_captions.show()
+		_next_cue += 1
 
 
 func _exit_tree() -> void:
@@ -44,82 +90,36 @@ func interact(_player: Node3D) -> void:
 	GameManager.sorting_open = true
 	GameManager.is_modal_open = true
 	SoundFX.play_3d(self, &"hat_thinking", global_position, -4.5, 1.0, 16.0)
-	_pause_line.show()
-	# Pick the house first so the matching clip can play, but keep the result hidden.
+	# Pick the house first so the matching clip can play before the popup opens.
 	_assigned_house = randi_range(0, GameManager.HOUSE_NAMES.size() - 1)
+	var house_name: String = GameManager.HOUSE_NAMES[_assigned_house]
 	_hat.set_speaking(true)
 	var voice := _load_voice(_assigned_house)
 	if voice != null:
+		_voice_cues = VOICE_CAPTIONS.get(house_name, [])
+		_next_cue = 0
 		_voice_player.stream = voice
 		MusicManager.set_ducked(true)
 		_voice_player.play()
+		set_process(true)
 		await _voice_player.finished
+		set_process(false)
 		MusicManager.set_ducked(false)
 	else:
+		_dialogue.text = "%s!" % house_name
+		_captions.show()
 		await get_tree().create_timer(FALLBACK_PAUSE, false).timeout
 
-	_pause_line.hide()
+	_captions.hide()
 	_hat.set_speaking(false)
 	if not GameManager.sorting_open:
 		return
 
-	# The audio has ended: only now reveal the house.
-	var banner_light := _banner_lights.get_node(GameManager.HOUSE_NAMES[_assigned_house]) as OmniLight3D
+	# Show the result after the announcement.
+	var banner_light := _banner_lights.get_node(house_name) as OmniLight3D
 	banner_light.show()
-	_populate_reveal(_assigned_house)
-	_popup.show()
-	_animate_reveal()
+	_popup.present(_assigned_house)
 	SoundFX.play_ui(self, &"hat_reveal", -4.0)
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	_accept_button.grab_focus()
-
-
-## Fills the reveal card with the crest, title, description and facts of the house.
-func _populate_reveal(house: int) -> void:
-	var info: Dictionary = HouseInfo.DATA[house]
-	var ink: Color = info["ink"]
-	var text_column: Node = _reveal_root.get_node("TextColumn")
-	var title: Label = text_column.get_node("HouseTitle")
-	var rule: ColorRect = text_column.get_node("Rule")
-	var tagline: Label = text_column.get_node("Tagline")
-	var body_one: Label = text_column.get_node("BodyOne")
-	var body_two: Label = text_column.get_node("BodyTwo")
-	var facts: Node = _reveal_root.get_node("CrestColumn/Facts")
-	var crest: TextureRect = _reveal_root.get_node("CrestColumn/Crest")
-	_house_name.text = GameManager.HOUSE_NAMES[house]
-	_house_name.add_theme_color_override("font_color", ink)
-	title.text = info["title"]
-	title.add_theme_color_override("font_color", ink)
-	rule.color = Color(ink, 0.8)
-	tagline.text = info["tagline"]
-	body_one.text = info["body_one"]
-	body_two.text = info["body_two"]
-	(facts.get_node("FounderValue") as Label).text = info["founder"]
-	(facts.get_node("EmblemValue") as Label).text = info["emblem"]
-	(facts.get_node("ColoursValue") as Label).text = info["colours"]
-	(facts.get_node("ElementValue") as Label).text = info["element"]
-	var crest_path: String = HouseInfo.CREST_PATH % String(GameManager.HOUSE_NAMES[house]).to_lower()
-	if ResourceLoader.exists(crest_path):
-		crest.texture = load(crest_path) as Texture2D
-	crest.visible = crest.texture != null
-
-
-## The crest pops in first, then the house text fades up beside it.
-func _animate_reveal() -> void:
-	var crest: Control = _reveal_root.get_node("CrestColumn/Crest")
-	var facts: Control = _reveal_root.get_node("CrestColumn/Facts")
-	var text_column: Control = _reveal_root.get_node("TextColumn")
-	crest.modulate.a = 0.0
-	facts.modulate.a = 0.0
-	text_column.modulate.a = 0.0
-	await get_tree().process_frame
-	crest.pivot_offset = crest.size * 0.5
-	crest.scale = Vector2(0.6, 0.6)
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(crest, "modulate:a", 1.0, 0.45)
-	tween.tween_property(crest, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(facts, "modulate:a", 1.0, 0.5).set_delay(0.5)
-	tween.tween_property(text_column, "modulate:a", 1.0, 0.6).set_delay(0.3)
 
 
 func _load_voice(house: int) -> AudioStream:
@@ -132,8 +132,7 @@ func _load_voice(house: int) -> AudioStream:
 
 
 func _accept_house() -> void:
-	if _assigned_house < 0 or not _popup.visible:
+	if _assigned_house < 0 or not GameManager.sorting_open:
 		return
 	SoundFX.play_ui(self, &"hat_accept", -4.5)
-	_popup.hide()
 	GameManager.accept_house(_assigned_house)

@@ -26,7 +26,9 @@ func _run() -> void:
 	var tunnel: Node3D = castle.get_node("SortingTunnel")
 	var chamber := castle.get_node("SortingChamber")
 	var hat = chamber.get_node("HatStation")
-	var popup: CanvasLayer = hat.get_node("HouseReveal")
+	var popup = hat.get_node("HouseReveal")
+	var captions: CanvasLayer = hat.get_node("Captions")
+	var dialogue: Label = captions.get_node("Panel/Lines/Dialogue")
 	var return_door = chamber.get_node("ReturnDoor")
 	_check(snape_door.is_locked and flitwick_door.is_locked and cipher_door.is_locked and sorting_door.is_locked, "Trial doors start gated")
 	hat.interact(player)
@@ -92,32 +94,49 @@ func _run() -> void:
 	interact.physical_keycode = KEY_E
 	interact.pressed = true
 	get_viewport().push_input(interact)
-	_check(GameManager.sorting_open and not popup.visible, "Pressing E starts the Hat's pause")
-	await get_tree().create_timer(1.25).timeout
+	_check(GameManager.sorting_open and not popup.visible, "Pressing E starts sorting before showing the result")
+	var announced_house: String = GameManager.HOUSE_NAMES[hat._assigned_house]
+	var voice: AudioStream = hat._voice_player.stream
+	var wait_seconds: float = voice.get_length() / hat._voice_player.pitch_scale if voice else 1.2
+	var reveal_timeout := get_tree().create_timer(wait_seconds + 2.0)
+	var saw_announcement := false
+	while not popup.visible and reveal_timeout.time_left > 0.0:
+		if captions.visible and dialogue.text.contains(announced_house):
+			saw_announcement = true
+		await get_tree().process_frame
+	_check(saw_announcement, "The voice caption names the assigned house before the popup")
+	_check(not captions.visible, "The voice caption clears when the result appears")
 	_check(popup.visible and GameManager.accepted_house == -1, "The house reveal waits for acceptance")
 	var banner_lights := chamber.get_node("BannerLights")
 	var lit_banners := banner_lights.get_children().filter(func(light: OmniLight3D) -> bool: return light.visible)
 	_check(lit_banners.size() == 1, "Exactly one house banner lights up")
 	if lit_banners.size() == 1:
-		_check(str(lit_banners[0].name) == hat._house_name.text, "The lit banner matches the popup")
+		_check(str(lit_banners[0].name) == popup._house_name.text, "The lit banner matches the popup")
 	_check(return_door.is_locked, "Seeing the reveal leaves the return door locked")
-	hat._accept_button.pressed.emit()
+	_check(popup._front.visible and not popup._back.visible, "The sample scores appear first")
+	popup._read_more.pressed.emit()
+	await get_tree().create_timer(0.45).timeout
+	_check(not popup._front.visible and popup._back.visible, "Why was I chosen flips to the house description")
+	popup._back_button.pressed.emit()
+	await get_tree().create_timer(0.45).timeout
+	_check(popup._front.visible and not popup._back.visible, "Back to results flips to the scores")
+	popup._front_accept.pressed.emit()
 	await get_tree().process_frame
 	_check(GameManager.accepted_house >= 0 and not popup.visible, "Accept House confirms the house assignment")
 	_check(return_door.is_open, "Accept House unlocks the return door")
 	_check(GameManager.mission_completed and GameManager.namecard_open and GameManager.is_modal_open, "Accept House completes the mission and opens the Hogwarts Namecard directly")
 
 	var overlay := castle.get_node("NamecardOverlay")
-	var namecard := overlay.get_active_screen()
+	var namecard = overlay.get_active_screen()
 	var expected_house := GameManager.get_accepted_house_name()
 	_check(namecard != null and namecard.name == "HogwartsNamecard", "HogwartsNamecard opens directly on Accept House without walking through the door")
 	if namecard != null:
 		_check(namecard.house_locked and namecard.selected_house == expected_house, "Namecard pre-fills and locks the Sorting Hat's house")
-		_check(not namecard.house_grid.visible and namecard.sorted_house_crest.visible, "Namecard shows only the single Sorting Hat house crest instead of 4 buttons")
-		_check(namecard.sorted_crest_house.text == expected_house.to_upper(), "Sorted House Crest displays the chosen house name")
+		_check(not namecard.house_grid.visible, "Namecard hides manual selection after sorting")
+		_check(namecard.artwork.texture.resource_path.ends_with("/wizard_id/%s.png" % expected_house.to_lower()), "Namecard displays the chosen house artwork")
 		namecard.btn_back.pressed.emit()
 		await get_tree().process_frame
-		var customizer := overlay.get_active_screen()
+		var customizer = overlay.get_active_screen()
 		_check(customizer != null and customizer.name == "CustomizationScreen", "Edit Character opens the character customizer")
 		if customizer != null:
 			customizer.btn_done.pressed.emit()
@@ -139,6 +158,7 @@ func _run() -> void:
 	_check(skip_castle.hud.skip_mission_button.visible, "Pause menu shows Skip Mission before sorting")
 	skip_castle.hud.skip_mission_button.pressed.emit()
 	await get_tree().physics_frame
+	await get_tree().process_frame
 	var skip_player: CharacterBody3D = skip_castle.get_node("Player")
 	var skip_hat = skip_castle.get_node("SortingChamber/HatStation")
 	_check(GameManager.sorting_unlocked and not get_tree().paused, "Skip Mission unlocks sorting and unpauses")

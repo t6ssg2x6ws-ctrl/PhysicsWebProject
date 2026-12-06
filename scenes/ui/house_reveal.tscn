@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="1_scroll"]
+[ext_resource type="Script" path="res://scripts/ui/house_reveal.gd" id="2_reveal"]
 
 [node name="HouseReveal" type="CanvasLayer"]
 layer = 9
+script = ExtResource("2_reveal")
 
 [node name="Dimmer" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -11,7 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.025, 0.02, 0.55)
+color = Color(0.03, 0.018, 0.012, 0.56)
 
 [node name="Center" type="CenterContainer" parent="Dimmer"]
 anchors_preset = 15
@@ -21,151 +23,13 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Scroll" type="PanelContainer" parent="Dimmer/Center"]
-custom_minimum_size = Vector2(900, 440)
+custom_minimum_size = Vector2(1000, 490)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("1_scroll")
 
-[node name="Content" type="HBoxContainer" parent="Dimmer/Center/Scroll"]
+[node name="Pages" type="MarginContainer" parent="Dimmer/Center/Scroll"]
 layout_mode = 2
-theme_override_constants/separation = 30
-
-[node name="CrestColumn" type="VBoxContainer" parent="Dimmer/Center/Scroll/Content"]
-custom_minimum_size = Vector2(290, 0)
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Crest" type="TextureRect" parent="Dimmer/Center/Scroll/Content/CrestColumn"]
-custom_minimum_size = Vector2(250, 300)
-layout_mode = 2
-size_flags_vertical = 3
-expand_mode = 1
-stretch_mode = 5
-
-[node name="FactsRule" type="ColorRect" parent="Dimmer/Center/Scroll/Content/CrestColumn"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-color = Color(0.22, 0.14, 0.08, 0.5)
-
-[node name="Facts" type="GridContainer" parent="Dimmer/Center/Scroll/Content/CrestColumn"]
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 2
-columns = 2
-
-[node name="FounderKey" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.3, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Founder"
-
-[node name="FounderValue" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 16
-text = "-"
-horizontal_alignment = 2
-
-[node name="EmblemKey" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.3, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Emblem"
-
-[node name="EmblemValue" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 16
-text = "-"
-horizontal_alignment = 2
-
-[node name="ColoursKey" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.3, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Colours"
-
-[node name="ColoursValue" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 16
-text = "-"
-horizontal_alignment = 2
-
-[node name="ElementKey" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.3, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Element"
-
-[node name="ElementValue" type="Label" parent="Dimmer/Center/Scroll/Content/CrestColumn/Facts"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 16
-text = "-"
-horizontal_alignment = 2
-
-[node name="TextColumn" type="VBoxContainer" parent="Dimmer/Center/Scroll/Content"]
-custom_minimum_size = Vector2(540, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Intro" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.22, 0.14, 0.08, 1)
-theme_override_font_sizes/font_size = 22
-text = "The Sorting Hat has chosen"
-
-[node name="HouseName" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.24, 0.44, 1)
-theme_override_font_sizes/font_size = 54
-text = "Ravenclaw"
-
-[node name="HouseTitle" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.24, 0.44, 1)
-theme_override_font_sizes/font_size = 26
-text = "The House of Wisdom"
-
-[node name="Rule" type="ColorRect" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-custom_minimum_size = Vector2(0, 3)
-layout_mode = 2
-color = Color(0.14, 0.24, 0.44, 0.8)
-
-[node name="Tagline" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-custom_minimum_size = Vector2(540, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.1, 1)
-theme_override_font_sizes/font_size = 21
-text = "Tagline"
-autowrap_mode = 3
-
-[node name="BodyOne" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-custom_minimum_size = Vector2(540, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 18
-text = "Body"
-autowrap_mode = 3
-
-[node name="BodyTwo" type="Label" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-custom_minimum_size = Vector2(540, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.1, 0.06, 1)
-theme_override_font_sizes/font_size = 18
-text = "Body"
-autowrap_mode = 3
-
-[node name="AcceptHouse" type="Button" parent="Dimmer/Center/Scroll/Content/TextColumn"]
-custom_minimum_size = Vector2(220, 52)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
-text = "Accept House"
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12

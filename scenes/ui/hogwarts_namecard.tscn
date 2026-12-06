@@ -1,112 +1,53 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hogwarts_namecard.gd" id="1_card"]
-[ext_resource type="PackedScene" path="res://scenes/character/character.tscn" id="2_char"]
 [ext_resource type="Script" path="res://scripts/ui/date_picker_popup.gd" id="3_datepicker"]
 [ext_resource type="Shader" path="res://assets/shaders/great_hall.gdshader" id="4_hall"]
-[ext_resource type="Shader" path="res://assets/shaders/parchment.gdshader" id="5_parch"]
 [ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="6_cinzel"]
-[ext_resource type="FontFile" path="res://assets/fonts/CrimsonPro-Regular.ttf" id="8_crimson"]
 [ext_resource type="FontFile" path="res://assets/fonts/CrimsonPro-SemiBold.ttf" id="9_crimson_sb"]
-[ext_resource type="Script" path="res://scripts/ui/hogwarts_filigree.gd" id="10_filigree"]
+[ext_resource type="FontFile" path="res://assets/fonts/Allura-Regular.ttf" id="11_allura"]
 
 [sub_resource type="FontVariation" id="FontVariation_cinzel"]
 base_font = ExtResource("6_cinzel")
-variation_opentype = {
-2003265652: 400
-}
+spacing_glyph = 2
 
-[sub_resource type="FontVariation" id="FontVariation_cinzel_b"]
-base_font = ExtResource("6_cinzel")
-variation_opentype = {
-2003265652: 700
-}
+[sub_resource type="FontVariation" id="FontVariation_registry"]
+base_font = ExtResource("9_crimson_sb")
+spacing_glyph = 2
+
+[sub_resource type="FontVariation" id="FontVariation_expiry"]
+base_font = ExtResource("9_crimson_sb")
+spacing_glyph = 2
+variation_transform = Transform2D(1, 0, 0.21, 1, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hall"]
 shader = ExtResource("4_hall")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_parch"]
-shader = ExtResource("5_parch")
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ink"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold"]
-bg_color = Color(0.42, 0.28, 0.08, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ink_focus"]
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.48, 0.31, 0.13, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hotspot"]
+bg_color = Color(1, 0.80, 0.40, 0.10)
+border_color = Color(1, 0.85, 0.53, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.93, 0.80, 0.42, 1)
-shadow_color = Color(0.05, 0.02, 0.0, 0.65)
-shadow_size = 28
-shadow_offset = Vector2(0, 10)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wood"]
-bg_color = Color(0.22, 0.10, 0.05, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.62, 0.42, 0.16, 1)
+[sub_resource type="Theme" id="Theme_art_hotspots"]
+Button/styles/normal = SubResource("StyleBoxEmpty_ink")
+Button/styles/hover = SubResource("StyleBoxFlat_hotspot")
+Button/styles/pressed = SubResource("StyleBoxFlat_hotspot")
+Button/styles/focus = SubResource("StyleBoxFlat_hotspot")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0, 0, 0, 0)
-content_margin_left = 0
-content_margin_top = 0
-content_margin_right = 0
-content_margin_bottom = 0
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_gold"]
-color = Color(0.72, 0.55, 0.22, 0.85)
-thickness = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_frame"]
-bg_color = Color(0.10, 0.06, 0.03, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.78, 0.62, 0.28, 1)
-shadow_color = Color(0.20, 0.10, 0.02, 0.4)
-shadow_size = 8
-
-[sub_resource type="Environment" id="Environment_portrait"]
-background_mode = 1
-background_color = Color(0.22, 0.14, 0.08, 1)
-ambient_light_source = 2
-ambient_light_color = Color(1, 0.90, 0.72, 1)
-ambient_light_energy = 1.05
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
-bg_color = Color(0.96, 0.90, 0.72, 0.28)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.26, 0.10, 0.75)
-content_margin_left = 10
-content_margin_top = 7
-content_margin_right = 10
-content_margin_bottom = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_org_badge"]
-bg_color = Color(0.38, 0.10, 0.08, 0.92)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.82, 0.66, 0.28, 1)
-content_margin_left = 12
-content_margin_top = 5
-content_margin_right = 12
-content_margin_bottom = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calendar_box"]
 bg_color = Color(0.93, 0.86, 0.68, 1)
@@ -122,6 +63,107 @@ border_color = Color(0.55, 0.38, 0.12, 1)
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 18
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_field"]
+content_margin_left = 13.0
+content_margin_top = 6.0
+content_margin_right = 13.0
+content_margin_bottom = 6.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.35, 0.19, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_field_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.23, 0.08, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_list"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.96, 0.90, 0.73, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.35, 0.19, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_list_hover"]
+bg_color = Color(0.85, 0.72, 0.47, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_scroll_track"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(0.24, 0.13, 0.065, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_date_scroll_thumb"]
+content_margin_top = 13.0
+content_margin_bottom = 13.0
+bg_color = Color(0.99, 0.76, 0.33, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.24, 0.13, 0.065, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="Theme" id="Theme_date_picker"]
+LineEdit/colors/caret_color = Color(0.25, 0.13, 0.06, 1)
+LineEdit/colors/font_color = Color(0.25, 0.13, 0.06, 1)
+LineEdit/colors/font_placeholder_color = Color(0.42, 0.31, 0.20, 1)
+LineEdit/styles/normal = SubResource("StyleBoxFlat_date_field")
+LineEdit/styles/focus = SubResource("StyleBoxFlat_date_field_focus")
+OptionButton/colors/font_color = Color(0.25, 0.13, 0.06, 1)
+OptionButton/colors/font_disabled_color = Color(0.46, 0.39, 0.28, 1)
+OptionButton/colors/font_focus_color = Color(0.25, 0.13, 0.06, 1)
+OptionButton/colors/font_hover_color = Color(0.25, 0.13, 0.06, 1)
+OptionButton/colors/font_pressed_color = Color(0.25, 0.13, 0.06, 1)
+OptionButton/constants/arrow_margin = 12
+OptionButton/constants/modulate_arrow = 1
+OptionButton/styles/disabled = SubResource("StyleBoxFlat_date_field")
+OptionButton/styles/focus = SubResource("StyleBoxFlat_date_field_focus")
+OptionButton/styles/hover = SubResource("StyleBoxFlat_date_field")
+OptionButton/styles/normal = SubResource("StyleBoxFlat_date_field")
+OptionButton/styles/pressed = SubResource("StyleBoxFlat_date_field")
+PopupMenu/colors/font_color = Color(0.25, 0.13, 0.06, 1)
+PopupMenu/colors/font_disabled_color = Color(0.46, 0.39, 0.28, 1)
+PopupMenu/colors/font_hover_color = Color(0.25, 0.13, 0.06, 1)
+PopupMenu/constants/item_start_padding = 8
+PopupMenu/constants/item_end_padding = 8
+PopupMenu/styles/hover = SubResource("StyleBoxFlat_date_list_hover")
+PopupMenu/styles/panel = SubResource("StyleBoxFlat_date_list")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_date_scroll_thumb")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_date_scroll_thumb")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_date_scroll_thumb")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_date_scroll_track")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_date_scroll_track")
+
 [node name="HogwartsNamecard" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -136,704 +178,305 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 material = SubResource("ShaderMaterial_hall")
-color = Color(1, 1, 1, 1)
 
-[node name="HouseTint" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Card" type="Control" parent="."]
+offset_right = 1536.0
+offset_bottom = 1024.0
 mouse_filter = 2
-color = Color(0.45, 0.0, 0.0, 0.12)
 
-[node name="CardContainer" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="CardBundle" type="Control" parent="CardContainer"]
-custom_minimum_size = Vector2(1080, 630)
-layout_mode = 2
-
-[node name="GoldFrame" type="Panel" parent="CardContainer/CardBundle"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gold")
-
-[node name="WoodFrame" type="Panel" parent="CardContainer/CardBundle"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wood")
-
-[node name="ParchmentFill" type="ColorRect" parent="CardContainer/CardBundle"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-material = SubResource("ShaderMaterial_parch")
-color = Color(1, 1, 1, 1)
-
-[node name="CenterCard" type="PanelContainer" parent="CardContainer/CardBundle"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
-
-[node name="Margin" type="MarginContainer" parent="CardContainer/CardBundle/CenterCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 16
-
-[node name="CardLayout" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Header" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout"]
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="CrestSpacer" type="Control" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-
-[node name="Title" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.22, 0.10, 0.04, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
-theme_override_font_sizes/font_size = 26
-text = "HOGWARTS SCHOOL"
-horizontal_alignment = 1
-
-[node name="OfWitchcraft" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.22, 0.08, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "of Witchcraft and Wizardry"
-horizontal_alignment = 1
-
-[node name="LatinMotto" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.50, 0.32, 0.12, 0.9)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 11
-text = "Draco Dormiens Nunquam Titillandus"
-horizontal_alignment = 1
-
-[node name="SubRow" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="Subtitle" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header/SubRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.22, 0.08, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
-text = "✦  OFFICIAL STUDENT IDENTIFICATION  ✦"
-
-[node name="OrgBadge" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header/SubRow"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_org_badge")
-
-[node name="LblOrganization" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Header/SubRow/OrgBadge"]
+[node name="Artwork" type="TextureRect" parent="Card"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.84, 0.55, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Registry" type="Control" parent="Card"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="RegistryLabels" type="Control" parent="Card/Registry"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="NameHeading" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 490.0
+offset_top = 320.0
+offset_right = 1150.0
+offset_bottom = 348.0
+theme_override_colors/font_color = Color(0.19, 0.09, 0.04, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 10
-text = "Organization: Vitamin-C"
-
-[node name="GoldLine" type="HSeparator" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_gold")
-
-[node name="Content" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 24
-
-[node name="PortraitColumn" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="PortraitCaption" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.26, 0.10, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 10
-text = "MAGICAL LIKENESS"
+theme_override_font_sizes/font_size = 22
+text = "STUDENT NAME"
 horizontal_alignment = 1
 
-[node name="PortraitFrame" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn"]
-custom_minimum_size = Vector2(236, 328)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_frame")
-
-[node name="ViewportContainer" type="SubViewportContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame"]
-layout_mode = 2
-stretch = true
-
-[node name="SubViewport" type="SubViewport" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer"]
-own_world_3d = true
-handle_input_locally = false
-size = Vector2i(226, 318)
-render_target_update_mode = 3
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer/SubViewport"]
-environment = SubResource("Environment_portrait")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer/SubViewport"]
-transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 2, 3, 2.5)
-light_color = Color(1, 0.92, 0.75, 1)
-light_energy = 1.35
-shadow_enabled = true
-
-[node name="Camera3D" type="Camera3D" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer/SubViewport"]
-transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 1.20, 2.05)
-fov = 38.0
-
-[node name="Character" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn/PortraitFrame/ViewportContainer/SubViewport" instance=ExtResource("2_char")]
-
-[node name="PortraitFooter" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/PortraitColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.24, 0.10, 0.85)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 11
-text = "Enchanted moving portrait"
+[node name="Divider" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 490.0
+offset_top = 437.0
+offset_right = 1150.0
+offset_bottom = 465.0
+theme_override_colors/font_color = Color(0.55, 0.32, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+text = "────────────────  ◆  ────────────────"
 horizontal_alignment = 1
 
-[node name="MiddleSection" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="NameField" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection"]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/NameField"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+[node name="RollHeading" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 498.0
+offset_top = 464.0
+offset_right = 810.0
+offset_bottom = 489.0
+theme_override_colors/font_color = Color(0.19, 0.09, 0.04, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
-text = "STUDENT FULL NAME"
+theme_override_font_sizes/font_size = 20
+text = "ROLL NO."
 
-[node name="LineName" type="LineEdit" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/NameField"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
-theme_override_colors/font_color = Color(0.16, 0.08, 0.04, 1)
-theme_override_colors/font_placeholder_color = Color(0.50, 0.40, 0.28, 1)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
-placeholder_text = "Inscribe the student's name..."
-
-[node name="RowInfo" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="RollField" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo/RollField"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+[node name="DobHeading" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 845.0
+offset_top = 464.0
+offset_right = 1148.0
+offset_bottom = 489.0
+theme_override_colors/font_color = Color(0.19, 0.09, 0.04, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
-text = "STUDENT ROLL NO."
-
-[node name="LineRoll" type="LineEdit" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo/RollField"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
-theme_override_colors/font_color = Color(0.16, 0.08, 0.04, 1)
-theme_override_colors/font_placeholder_color = Color(0.50, 0.40, 0.28, 1)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
-placeholder_text = "e.g. HOG-7429..."
-
-[node name="DobField" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo/DobField"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 20
 text = "DATE OF BIRTH"
 
-[node name="BtnDob" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/RowInfo/DobField"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 14
-text = "Select Date of Birth..."
-alignment = 0
-
-[node name="ValidityRow" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="IssuedField" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/IssuedField"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+[node name="IssuedHeading" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 498.0
+offset_top = 548.0
+offset_right = 810.0
+offset_bottom = 573.0
+theme_override_colors/font_color = Color(0.19, 0.09, 0.04, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
-text = "ISSUED BY THE SCHOOL"
+theme_override_font_sizes/font_size = 20
+text = "ISSUED"
 
-[node name="IssuedBadge" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/IssuedField"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_org_badge")
-
-[node name="LblIssued" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/IssuedField/IssuedBadge"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.58, 1)
-theme_override_fonts/font = ExtResource("9_crimson_sb")
-theme_override_font_sizes/font_size = 13
-text = "30 / 11 / 2026"
-
-[node name="ExpiryField" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/ExpiryField"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+[node name="ExpiryHeading" type="Label" parent="Card/Registry/RegistryLabels"]
+offset_left = 845.0
+offset_top = 548.0
+offset_right = 1148.0
+offset_bottom = 573.0
+theme_override_colors/font_color = Color(0.19, 0.09, 0.04, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 20
 text = "VALID UNTIL"
 
-[node name="ExpiryBadge" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/ExpiryField"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_org_badge")
-
-[node name="LblExpiry" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/ValidityRow/ExpiryField/ExpiryBadge"]
+[node name="LineName" type="LineEdit" parent="Card/Registry"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.58, 1)
-theme_override_fonts/font = ExtResource("9_crimson_sb")
-theme_override_font_sizes/font_size = 13
-text = "NEVER"
-
-[node name="HouseSection" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Label" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 11
-text = "HOUSE AFFILIATION"
-
-[node name="HouseGrid" type="GridContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 8
-columns = 2
-
-[node name="BtnGryffindor" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/HouseGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "🦁  Gryffindor"
-
-[node name="BtnSlytherin" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/HouseGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "🐍  Slytherin"
-
-[node name="BtnRavenclaw" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/HouseGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "🦅  Ravenclaw"
-
-[node name="BtnHufflepuff" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/HouseGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "🦡  Hufflepuff"
-
-[node name="SortedHouseCrest" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="CrestMargin" type="MarginContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
-
-[node name="CrestRow" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin"]
-layout_mode = 2
-theme_override_constants/separation = 14
+accessibility_name = "Student Name"
+tooltip_text = "Edit student name"
+theme_override_colors/font_color = Color(0.20, 0.08, 0.025, 1)
+theme_override_colors/font_placeholder_color = Color(0.42, 0.27, 0.11, 1)
+theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
+theme_override_fonts/font = ExtResource("11_allura")
+theme_override_font_sizes/font_size = 132
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ink")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ink_focus")
 alignment = 1
+placeholder_text = "Inscribe your name"
 
-[node name="SortedCrestEmblem" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow"]
+[node name="LineRoll" type="LineEdit" parent="Card/Registry"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
-text = "🦁"
+accessibility_name = "Roll Number"
+tooltip_text = "Edit student roll number"
+theme_override_colors/font_color = Color(0.20, 0.08, 0.025, 1)
+theme_override_colors/font_placeholder_color = Color(0.42, 0.27, 0.11, 1)
+theme_override_colors/caret_color = Color(0.22, 0.10, 0.04, 1)
+theme_override_fonts/font = SubResource("FontVariation_registry")
+theme_override_font_sizes/font_size = 39
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ink")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ink_focus")
+placeholder_text = "Inscribe roll no."
+
+[node name="BtnDob" type="Button" parent="Card/Registry"]
+unique_name_in_owner = true
+accessibility_name = "Date of Birth"
+tooltip_text = "Open the date of birth calendar"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.20, 0.08, 0.025, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.18, 0.06, 1)
+theme_override_colors/font_pressed_color = Color(0.32, 0.18, 0.06, 1)
+theme_override_fonts/font = SubResource("FontVariation_registry")
+theme_override_font_sizes/font_size = 39
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ink")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ink_focus")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ink_focus")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ink_focus")
+alignment = 0
+
+[node name="LblIssued" type="Label" parent="Card/Registry"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.20, 0.08, 0.025, 1)
+theme_override_fonts/font = SubResource("FontVariation_registry")
+theme_override_font_sizes/font_size = 39
 vertical_alignment = 1
 
-[node name="CrestMeta" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="SortedCrestHouse" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
+[node name="LblExpiry" type="Label" parent="Card/Registry"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
-theme_override_font_sizes/font_size = 18
-text = "GRYFFINDOR"
+theme_override_colors/font_color = Color(0.43, 0.08, 0.06, 1)
+theme_override_fonts/font = SubResource("FontVariation_expiry")
+theme_override_font_sizes/font_size = 39
+vertical_alignment = 1
 
-[node name="SortedCrestMotto" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 13
-text = "BRAVERY • VALOUR"
-
-[node name="SortedCrestNote" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/MiddleSection/HouseSection/SortedHouseCrest/CrestMargin/CrestRow/CrestMeta"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 11
-text = "Assigned by the Sorting Hat"
-
-[node name="RightStampArea" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="SealTitle" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.24, 0.08, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 10
-text = "HEADMASTER'S WAX SEAL"
-horizontal_alignment = 1
-
-[node name="Center" type="CenterContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea"]
-layout_mode = 2
-
-[node name="StampPanel" type="PanelContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea/Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(158, 158)
-layout_mode = 2
-
-[node name="StampContent" type="VBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea/Center/StampPanel"]
-layout_mode = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="StampEmblem" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea/Center/StampPanel/StampContent"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 42
-text = "🦁"
-horizontal_alignment = 1
-
-[node name="StampHouseName" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea/Center/StampPanel/StampContent"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.83, 0.65, 0.15, 1)
-theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
-theme_override_font_sizes/font_size = 13
-text = "GRYFFINDOR"
-horizontal_alignment = 1
-
-[node name="StampSubtitle" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea/Center/StampPanel/StampContent"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.83, 0.65, 0.15, 0.85)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 10
-text = "BRAVERY • VALOUR"
-horizontal_alignment = 1
-
-[node name="CouncilSign" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/Content/RightStampArea"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.26, 0.12, 0.9)
-theme_override_fonts/font = ExtResource("8_crimson")
-theme_override_font_sizes/font_size = 11
-text = "By order of the
-Board of Governors
-Valid for all terms"
-horizontal_alignment = 1
-
-[node name="BottomActions" type="HBoxContainer" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="BtnBack" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "← Edit Character"
-
-[node name="ToastLabel" type="Label" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("8_crimson")
-horizontal_alignment = 1
-
-[node name="BtnDownload" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 13
-text = "Save ID Card"
-
-[node name="BtnEnter" type="Button" parent="CardContainer/CardBundle/CenterCard/Margin/CardLayout/BottomActions"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
-theme_override_font_sizes/font_size = 13
-text = "Enter Hogwarts"
-
-[node name="Filigree" type="Control" parent="CardContainer/CardBundle"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Actions" type="Control" parent="Card"]
 mouse_filter = 2
-script = ExtResource("10_filigree")
+theme = SubResource("Theme_art_hotspots")
 
-[node name="CandleSparks" type="CPUParticles2D" parent="CardContainer/CardBundle"]
-position = Vector2(540, 315)
-amount = 22
-lifetime = 4.5
-preprocess = 2.0
-emission_shape = 3
-emission_rect_extents = Vector2(500, 280)
-direction = Vector2(0, -1)
-spread = 180.0
-gravity = Vector2(0, -12)
-initial_velocity_min = 3.0
-initial_velocity_max = 16.0
-scale_amount_min = 1.0
-scale_amount_max = 2.2
-color = Color(0.95, 0.80, 0.40, 0.55)
+[node name="BtnBack" type="Button" parent="Card/Actions"]
+unique_name_in_owner = true
+tooltip_text = "Edit Character"
+accessibility_name = "Edit Character"
+mouse_default_cursor_shape = 2
+
+[node name="BtnDownload" type="Button" parent="Card/Actions"]
+unique_name_in_owner = true
+tooltip_text = "Save ID Card"
+accessibility_name = "Save ID Card"
+mouse_default_cursor_shape = 2
+
+[node name="BtnEnter" type="Button" parent="Card/Actions"]
+unique_name_in_owner = true
+tooltip_text = "Enter Hogwarts"
+accessibility_name = "Enter Hogwarts"
+mouse_default_cursor_shape = 2
+
+[node name="HouseGrid" type="GridContainer" parent="."]
+unique_name_in_owner = true
+columns = 4
+theme_override_constants/h_separation = 12
+
+[node name="BtnGryffindor" type="Button" parent="HouseGrid"]
+text = "Gryffindor"
+
+[node name="BtnSlytherin" type="Button" parent="HouseGrid"]
+text = "Slytherin"
+
+[node name="BtnRavenclaw" type="Button" parent="HouseGrid"]
+text = "Ravenclaw"
+
+[node name="BtnHufflepuff" type="Button" parent="HouseGrid"]
+text = "Hufflepuff"
+
+[node name="ToastLabel" type="Label" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.71, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.07, 0.02, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+
+[node name="IssueDateTimer" type="Timer" parent="."]
+wait_time = 15.0
+autostart = true
 
 [node name="DatePickerPopup" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(300, 320)
+custom_minimum_size = Vector2(368, 270)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -160.0
-offset_right = 150.0
-offset_bottom = 160.0
+offset_left = -184.0
+offset_top = -135.0
+offset_right = 184.0
+offset_bottom = 135.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_date_picker")
 theme_override_styles/panel = SubResource("StyleBoxFlat_calendar_box")
 script = ExtResource("3_datepicker")
 
 [node name="Margin" type="MarginContainer" parent="DatePickerPopup"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
 
 [node name="Layout" type="VBoxContainer" parent="DatePickerPopup/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
-[node name="HeaderBar" type="HBoxContainer" parent="DatePickerPopup/Margin/Layout"]
+[node name="Title" type="Label" parent="DatePickerPopup/Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="BtnPrevYear" type="Button" parent="DatePickerPopup/Margin/Layout/HeaderBar"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "<<"
-
-[node name="BtnPrevMonth" type="Button" parent="DatePickerPopup/Margin/Layout/HeaderBar"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "<"
-
-[node name="LblMonthYear" type="Label" parent="DatePickerPopup/Margin/Layout/HeaderBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.28, 0.14, 0.06, 1)
+theme_override_colors/font_color = Color(0.23, 0.11, 0.05, 1)
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
-theme_override_font_sizes/font_size = 14
-text = "July 1998"
+theme_override_font_sizes/font_size = 22
+text = "Date of Birth"
 horizontal_alignment = 1
 
-[node name="BtnNextMonth" type="Button" parent="DatePickerPopup/Margin/Layout/HeaderBar"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = ">"
-
-[node name="BtnNextYear" type="Button" parent="DatePickerPopup/Margin/Layout/HeaderBar"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = ">>"
-
-[node name="WeekdaysRow" type="HBoxContainer" parent="DatePickerPopup/Margin/Layout"]
-layout_mode = 2
-alignment = 1
-
-[node name="Mo" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Mo"
-horizontal_alignment = 1
-
-[node name="Tu" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Tu"
-horizontal_alignment = 1
-
-[node name="We" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "We"
-horizontal_alignment = 1
-
-[node name="Th" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Th"
-horizontal_alignment = 1
-
-[node name="Fr" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Fr"
-horizontal_alignment = 1
-
-[node name="Sa" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Sa"
-horizontal_alignment = 1
-
-[node name="Su" type="Label" parent="DatePickerPopup/Margin/Layout/WeekdaysRow"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.28, 0.12, 1)
-theme_override_font_sizes/font_size = 11
-text = "Su"
-horizontal_alignment = 1
-
-[node name="DaysGrid" type="GridContainer" parent="DatePickerPopup/Margin/Layout"]
-unique_name_in_owner = true
+[node name="Fields" type="GridContainer" parent="DatePickerPopup/Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 7
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 2
 
-[node name="BtnClose" type="Button" parent="DatePickerPopup/Margin/Layout"]
-unique_name_in_owner = true
+[node name="YearLabel" type="Label" parent="DatePickerPopup/Margin/Layout/Fields"]
+custom_minimum_size = Vector2(65, 0)
 layout_mode = 2
-focus_mode = 0
-text = "Cancel / Close"
+theme_override_colors/font_color = Color(0.28, 0.14, 0.06, 1)
+text = "Year"
+
+[node name="YearSelect" type="OptionButton" parent="DatePickerPopup/Margin/Layout/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+accessibility_name = "Birth year"
+
+[node name="MonthLabel" type="Label" parent="DatePickerPopup/Margin/Layout/Fields"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.14, 0.06, 1)
+text = "Month"
+
+[node name="MonthSelect" type="OptionButton" parent="DatePickerPopup/Margin/Layout/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+accessibility_name = "Birth month"
+
+[node name="DayLabel" type="Label" parent="DatePickerPopup/Margin/Layout/Fields"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.14, 0.06, 1)
+text = "Day"
+
+[node name="DaySelect" type="OptionButton" parent="DatePickerPopup/Margin/Layout/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+accessibility_name = "Birth day"
+
+[node name="Actions" type="HBoxContainer" parent="DatePickerPopup/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnClose" type="Button" parent="DatePickerPopup/Margin/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="BtnApply" type="Button" parent="DatePickerPopup/Margin/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+disabled = true
+text = "OK"

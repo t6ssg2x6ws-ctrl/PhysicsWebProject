@@ -110,6 +110,7 @@ func _ready() -> void:
 	print("[PASS] Student identity (Name, Roll, DOB, House, Org: Vitamin-C) verified and persisted")
 	
 	# 8. Test Hogwarts Namecard scene & Date Picker
+	CustomizationManager.current_data.issued_date = "01 / 01 / 2000"
 	var namecard_scene = load("res://scenes/ui/hogwarts_namecard.tscn")
 	var namecard = namecard_scene.instantiate()
 	add_child(namecard)
@@ -119,14 +120,29 @@ func _ready() -> void:
 	date_picker.open_calendar("13 / 02 / 1981")
 	assert(date_picker.current_year == 1981, "Date picker parses year correctly")
 	assert(date_picker.current_month == 2, "Date picker parses month correctly")
-	assert(not namecard.lbl_issued.text.is_empty(), "Issued date must be set to the real system date")
-	assert(namecard.lbl_issued.text.contains(" / "), "Issued date must use DD / MM / YYYY format")
+	assert(date_picker.day_select.get_item_index(29) == -1, "February 1981 must stop at 28 days")
+	date_picker.hide_calendar()
+	date_picker.open_calendar()
+	assert(date_picker.month_select.disabled and date_picker.day_select.disabled, "A blank birthday starts with year selection")
+	assert(date_picker.btn_apply.disabled, "A partial birthday cannot be applied")
+	date_picker.year_select.item_selected.emit(date_picker.year_select.get_item_index(2000))
+	assert(not date_picker.month_select.disabled and date_picker.day_select.disabled, "Selecting a year enables month selection")
+	date_picker.month_select.item_selected.emit(date_picker.month_select.get_item_index(2))
+	assert(not date_picker.day_select.disabled, "Selecting a month enables day selection")
+	assert(date_picker.day_select.get_item_index(29) > 0, "February 2000 must include leap day")
+	date_picker.day_select.item_selected.emit(date_picker.day_select.get_item_index(29))
+	date_picker.btn_apply.pressed.emit()
+	assert(namecard.btn_dob.text == "29 / 02 / 2000", "Applying the date updates the ID card")
+	assert(CustomizationManager.current_data.date_of_birth == "29 / 02 / 2000", "The completed birthday is saved to the profile")
+	var today := Time.get_date_dict_from_system()
+	var local_date := "%02d / %02d / %04d" % [today.day, today.month, today.year]
+	assert(namecard.lbl_issued.text == local_date, "Today's local date must replace an old issued date")
 	assert(namecard.lbl_expiry.text == "NEVER", "Expiry must default to NEVER")
 	CustomizationManager.save_current_character()
 	CustomizationManager.load_saved_character()
 	assert(CustomizationManager.current_data.issued_date == namecard.lbl_issued.text, "Issued date persisted")
 	assert(CustomizationManager.current_data.expiry_date == "NEVER", "NEVER expiry persisted")
-	print("[PASS] HogwartsNamecard scene, validity dates and DatePickerPopup verified")
+	print("[PASS] Sequential birthday selection, leap dates and local issue date verified")
 	
 	# 9. Test startup PlayerEntry auto-fill, single house crest lock, and embedded transitions
 	var entry_scene = load("res://scenes/ui/player_entry.tscn")
@@ -152,8 +168,8 @@ func _ready() -> void:
 	auto_card.lock_house("Slytherin")
 	assert(auto_card.house_locked, "House must be locked after lock_house")
 	assert(auto_card.selected_house == "Slytherin", "Locked house must match Sorting Hat result")
-	assert(not auto_card.house_grid.visible and auto_card.sorted_house_crest.visible, "Locked card must display only the single house crest")
-	assert(auto_card.sorted_crest_house.text == "SLYTHERIN", "Sorted house crest must match locked house")
+	assert(not auto_card.house_grid.visible, "Locked card must hide manual house selection")
+	assert(auto_card.artwork.texture.resource_path.ends_with("/wizard_id/slytherin.png"), "Illustrated card must match the locked house")
 	auto_card._select_house("Gryffindor")
 	assert(auto_card.selected_house == "Slytherin", "Locked house must ignore manual changes")
 	

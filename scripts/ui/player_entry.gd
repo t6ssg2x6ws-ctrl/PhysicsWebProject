@@ -39,7 +39,7 @@ func submit_name() -> bool:
 	var entered_name := line_name.text.strip_edges()
 	if entered_name.is_empty():
 		SoundFX.play_ui(self, &"toast_warn", -7.0)
-		validation_label.text = "Please inscribe your wizard name before entering."
+		validation_label.text = "Please enter a name to continue."
 		line_name.grab_focus()
 		return false
 	if CustomizationManager:

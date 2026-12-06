@@ -24,7 +24,7 @@ extends Resource
 @export var date_of_birth: String = ""
 @export var house: String = "Gryffindor" # Gryffindor, Hufflepuff, Ravenclaw, Slytherin
 @export var organization: String = "Vitamin-C"
-@export var issued_date: String = "" # Set to real system date when the card is first opened/registered
+@export var issued_date: String = "" # Updated to the local date by the ID card.
 @export var expiry_date: String = "NEVER" # Hogwarts ID cards never expire
 
 func to_dict() -> Dictionary:
