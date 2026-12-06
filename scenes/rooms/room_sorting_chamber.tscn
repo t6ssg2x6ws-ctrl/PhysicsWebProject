@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sorting_guardian.tscn" id="16_guardian"]
 [ext_resource type="PackedScene" path="res://scenes/props/sorting_hall_roof.tscn" id="17_roof"]
 [ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="18_brass"]
+[ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="19_caption_scroll"]
 
 [sub_resource type="BoxMesh" id="SlabMesh"]
 size = Vector3(10.5, 0.4, 10)
@@ -395,15 +396,48 @@ scale = Vector3(1.23, 1.23, 1.23)
 position = Vector3(0, 0.94, 0)
 shape = SubResource("HatInteract")
 
-[node name="PauseLine" type="Label3D" parent="HatStation"]
-position = Vector3(0, 2.07, 0.23)
+[node name="Captions" type="CanvasLayer" parent="HatStation"]
+layer = 8
 visible = false
-text = "Hmm…"
-font = ExtResource("13_font")
-font_size = 44
-pixel_size = 0.0045
-outline_size = 10
-modulate = Color(1, 0.89, 0.66, 1)
+
+[node name="Panel" type="PanelContainer" parent="HatStation/Captions"]
+anchor_left = 0.30
+anchor_top = 1.0
+anchor_right = 0.70
+anchor_bottom = 1.0
+offset_top = -154.0
+offset_bottom = -52.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("19_caption_scroll")
+
+[node name="Lines" type="VBoxContainer" parent="HatStation/Captions/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Speaker" type="Label" parent="HatStation/Captions/Panel/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.09, 0.12, 1)
+theme_override_fonts/font = ExtResource("13_font")
+theme_override_font_sizes/font_size = 18
+text = "Sorting Hat"
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="HatStation/Captions/Panel/Lines"]
+custom_minimum_size = Vector2(52, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.58, 0.39, 0.21, 1)
+
+[node name="Dialogue" type="Label" parent="HatStation/Captions/Panel/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.10, 0.065, 1)
+theme_override_fonts/font = ExtResource("13_font")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="HouseReveal" instance=ExtResource("11_reveal") parent="HatStation"]
 visible = false
