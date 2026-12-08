@@ -1,0 +1,76 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/glasses_base.gd" id="1_gb"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_FrameTop"]
+size = Vector3(0.21, 0.014, 0.014)
+
+[sub_resource type="BoxMesh" id="BoxMesh_FrameSide"]
+size = Vector3(0.014, 0.16, 0.014)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Bridge"]
+size = Vector3(0.14, 0.012, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Temple"]
+size = Vector3(0.012, 0.012, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Lens"]
+size = Vector3(0.19, 0.14, 0.005)
+
+[node name="GlassesSquareShaded" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+script = ExtResource("1_gb")
+frame_color = Color(0.18, 0.16, 0.15, 1)
+lens_tint = Color(0.95, 0.97, 1.0, 0.08)
+
+[node name="FrameLeftTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.073, 0)
+mesh = SubResource("BoxMesh_FrameTop")
+
+[node name="FrameLeftBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, -0.073, 0)
+mesh = SubResource("BoxMesh_FrameTop")
+
+[node name="FrameLeftOuter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.268, 0, 0)
+mesh = SubResource("BoxMesh_FrameSide")
+
+[node name="FrameLeftInner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.072, 0, 0)
+mesh = SubResource("BoxMesh_FrameSide")
+
+[node name="FrameRightTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.073, 0)
+mesh = SubResource("BoxMesh_FrameTop")
+
+[node name="FrameRightBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, -0.073, 0)
+mesh = SubResource("BoxMesh_FrameTop")
+
+[node name="FrameRightOuter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.268, 0, 0)
+mesh = SubResource("BoxMesh_FrameSide")
+
+[node name="FrameRightInner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.072, 0, 0)
+mesh = SubResource("BoxMesh_FrameSide")
+
+[node name="Bridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("BoxMesh_Bridge")
+
+[node name="TempleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.02, -0.08)
+mesh = SubResource("BoxMesh_Temple")
+
+[node name="TempleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.02, -0.08)
+mesh = SubResource("BoxMesh_Temple")
+
+[node name="LensLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, 0.005)
+mesh = SubResource("BoxMesh_Lens")
+
+[node name="LensRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0, 0.005)
+mesh = SubResource("BoxMesh_Lens")

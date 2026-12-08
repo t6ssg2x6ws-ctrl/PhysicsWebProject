@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+radius = 0.48
+height = 0.65
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tail"]
+radius = 0.12
+height = 0.52
+
+[node name="HairPigtails" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.04)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="TailLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, -0.45, -0.15, -0.12)
+mesh = SubResource("CapsuleMesh_tail")
+
+[node name="TailRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.45, -0.15, -0.12)
+mesh = SubResource("CapsuleMesh_tail")

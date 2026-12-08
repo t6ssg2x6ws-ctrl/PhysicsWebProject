@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+radius = 0.52
+height = 0.72
+
+[sub_resource type="SphereMesh" id="SphereMesh_curl"]
+radius = 0.22
+height = 0.35
+
+[node name="HairCurls" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.04)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="CurlLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.40, 0.12, 0.10)
+mesh = SubResource("SphereMesh_curl")
+
+[node name="CurlRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.40, 0.12, 0.10)
+mesh = SubResource("SphereMesh_curl")
+
+[node name="CurlTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.05)
+mesh = SubResource("SphereMesh_curl")

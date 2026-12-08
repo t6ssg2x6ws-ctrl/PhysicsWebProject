@@ -1,0 +1,349 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/customization_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/character/character.tscn" id="2_character"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_viewport_bg"]
+bg_color = Color(0.95, 0.92, 0.88, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.83, 0.77, 1)
+
+[sub_resource type="Environment" id="Environment_cozy"]
+background_mode = 1
+background_color = Color(0.95, 0.92, 0.88, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.96, 0.92, 1)
+ambient_light_energy = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+top_radius = 0.75
+bottom_radius = 0.82
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pedestal"]
+albedo_color = Color(0.88, 0.82, 0.74, 1)
+roughness = 0.85
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_right_panel"]
+bg_color = Color(0.99, 0.98, 0.97, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.90, 0.86, 0.80, 1)
+shadow_color = Color(0.40, 0.32, 0.25, 0.08)
+shadow_size = 12
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_divider"]
+color = Color(0.90, 0.85, 0.80, 1)
+thickness = 2
+
+[node name="CustomizationScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.97, 0.95, 0.92, 1)
+
+[node name="HSplit" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="ViewportArea" type="PanelContainer" parent="HSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.05
+theme_override_styles/panel = SubResource("StyleBoxFlat_viewport_bg")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="HSplit/ViewportArea"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="HSplit/ViewportArea/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(580, 680)
+render_target_update_mode = 3
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport"]
+environment = SubResource("Environment_cozy")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport"]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 2, 3.5, 3)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport"]
+transform = Transform3D(0.707, 0.354, -0.612, 0, 0.866, 0.5, 0.707, -0.354, 0.612, -2.5, 2, 2.5)
+light_color = Color(0.92, 0.94, 1, 1)
+light_energy = 0.45
+
+[node name="Pedestal" type="MeshInstance3D" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+mesh = SubResource("CylinderMesh_pedestal")
+surface_material_override/0 = SubResource("StandardMaterial3D_pedestal")
+
+[node name="Character" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport" instance=ExtResource("2_character")]
+
+[node name="Camera3D" type="Camera3D" parent="HSplit/ViewportArea/SubViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 1.20, 2.35)
+fov = 42.0
+
+[node name="DragHintMargin" type="MarginContainer" parent="HSplit/ViewportArea"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/margin_bottom = 16
+
+[node name="DragHint" type="Label" parent="HSplit/ViewportArea/DragHintMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.48, 0.42, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "✦ Click & drag to rotate character"
+horizontal_alignment = 1
+
+[node name="RightPanel" type="PanelContainer" parent="HSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_right_panel")
+
+[node name="Margin" type="MarginContainer" parent="HSplit/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="HSplit/RightPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="HSplit/RightPanel/Margin/Layout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.25, 0.20, 1)
+theme_override_font_sizes/font_size = 22
+text = "Create Your Character For Student Card"
+
+[node name="Subtitle" type="Label" parent="HSplit/RightPanel/Margin/Layout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.50, 0.44, 1)
+theme_override_font_sizes/font_size = 13
+text = "Customize your character's look"
+
+[node name="TabBar" type="HBoxContainer" parent="HSplit/RightPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabBtnFace" type="Button" parent="HSplit/RightPanel/Margin/Layout/TabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Face"
+
+[node name="TabBtnSkin" type="Button" parent="HSplit/RightPanel/Margin/Layout/TabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Skin"
+
+[node name="TabBtnHair" type="Button" parent="HSplit/RightPanel/Margin/Layout/TabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Hair"
+
+[node name="TabBtnCheek" type="Button" parent="HSplit/RightPanel/Margin/Layout/TabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Cheek"
+
+[node name="TabBtnGlasses" type="Button" parent="HSplit/RightPanel/Margin/Layout/TabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Glasses"
+
+[node name="Divider" type="HSeparator" parent="HSplit/RightPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_divider")
+
+[node name="ScrollArea" type="ScrollContainer" parent="HSplit/RightPanel/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TabContents" type="MarginContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_right = 8
+
+[node name="ContentFace" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ExprLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentFace"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Facial Expression"
+
+[node name="FacePresetGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentFace"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="EyeLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentFace"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Eye / Iris Color"
+
+[node name="EyeSwatchGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentFace"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="ContentSkin" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SkinLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentSkin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Skin Tone Palette"
+
+[node name="SkinSwatchGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentSkin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="ContentHair" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HairColorLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentHair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Hair Color"
+
+[node name="HairSwatchGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentHair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="HairStyleLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentHair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Hairstyle"
+
+[node name="HairStyleGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentHair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="ContentCheek" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CheekLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentCheek"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Cheek Style"
+
+[node name="CheekGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentCheek"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="ContentGlasses" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GlassesLabel" type="Label" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentGlasses"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.30, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "Eyewear"
+
+[node name="GlassesGrid" type="GridContainer" parent="HSplit/RightPanel/Margin/Layout/ScrollArea/TabContents/ContentGlasses"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="BottomBar" type="VBoxContainer" parent="HSplit/RightPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnDone" type="Button" parent="HSplit/RightPanel/Margin/Layout/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Done ✨"

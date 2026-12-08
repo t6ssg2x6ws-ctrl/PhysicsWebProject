@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FacePresetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/face_preset_data.gd" id="1_face"]
+
+[resource]
+script = ExtResource("1_face")
+id = "cheerful"
+name = "Cheerful"
+expression_name = "Happy & Smiling"
+mouth_style = "smile"
+eye_scale = Vector3(1, 1, 1)
+eye_winking_right = false
+eye_sleepy = false
+blush_visible = true
+blush_color = Color(1, 0.45, 0.5, 0.55)

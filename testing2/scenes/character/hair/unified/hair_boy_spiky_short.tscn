@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_hb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cap"]
+radius = 0.47
+height = 1.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_spike"]
+radius = 0.055
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fringe"]
+radius = 0.065
+height = 0.28
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_side"]
+radius = 0.12
+height = 0.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_back"]
+radius = 0.38
+height = 1.0
+
+[node name="HairBoySpiky" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="ScalpCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 0.82, 0, 0.18, 0)
+mesh = SubResource("CapsuleMesh_cap")
+
+[node name="SpikeCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.65, 0, 0.36, 0.16)
+mesh = SubResource("CapsuleMesh_spike")
+
+[node name="SpikeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984, 0.179, 0, -0.179, 0.984, 0, 0, 0, 0.65, -0.16, 0.33, 0.15)
+mesh = SubResource("CapsuleMesh_spike")
+
+[node name="SpikeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984, -0.179, 0, 0.179, 0.984, 0, 0, 0, 0.65, 0.16, 0.33, 0.15)
+mesh = SubResource("CapsuleMesh_spike")
+
+[node name="SpikeFarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.961, 0.276, 0, -0.276, 0.961, 0, 0, 0, 0.6, -0.3, 0.29, 0.12)
+mesh = SubResource("CapsuleMesh_spike")
+
+[node name="SpikeFarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.961, -0.276, 0, 0.276, 0.961, 0, 0, 0, 0.6, 0.3, 0.29, 0.12)
+mesh = SubResource("CapsuleMesh_spike")
+
+[node name="FrontFringe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.42, 0, 0.28, 0.3)
+mesh = SubResource("CapsuleMesh_fringe")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.995, -0.1, 0, 0.1, 0.995, 0, 0, 0, 0.55, -0.39, 0.03, -0.04)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.995, 0.1, 0, -0.1, 0.995, 0, 0, 0, 0.55, 0.39, 0.03, -0.04)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="BackBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 0, 0.06, -0.3)
+mesh = SubResource("CapsuleMesh_back")

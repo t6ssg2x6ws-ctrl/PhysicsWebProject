@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+radius = 0.50
+height = 0.70
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_side"]
+radius = 0.14
+height = 0.55
+
+[node name="HairBob" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.06)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.38, -0.15, 0.12)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, -0.259, 0, 1, 0, 0.259, 0, 0.966, 0.38, -0.15, 0.12)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, -0.12, -0.36)
+mesh = SubResource("CapsuleMesh_side")

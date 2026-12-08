@@ -1,0 +1,6 @@
+issued=30 / 11 / 2026 expiry=NEVER
+card_rect=[P: (116.0, 61.0), S: (1048.0, 598.0)]
+issued_rect=[P: (416.0, 371.0), S: (222.0, 15.0)]
+expiry_rect=[P: (678.0, 371.0), S: (222.0, 15.0)]
+issued_inside=true expiry_inside=true
+screenshot_err=0 size=(1280, 720)

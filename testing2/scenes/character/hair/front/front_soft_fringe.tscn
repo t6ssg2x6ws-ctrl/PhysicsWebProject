@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_base"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_scalp"]
+radius = 0.47
+height = 0.55
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fringe_strand"]
+radius = 0.055
+height = 0.28
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_side_flow"]
+radius = 0.075
+height = 0.54
+
+[node name="FrontSoftFringe" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="BaseScalp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 0.88, 0.28, 0, -0.28, 0.88, 0, 0.16, 0.02)
+mesh = SubResource("CapsuleMesh_scalp")
+
+[node name="FringeCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, -0.259, 0, 0.259, 0.966, 0, 0.10, 0.36)
+mesh = SubResource("CapsuleMesh_fringe_strand")
+
+[node name="FringeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0.15, -0.21, -0.13, 0.98, 0.12, 0.22, -0.09, 0.97, -0.13, 0.08, 0.35)
+mesh = SubResource("CapsuleMesh_fringe_strand")
+
+[node name="FringeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, -0.15, 0.21, 0.13, 0.98, 0.12, -0.22, -0.09, 0.97, 0.13, 0.08, 0.35)
+mesh = SubResource("CapsuleMesh_fringe_strand")
+
+[node name="SideTressLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, -0.259, 0, 1, 0, 0.259, 0, 0.966, -0.38, -0.10, 0.16)
+mesh = SubResource("CapsuleMesh_side_flow")
+
+[node name="SideTressRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, 0.38, -0.10, 0.16)
+mesh = SubResource("CapsuleMesh_side_flow")

@@ -1,0 +1,135 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_hb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_CrownDome"]
+radius = 0.47
+height = 1.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_SolidBack"]
+radius = 0.38
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_TopCenterPart"]
+radius = 0.16
+height = 0.26
+
+[sub_resource type="SphereMesh" id="SphereMesh_PartRight"]
+radius = 0.16
+height = 0.26
+
+[sub_resource type="SphereMesh" id="SphereMesh_FringeOuterLeft"]
+radius = 0.14
+height = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_FringeOuterRight"]
+radius = 0.14
+height = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_SideFrameLeft"]
+radius = 0.20
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_SideFrameRight"]
+radius = 0.20
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackUpper"]
+radius = 0.43
+height = 0.62
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackMidLeft"]
+radius = 0.22
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackMidRight"]
+radius = 0.22
+height = 0.56
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackLowerCenter"]
+radius = 0.20
+height = 0.52
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackLowerLeft"]
+radius = 0.14
+height = 0.40
+
+[sub_resource type="SphereMesh" id="SphereMesh_BackLowerRight"]
+radius = 0.14
+height = 0.40
+
+[sub_resource type="SphereMesh" id="SphereMesh_TipLeft"]
+radius = 0.10
+height = 0.26
+
+[sub_resource type="SphereMesh" id="SphereMesh_TipRight"]
+radius = 0.10
+height = 0.26
+
+[node name="HairGirlLongStraight" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="CrownDome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.28, 0, 0, 0, 0.82, 0, 0.27, 0)
+mesh = SubResource("CapsuleMesh_CrownDome")
+
+[node name="TopCenterPart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, -0.14, 0.21, 0.40)
+mesh = SubResource("SphereMesh_TopCenterPart")
+
+[node name="PartRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, 0.14, 0.21, 0.40)
+mesh = SubResource("SphereMesh_PartRight")
+
+[node name="FringeOuterLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, -0.32, 0.16, 0.40)
+mesh = SubResource("SphereMesh_FringeOuterLeft")
+
+[node name="FringeOuterRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.25, 0.32, 0.16, 0.40)
+mesh = SubResource("SphereMesh_FringeOuterRight")
+
+[node name="SideFrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.72, -0.44, -0.02, -0.04)
+mesh = SubResource("SphereMesh_SideFrameLeft")
+
+[node name="SideFrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.72, 0.44, -0.02, -0.04)
+mesh = SubResource("SphereMesh_SideFrameRight")
+
+[node name="BackUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.22)
+mesh = SubResource("SphereMesh_BackUpper")
+
+[node name="BackMidLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.88, -0.20, -0.14, -0.28)
+mesh = SubResource("SphereMesh_BackMidLeft")
+
+[node name="BackMidRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.88, 0.20, -0.14, -0.28)
+mesh = SubResource("SphereMesh_BackMidRight")
+
+[node name="BackLowerCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.82, 0, -0.30, -0.32)
+mesh = SubResource("SphereMesh_BackLowerCenter")
+
+[node name="BackLowerLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, 0, 0.06, 0, 1, 0, -0.06, 0, 0.95, -0.22, -0.42, -0.34)
+mesh = SubResource("SphereMesh_BackLowerLeft")
+
+[node name="BackLowerRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, 0, -0.06, 0, 1, 0, 0.06, 0, 0.95, 0.22, -0.42, -0.34)
+mesh = SubResource("SphereMesh_BackLowerRight")
+
+[node name="TipLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0, 0.08, 0, 0.85, 0, -0.08, 0, 0.9, -0.16, -0.58, -0.34)
+mesh = SubResource("SphereMesh_TipLeft")
+
+[node name="TipRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0, -0.08, 0, 0.85, 0, 0.08, 0, 0.9, 0.16, -0.58, -0.34)
+mesh = SubResource("SphereMesh_TipRight")
+
+[node name="SolidBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 0, 0.06, -0.3)
+mesh = SubResource("CapsuleMesh_SolidBack")
+

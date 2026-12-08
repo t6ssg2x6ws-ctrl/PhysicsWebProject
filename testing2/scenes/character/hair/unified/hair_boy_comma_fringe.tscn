@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/hair_base.gd" id="1_hb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cap"]
+radius = 0.47
+height = 1.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sweep"]
+radius = 0.07
+height = 0.48
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tail"]
+radius = 0.06
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_accent"]
+radius = 0.05
+height = 0.24
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_side"]
+radius = 0.12
+height = 0.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_back"]
+radius = 0.38
+height = 1.0
+
+[node name="HairBoyCommaFringe" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="ScalpCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 0.82, 0, 0.18, 0)
+mesh = SubResource("CapsuleMesh_cap")
+
+[node name="CommaSweep" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.408, 0.913, 0, -0.913, 0.408, 0, 0, 0, 0.4, -0.03, 0.3, 0.29)
+mesh = SubResource("CapsuleMesh_sweep")
+
+[node name="CommaTip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.219, 0.976, 0, -0.976, 0.219, 0, 0, 0, 0.38, 0.18, 0.24, 0.27)
+mesh = SubResource("CapsuleMesh_tail")
+
+[node name="CommaAccent" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.071, 0.997, 0, -0.997, 0.071, 0, 0, 0, 0.36, -0.28, 0.23, 0.25)
+mesh = SubResource("CapsuleMesh_accent")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.993, -0.12, 0, 0.12, 0.993, 0, 0, 0, 0.55, -0.39, 0.02, -0.05)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.993, 0.12, 0, -0.12, 0.993, 0, 0, 0, 0.55, 0.39, 0.02, -0.05)
+mesh = SubResource("CapsuleMesh_side")
+
+[node name="BackBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 0, 0.06, -0.3)
+mesh = SubResource("CapsuleMesh_back")
