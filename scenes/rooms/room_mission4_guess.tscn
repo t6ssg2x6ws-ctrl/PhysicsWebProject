@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/bookshelf.tscn" id="13_shelf"]
 [ext_resource type="PackedScene" path="res://scenes/props/station_guess_spell.tscn" id="14_station4"]
 [ext_resource type="PackedScene" path="res://scenes/props/hufflepuff_chamber_furnishings.tscn" id="15_furnishings"]
-[ext_resource type="PackedScene" path="res://scenes/props/prop_cipher_monolith.tscn" id="16_monolith"]
+[ext_resource type="PackedScene" path="res://scenes/props/cipher_room_displays.tscn" id="16_displays"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(10.5, 0.4, 12)
@@ -259,29 +259,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 0, -5.45)
 [node name="BookshelfNE" parent="." unique_id=80712959 instance=ExtResource("13_shelf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 0, -5.45)
 
-[node name="Monolith1" parent="." unique_id=664551964 instance=ExtResource("16_monolith")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -3.4, 0, 3.2)
-glow_color = Color(0.96, 0.72, 0.24, 1)
-display_label = "0 - 100
-SECRET NUMBER"
-
-[node name="Monolith2" parent="." unique_id=876455174 instance=ExtResource("16_monolith")]
-transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 3.4, 0, 3.2)
-glow_color = Color(0.96, 0.72, 0.24, 1)
-display_label = "TOO HIGH
-TOO LOW"
-
-[node name="Monolith3" parent="." unique_id=509991940 instance=ExtResource("16_monolith")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -3.4, 0, -0.4)
-glow_color = Color(0.96, 0.72, 0.24, 1)
-display_label = "5 TRIES
-DECADE CLUE"
-
-[node name="Monolith4" parent="." unique_id=1151165975 instance=ExtResource("16_monolith")]
-transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 3.4, 0, -0.4)
-glow_color = Color(0.96, 0.72, 0.24, 1)
-display_label = "ENTER: SUBMIT
-CLEAR: RESET"
+[node name="CipherRoomDisplays" parent="." instance=ExtResource("16_displays")]
 
 [node name="Station4_GuessSpell" parent="." unique_id=441097742 instance=ExtResource("14_station4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 1.4)

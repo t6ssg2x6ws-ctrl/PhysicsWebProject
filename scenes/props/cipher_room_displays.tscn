@@ -1,0 +1,697 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_oak_wood.tres" id="Oak"]
+[ext_resource type="Material" path="res://assets/materials/mat_aged_brass.tres" id="Brass"]
+[ext_resource type="Font" path="res://assets/materials/wizard_serif.tres" id="Serif"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_oak_albedo.png" id="Grain"]
+
+[sub_resource type="StandardMaterial3D" id="DarkOak"]
+albedo_color = Color(0.59, 0.42, 0.30, 1)
+albedo_texture = ExtResource("Grain")
+roughness = 0.8
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="PlaqueBrass"]
+albedo_color = Color(0.62, 0.42, 0.19, 1)
+metallic = 0.32
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="BookLeather"]
+albedo_color = Color(0.24, 0.065, 0.044, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="BookCloth"]
+albedo_color = Color(0.19, 0.21, 0.105, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Pages"]
+albedo_color = Color(0.62, 0.50, 0.33, 1)
+roughness = 0.97
+
+[sub_resource type="StandardMaterial3D" id="ShadeFabric"]
+albedo_color = Color(0.65, 0.37, 0.135, 1)
+roughness = 0.92
+emission_enabled = true
+emission = Color(0.9, 0.49, 0.16, 1)
+emission_energy_multiplier = 0.16
+
+[sub_resource type="StandardMaterial3D" id="WheelInk"]
+albedo_color = Color(0.13, 0.073, 0.039, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="LampFoot"]
+top_radius = 0.11
+bottom_radius = 0.145
+height = 0.036
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="LampStem"]
+top_radius = 0.018
+bottom_radius = 0.026
+height = 0.21
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Shade"]
+top_radius = 0.09
+bottom_radius = 0.155
+height = 0.17
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Dial"]
+top_radius = 0.111
+bottom_radius = 0.111
+height = 0.105
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="DialRim"]
+top_radius = 0.119
+bottom_radius = 0.119
+height = 0.012
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Spindle"]
+top_radius = 0.023
+bottom_radius = 0.023
+height = 0.63
+radial_segments = 24
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Knob"]
+top_radius = 0.016
+bottom_radius = 0.025
+height = 0.018
+radial_segments = 24
+rings = 4
+
+[sub_resource type="BoxShape3D" id="LecternShape"]
+size = Vector3(0.84, 0.9, 0.61)
+
+[sub_resource type="BoxShape3D" id="WindowSideboardShape"]
+size = Vector3(2.19, 0.74, 0.63)
+
+[sub_resource type="BoxShape3D" id="RearBookStandShape"]
+size = Vector3(0.66, 0.61, 0.53)
+
+[node name="CipherRoomDisplays" type="Node3D"]
+
+[node name="EntranceLectern" type="Node3D" parent="."]
+position = Vector3(-2.25, 0, 2.85)
+rotation_degrees = Vector3(0, 29, 0)
+
+[node name="Body" type="StaticBody3D" parent="EntranceLectern"]
+
+[node name="Shape" type="CollisionShape3D" parent="EntranceLectern/Body"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("LecternShape")
+
+[node name="Plinth" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0, 0.057, 0)
+scale = Vector3(0.91, 0.114, 0.69)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="PlinthTrim" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0, 0.113, 0.003)
+scale = Vector3(0.87, 0.018, 0.65)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Pedestal" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0, 0.463, 0)
+scale = Vector3(0.75, 0.7, 0.5)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Inset" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0, 0.455, 0.255)
+scale = Vector3(0.59, 0.52, 0.025)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="InlayEdge1" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0.0755, 0.5305, 0.275)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.213546, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="InlayEdge2" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(-0.0755, 0.5305, 0.275)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.213546, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="InlayEdge3" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(-0.0755, 0.3795, 0.275)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.213546, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="InlayEdge4" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0.0755, 0.3795, 0.275)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.213546, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="InlayCenter" type="MeshInstance3D" parent="EntranceLectern"]
+position = Vector3(0, 0.455, 0.275)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.047, 0.047, 0.01)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="SlopedTop" type="Node3D" parent="EntranceLectern"]
+position = Vector3(0, 0.89, 0.015)
+rotation_degrees = Vector3(-49, 0, 0)
+
+[node name="OakFrame" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.91, 0.59, 0.077)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="BrassRim" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0, 0, 0.044)
+scale = Vector3(0.845, 0.515, 0.024)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Plaque" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0, 0, 0.06)
+scale = Vector3(0.797, 0.466, 0.015)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="TrialTitle" type="Label3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0, 0.076, 0.071)
+text = "CIPHER TRIAL"
+font = ExtResource("Serif")
+font_size = 53
+pixel_size = 0.0017
+outline_size = 0
+modulate = Color(0.105, 0.055, 0.027, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="Direction" type="Label3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0, -0.069, 0.071)
+text = "BRASS CONSOLE  →"
+font = ExtResource("Serif")
+font_size = 46
+pixel_size = 0.00159
+outline_size = 0
+modulate = Color(0.105, 0.055, 0.027, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="Rivet1" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(-0.366, -0.204, 0.072)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="Rivet2" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0.366, -0.204, 0.072)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="Rivet3" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(-0.366, 0.204, 0.072)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="Rivet4" type="MeshInstance3D" parent="EntranceLectern/SlopedTop"]
+position = Vector3(0.366, 0.204, 0.072)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="WindowSideboard" type="Node3D" parent="."]
+position = Vector3(4.53, 0, 1.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Body" type="StaticBody3D" parent="WindowSideboard"]
+
+[node name="Shape" type="CollisionShape3D" parent="WindowSideboard/Body"]
+position = Vector3(0, 0.37, 0)
+shape = SubResource("WindowSideboardShape")
+
+[node name="Plinth" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0, 0.052, 0)
+scale = Vector3(2.19, 0.104, 0.63)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="Case" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0, 0.4175, 0)
+scale = Vector3(2.102, 0.58, 0.545)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="CounterTop" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0, 0.71, 0)
+scale = Vector3(2.19, 0.06, 0.63)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="TopEdge" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0, 0.678, 0)
+scale = Vector3(2.202, 0.016, 0.64)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Door1" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.4925, 0.37, 0.292)
+scale = Vector3(0.951, 0.51, 0.028)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="RaisedPanel1" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.4925, 0.37, 0.312)
+scale = Vector3(0.877, 0.42, 0.017)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Door1InlayEdge1" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.4365, 0.426, 0.322)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge2" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.5485, 0.426, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge3" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.5485, 0.314, 0.322)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge4" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.4365, 0.314, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayCenter" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.4925, 0.37, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.047, 0.047, 0.01)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1Pull" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.06, 0.416, 0.326)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="Door2" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.4925, 0.37, 0.292)
+scale = Vector3(0.951, 0.51, 0.028)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="RaisedPanel2" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.4925, 0.37, 0.312)
+scale = Vector3(0.877, 0.42, 0.017)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Door2InlayEdge1" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.5485, 0.426, 0.322)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door2InlayEdge2" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.4365, 0.426, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door2InlayEdge3" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.4365, 0.314, 0.322)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door2InlayEdge4" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.5485, 0.314, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.158392, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door2InlayCenter" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.4925, 0.37, 0.322)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.047, 0.047, 0.01)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door2Pull" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(0.06, 0.416, 0.326)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Knob")
+material_override = ExtResource("Brass")
+
+[node name="Book1Pages" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.69, 0.766, 0.015)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.328, 0.032, 0.208)
+mesh = SubResource("Box")
+material_override = SubResource("Pages")
+
+[node name="Book1Top" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.69, 0.787, 0.015)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.34, 0.01, 0.22)
+mesh = SubResource("Box")
+material_override = SubResource("BookLeather")
+
+[node name="Book1Bottom" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.69, 0.745, 0.015)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.34, 0.01, 0.22)
+mesh = SubResource("Box")
+material_override = SubResource("BookLeather")
+
+[node name="Book2Pages" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.665, 0.821, 0.017)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.268, 0.034, 0.178)
+mesh = SubResource("Box")
+material_override = SubResource("Pages")
+
+[node name="Book2Top" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.665, 0.843, 0.017)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.28, 0.01, 0.19)
+mesh = SubResource("Box")
+material_override = SubResource("BookCloth")
+
+[node name="Book2Bottom" type="MeshInstance3D" parent="WindowSideboard"]
+position = Vector3(-0.665, 0.799, 0.017)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.28, 0.01, 0.19)
+mesh = SubResource("Box")
+material_override = SubResource("BookCloth")
+
+[node name="NumberWheels" type="Node3D" parent="WindowSideboard"]
+position = Vector3(0.03, 0.74, 0.025)
+
+[node name="Stand" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0, 0.025, 0)
+scale = Vector3(0.67, 0.05, 0.3)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="StandLip" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0, 0.021, 0.154)
+scale = Vector3(0.66, 0.014, 0.018)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Axle" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Spindle")
+material_override = ExtResource("Brass")
+
+[node name="LeftSupport" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.295, 0.114, 0)
+scale = Vector3(0.035, 0.174, 0.063)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="RightSupport" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.295, 0.114, 0)
+scale = Vector3(0.035, 0.174, 0.063)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Wheel1" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.185, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Dial")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Wheel1Ring" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.237, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("DialRim")
+material_override = ExtResource("Brass")
+
+[node name="Wheel1Number" type="Label3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.185, 0.183, 0.114)
+text = "2"
+font = ExtResource("Serif")
+font_size = 40
+pixel_size = 0.0013
+outline_size = 0
+modulate = Color(0.09, 0.043, 0.025, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="Wheel2" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.062, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Dial")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Wheel2Ring" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.114, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("DialRim")
+material_override = ExtResource("Brass")
+
+[node name="Wheel2Number" type="Label3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(-0.062, 0.183, 0.114)
+text = "5"
+font = ExtResource("Serif")
+font_size = 40
+pixel_size = 0.0013
+outline_size = 0
+modulate = Color(0.09, 0.043, 0.025, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="Wheel3" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.062, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Dial")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Wheel3Ring" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.01, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("DialRim")
+material_override = ExtResource("Brass")
+
+[node name="Wheel3Number" type="Label3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.062, 0.183, 0.114)
+text = "7"
+font = ExtResource("Serif")
+font_size = 40
+pixel_size = 0.0013
+outline_size = 0
+modulate = Color(0.09, 0.043, 0.025, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="Wheel4" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.185, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Dial")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Wheel4Ring" type="MeshInstance3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.133, 0.181, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("DialRim")
+material_override = ExtResource("Brass")
+
+[node name="Wheel4Number" type="Label3D" parent="WindowSideboard/NumberWheels"]
+position = Vector3(0.185, 0.183, 0.114)
+text = "9"
+font = ExtResource("Serif")
+font_size = 40
+pixel_size = 0.0013
+outline_size = 0
+modulate = Color(0.09, 0.043, 0.025, 1)
+cast_shadow = 0
+double_sided = false
+
+[node name="AmberLamp" type="Node3D" parent="WindowSideboard"]
+position = Vector3(0.785, 0.74, 0.015)
+
+[node name="Foot" type="MeshInstance3D" parent="WindowSideboard/AmberLamp"]
+position = Vector3(0, 0.018, 0)
+mesh = SubResource("LampFoot")
+material_override = ExtResource("Brass")
+
+[node name="Stem" type="MeshInstance3D" parent="WindowSideboard/AmberLamp"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("LampStem")
+material_override = ExtResource("Brass")
+
+[node name="Shade" type="MeshInstance3D" parent="WindowSideboard/AmberLamp"]
+position = Vector3(0, 0.334, 0)
+mesh = SubResource("Shade")
+material_override = SubResource("ShadeFabric")
+
+[node name="WarmGlow" type="OmniLight3D" parent="WindowSideboard/AmberLamp"]
+position = Vector3(0, 0.242, 0.05)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 0.43
+omni_range = 1.9
+omni_attenuation = 1.7
+light_specular = 0.22
+
+[node name="RearBookStand" type="Node3D" parent="."]
+position = Vector3(4.53, 0, -0.72)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Body" type="StaticBody3D" parent="RearBookStand"]
+
+[node name="Shape" type="CollisionShape3D" parent="RearBookStand/Body"]
+position = Vector3(0, 0.305, 0)
+shape = SubResource("RearBookStandShape")
+
+[node name="Plinth" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.052, 0)
+scale = Vector3(0.66, 0.104, 0.53)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="Case" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.3525, 0)
+scale = Vector3(0.572, 0.45, 0.445)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="CounterTop" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(0.66, 0.06, 0.53)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="TopEdge" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.548, 0)
+scale = Vector3(0.672, 0.016, 0.54)
+mesh = SubResource("Box")
+material_override = ExtResource("Brass")
+
+[node name="Door1" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.305, 0.242)
+scale = Vector3(0.406, 0.38, 0.028)
+mesh = SubResource("Box")
+material_override = SubResource("DarkOak")
+
+[node name="RaisedPanel1" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.305, 0.262)
+scale = Vector3(0.332, 0.29, 0.017)
+mesh = SubResource("Box")
+material_override = ExtResource("Oak")
+
+[node name="Door1InlayEdge1" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0.05185, 0.35685, 0.272)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.146654, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge2" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(-0.05185, 0.35685, 0.272)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.146654, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge3" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(-0.05185, 0.25315, 0.272)
+rotation_degrees = Vector3(0, 0, -45)
+scale = Vector3(0.146654, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayEdge4" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0.05185, 0.25315, 0.272)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.146654, 0.013, 0.012)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Door1InlayCenter" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0, 0.305, 0.272)
+rotation_degrees = Vector3(0, 0, 45)
+scale = Vector3(0.047, 0.047, 0.01)
+mesh = SubResource("Box")
+material_override = SubResource("PlaqueBrass")
+
+[node name="Book1Pages" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(-0.01, 0.636, 0.005)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.328, 0.032, 0.208)
+mesh = SubResource("Box")
+material_override = SubResource("Pages")
+
+[node name="Book1Top" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(-0.01, 0.657, 0.005)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.34, 0.01, 0.22)
+mesh = SubResource("Box")
+material_override = SubResource("BookLeather")
+
+[node name="Book1Bottom" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(-0.01, 0.615, 0.005)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(0.34, 0.01, 0.22)
+mesh = SubResource("Box")
+material_override = SubResource("BookLeather")
+
+[node name="Book2Pages" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0.015, 0.691, 0.007)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.268, 0.034, 0.178)
+mesh = SubResource("Box")
+material_override = SubResource("Pages")
+
+[node name="Book2Top" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0.015, 0.713, 0.007)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.28, 0.01, 0.19)
+mesh = SubResource("Box")
+material_override = SubResource("BookCloth")
+
+[node name="Book2Bottom" type="MeshInstance3D" parent="RearBookStand"]
+position = Vector3(0.015, 0.669, 0.007)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(0.28, 0.01, 0.19)
+mesh = SubResource("Box")
+material_override = SubResource("BookCloth")

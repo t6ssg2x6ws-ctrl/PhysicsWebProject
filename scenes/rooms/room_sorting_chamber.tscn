@@ -95,19 +95,6 @@ radial_segments = 12
 [sub_resource type="BoxShape3D" id="HatInteract"]
 size = Vector3(0.93, 1.88, 0.80)
 
-[sub_resource type="BoxShape3D" id="ReturnTrigger"]
-size = Vector3(0.66, 3.05, 1.82)
-
-[sub_resource type="QuadMesh" id="ReturnSurface"]
-size = Vector2(2.18, 3.11)
-
-[sub_resource type="StandardMaterial3D" id="ReturnGold"]
-shading_mode = 0
-albedo_color = Color(0.88, 0.65, 0.35, 1)
-emission_enabled = true
-emission = Color(1, 0.73, 0.35, 1)
-emission_energy_multiplier = 1.6
-
 [node name="SortingChamber" type="Node3D"]
 
 [node name="Floor" type="StaticBody3D" parent="."]
@@ -250,34 +237,9 @@ material_override = ExtResource("18_brass")
 [node name="ReturnDoor" instance=ExtResource("6_door") parent="."]
 position = Vector3(5.25, 0, -2)
 rotation_degrees = Vector3(0, 90, 0)
-door_title = "RETURN TO LOBBY"
+door_title = "SEALED DOOR"
 is_locked = true
-locked_instruction = "Accept your house to open the lobby return."
-
-[node name="ReturnGlow" type="Node3D" parent="."]
-position = Vector3(6.18, 0, -2)
-visible = false
-
-[node name="Portal" type="MeshInstance3D" parent="ReturnGlow"]
-position = Vector3(0, 1.54, 0)
-mesh = SubResource("ReturnSurface")
-surface_material_override/0 = SubResource("ReturnGold")
-rotation_degrees = Vector3(0, -90, 0)
-cast_shadow = 0
-
-[node name="Light" type="OmniLight3D" parent="ReturnGlow"]
-position = Vector3(-0.45, 1.58, 0)
-light_color = Color(1, 0.74, 0.4, 1)
-light_energy = 2.2
-omni_range = 3.5
-
-[node name="ReturnThreshold" type="Area3D" parent="."]
-position = Vector3(5.88, 1.53, -2)
-collision_layer = 0
-monitorable = false
-
-[node name="Collision" type="CollisionShape3D" parent="ReturnThreshold"]
-shape = SubResource("ReturnTrigger")
+locked_instruction = "This door is sealed."
 
 [node name="BannerLights" type="Node3D" parent="."]
 

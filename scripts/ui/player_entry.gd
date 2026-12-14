@@ -6,6 +6,16 @@ extends Control
 
 const MAIN_CASTLE_SCENE := "res://scenes/main.tscn"
 const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+const WELCOME_HAT := preload("res://assets/models/wizard_hat.glb")
+const WELCOME_POSITION := Vector3(0.0, 0.001, 3.82)
+const WELCOME_FADE_SECONDS := 0.85
+
+var restart_mode := false
+var _lobby: Node3D
+var _welcome_hat: Node3D
+var _player_process_mode: ProcessMode
+var _hud_process_mode: ProcessMode
+var _entering := false
 
 @onready var line_name: LineEdit = %LineName
 @onready var validation_label: Label = %ValidationLabel
@@ -16,7 +26,9 @@ const SoundFX := preload("res://scripts/audio/sound_fx.gd")
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	validation_label.text = ""
-	if CustomizationManager and not CustomizationManager.current_data.student_name.is_empty():
+	if restart_mode:
+		btn_skip.hide()
+	elif CustomizationManager and not CustomizationManager.current_data.student_name.is_empty():
 		line_name.text = CustomizationManager.current_data.student_name
 	_setup_styling()
 	btn_start.pressed.connect(_on_start_pressed)
@@ -24,6 +36,50 @@ func _ready() -> void:
 	line_name.text_submitted.connect(_on_name_submitted)
 	line_name.text_changed.connect(_on_name_changed)
 	line_name.grab_focus()
+	_show_live_lobby.call_deferred()
+
+
+func _show_live_lobby() -> void:
+	# Keep the fallback artwork for instances embedded outside the startup flow.
+	if not is_inside_tree() or get_tree().current_scene != self or is_instance_valid(_lobby):
+		return
+	_lobby = (load(MAIN_CASTLE_SCENE) as PackedScene).instantiate()
+	get_tree().root.add_child(_lobby)
+	var player = _lobby.player
+	var hud = _lobby.hud
+	_player_process_mode = player.process_mode
+	_hud_process_mode = hud.process_mode
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	hud.process_mode = Node.PROCESS_MODE_DISABLED
+	hud.hide()
+	hud.controls_intro_timer.stop()
+	player.position = WELCOME_POSITION
+	player.rotation.y = PI
+	player.head.rotation.x = 0.0
+	player.wand_pivot.hide()
+	player.reset_physics_interpolation()
+	player.camera.make_current()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	# The welcome-screen hat sits on the archive bookcase until the handoff.
+	_welcome_hat = WELCOME_HAT.instantiate() as Node3D
+	_welcome_hat.position = Vector3(3.79, 2.57, 9.45)
+	_welcome_hat.rotation.y = PI
+	_welcome_hat.scale = Vector3.ONE * 0.78
+	_lobby.add_child(_welcome_hat)
+	var hat_light := OmniLight3D.new()
+	hat_light.position = Vector3(-0.24, 0.64, 1.01)
+	hat_light.light_color = Color("ffca87")
+	hat_light.light_energy = 1.05
+	hat_light.omni_range = 1.35
+	_welcome_hat.add_child(hat_light)
+	$LobbyBackdrop.hide()
+	$LiveLobbyBlur.show()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_lobby):
+		_lobby.queue_free()
 
 
 func _on_name_changed(_text: String) -> void:
@@ -51,8 +107,8 @@ func submit_name() -> bool:
 
 
 func _on_start_pressed() -> void:
-	if submit_name():
-		get_tree().change_scene_to_file(MAIN_CASTLE_SCENE)
+	if not _entering and submit_name():
+		_enter_lobby(false)
 
 
 func prepare_skip_mission() -> void:
@@ -63,9 +119,53 @@ func prepare_skip_mission() -> void:
 
 
 func _on_skip_pressed() -> void:
+	if restart_mode or _entering:
+		return
 	SoundFX.play_ui(self, &"ui_click", -7.0)
 	prepare_skip_mission()
-	get_tree().change_scene_to_file(MAIN_CASTLE_SCENE)
+	_enter_lobby(true)
+
+
+func _enter_lobby(skip_mission: bool) -> void:
+	_show_live_lobby()
+	if not is_instance_valid(_lobby):
+		get_tree().change_scene_to_file(MAIN_CASTLE_SCENE)
+		return
+
+	_entering = true
+	line_name.editable = false
+	line_name.release_focus()
+	btn_start.disabled = true
+	btn_skip.disabled = true
+	var blur := $LiveLobbyBlur.material as ShaderMaterial
+	var transition := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	transition.tween_property(self, "modulate:a", 0.0, WELCOME_FADE_SECONDS)
+	transition.tween_property(blur, "shader_parameter/radius_px", 0.0, WELCOME_FADE_SECONDS)
+	transition.tween_property(_welcome_hat, "scale", Vector3.ONE * 0.001, WELCOME_FADE_SECONDS)
+	await transition.finished
+	_finish_entry(skip_mission)
+
+
+func _finish_entry(skip_mission: bool) -> void:
+	# Promote the already-visible castle instead of loading a second one.
+	var tree := get_tree()
+	var lobby := _lobby
+	_lobby = null
+	_welcome_hat.queue_free()
+	hide()
+	tree.current_scene = lobby
+	var player = lobby.player
+	var hud = lobby.hud
+	player.wand_pivot.show()
+	player.process_mode = _player_process_mode
+	hud.process_mode = _hud_process_mode
+	hud.show()
+	hud.controls_intro_timer.start()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if skip_mission and GameManager.consume_pending_skip_mission():
+		GameManager.request_skip_mission()
+	queue_free()
+	tree.scene_changed.emit()
 
 
 func _setup_styling() -> void:

@@ -46,8 +46,6 @@ var _meter_fills: Array[ColorRect] = []
 var _meter_pips: Array[ColorRect] = []
 var _card_styles: Array[StyleBoxFlat] = []
 var _badge_styles: Array[StyleBoxFlat] = []
-var _tolerance_volts := 0.15
-var _fast_benchmark := 20.0
 var _transition: Tween
 
 
@@ -66,36 +64,29 @@ func _ready() -> void:
 	_finish = _build_finish(root)
 
 
-func configure_trial(tolerance_volts: float, fast_time: float) -> void:
-	_tolerance_volts = tolerance_volts
-	_fast_benchmark = fast_time
-	if is_instance_valid(_trial_subtitle):
-		_trial_subtitle.text = "TRIAL OF COURAGE  ·  TOLERANCE ±%.2f V" % _tolerance_volts
-	if is_instance_valid(_start_legend):
-		_start_legend.text = "☾ Moon   ·   ✦ Star   ·   ◇ Diamond   ·   Match within ±%.2f V" % _tolerance_volts
-	if is_instance_valid(_par_hint):
-		_par_hint.text = "Fast Par ≤ %ds" % roundi(_fast_benchmark)
-
-
 func set_elapsed(seconds: float) -> void:
 	var formatted := _format_time(seconds)
 	if _elapsed.text != formatted:
 		_elapsed.text = formatted
 
 
-func set_wands(volts: Array[float], calibrated: Array[bool], active: int) -> void:
-	var lit_count := calibrated.count(true)
-	_progress.text = "%d / 3 WANDS" % lit_count
-	_progress.modulate = EMERALD if lit_count == 3 else PARCHMENT
+func set_wands(volts: Array[float], calibrated: Array[bool], lock_delays: Array[float], active: int) -> void:
+	var locked_count := calibrated.count(true)
+	_progress.text = "%d / 3 LOCKED" % locked_count
+	_progress.modulate = EMERALD if locked_count == 3 else PARCHMENT
 	for i in range(TrialClues.SYMBOLS.size()):
-		var is_lit := calibrated[i]
+		var is_lit := calibrated[i] or lock_delays[i] > 0.0
 		var is_active := i == active
 		_marks[i].modulate = EMERALD if is_lit else (BRIGHT_GOLD if is_active else PARCHMENT.darkened(0.4))
 		var badge_style := _badge_styles[i]
 		badge_style.bg_color = EMERALD_CARD if is_lit else (SELECTED_CARD if is_active else Color(0.11, 0.025, 0.035, 0.9))
 		badge_style.border_color = EMERALD if is_lit else (BRIGHT_GOLD if is_active else PARCHMENT_EDGE.darkened(0.45))
 
-		var state := "Awakened" if is_lit else ("Selected" if is_active else "Dormant")
+		var state := "Adjust voltage"
+		if calibrated[i]:
+			state = "Locked"
+		elif is_lit:
+			state = "Hold to lock"
 		_readouts[i].text = "%s %s\n%.2f V · %s" % [TrialClues.SYMBOLS[i], TrialClues.SYMBOL_NAMES[i], volts[i], state]
 		_readouts[i].modulate = EMERALD if is_lit else (BRIGHT_GOLD if is_active else PARCHMENT)
 
@@ -163,24 +154,18 @@ func show_completion(result: Dictionary, record_only := false) -> void:
 	_stop_transition()
 	_start.hide()
 	_start_button.disabled = false
-	_instructions.text = "All three wands are calibrated"
+	_instructions.text = "All three wands are locked"
 	var elapsed: float = result.completion_time_seconds
 	var total_cs := roundi(elapsed * 100.0)
 	var whole_seconds := total_cs / 100
 	var centiseconds := total_cs % 100
 	_final_time.text = "%02d:%02d.%02d" % [floori(whole_seconds / 60.0), whole_seconds % 60, centiseconds]
-	_final_wands.text = "3 / 3"
+	_final_wands.text = "%d / 3" % result.wands_awakened
 	var score: float = result.performance_score
 	_final_score.text = "%.1f / 100" % score
-	_result_heading.text = "Trial Record" if record_only else "Trial Complete"
-	var rank := "Master Calibration" if score >= 80.0 else ("Distinguished Calibration" if score >= 50.0 else "Steady Calibration")
-	_result_subtitle.text = "%s  ·  The Gryffindor Chamber is restored to warm light." % rank
-	_house_tally.text = "House Points  ·  Gryffindor +%.1f   Hufflepuff +%.1f   Slytherin +%.1f   Ravenclaw +%.1f" % [
-		float(result.get("gryffindor_points", 0.0)),
-		float(result.get("hufflepuff_points", 0.0)),
-		float(result.get("slytherin_points", 0.0)),
-		float(result.get("ravenclaw_points", 0.0)),
-	]
+	_result_heading.text = "Trial Record" if record_only else "Trial Concluded"
+	_result_subtitle.text = "Your score reflects the extra distance your dials traveled."
+	_house_tally.text = "Gryffindor Score  ·  %.1f / 100" % score
 	_continue_button.text = "Back to Chamber" if record_only else "Continue"
 	if record_only:
 		_display.hide()
@@ -223,13 +208,13 @@ func _build_display(root: Control) -> Control:
 	_add(left, _label("ELAPSED TIME", 14, GOLD))
 	_elapsed = _label("00:00", 34, PARCHMENT)
 	_add(left, _elapsed)
-	_par_hint = _label("Fast Par ≤ %ds" % roundi(_fast_benchmark), 13, PARCHMENT.darkened(0.18))
+	_par_hint = _label("Hold green for 1 s", 13, PARCHMENT.darkened(0.18))
 	_add(left, _par_hint)
 
 	var title := _card(top)
 	title.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add(title, _label("Dumbledore's Triple Wand Trial", 30, PARCHMENT))
-	_trial_subtitle = _label("TRIAL OF COURAGE  ·  TOLERANCE ±%.2f V" % _tolerance_volts, 14, GOLD)
+	_trial_subtitle = _label("TRIAL OF COURAGE  ·  VOLTAGE CALIBRATION", 14, GOLD)
 	_add(title, _trial_subtitle)
 
 	var right := _card(top, false, Vector2(190, 0))
@@ -369,8 +354,8 @@ func _build_start(root: Control) -> CenterContainer:
 	_add(panel, _divider())
 	_instruction_step(panel, "I", "Read the voltage cores", "Explore the room and inspect all three obelisks. Two show a voltage; solve the calculation on the third. Use Back if you need another look.")
 	_instruction_step(panel, "II", "Match each symbol to a knob", "Align Moon, Star, and Diamond on the console. Drag or scroll a 3D knob, click −0.1 / +0.1 V, or press 1–3 with ← / →.")
-	_instruction_step(panel, "III", "Awaken all three wands", "Calibrate every wand simultaneously within tolerance to stop the clock and restore the chamber's warmth.")
-	_start_legend = _label("☾ Moon   ·   ✦ Star   ·   ◇ Diamond   ·   Match within ±%.2f V" % _tolerance_volts, 16, MUTED_INK)
+	_instruction_step(panel, "III", "Hold at the green glow", "Each wand lights up at the correct voltage. Leave the dial there for one second to lock it.")
+	_start_legend = _label("Extra dial movement costs 5 points per 0.10 V on each wand.", 16, MUTED_INK)
 	_add(panel, _start_legend)
 	var buttons := _buttons(panel)
 	_button(buttons, "Back", func(): back_requested.emit())

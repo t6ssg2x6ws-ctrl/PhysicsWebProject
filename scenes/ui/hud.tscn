@@ -451,7 +451,13 @@ text = "Resume"
 visible = false
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-text = "View Student Namecard"
+text = "View Student Card"
+
+[node name="ScoresButton" type="Button" parent="Root/PauseOverlay/Panel/Margin/VBox"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "View Scores"
 
 [node name="SkipMissionButton" type="Button" parent="Root/PauseOverlay/Panel/Margin/VBox"]
 visible = false
@@ -472,3 +478,38 @@ theme_override_font_sizes/font_size = 16
 text = "Finish the trials and accept your house to restart."
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="ScoresPanel" type="CenterContainer" parent="Root/PauseOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scroll" type="PanelContainer" parent="Root/PauseOverlay/ScoresPanel"]
+custom_minimum_size = Vector2(570, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_scroll")
+
+[node name="Content" type="VBoxContainer" parent="Root/PauseOverlay/ScoresPanel/Scroll"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="Root/PauseOverlay/ScoresPanel/Scroll/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.04, 0.06, 1)
+theme_override_font_sizes/font_size = 31
+text = "Trial Scores"
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Root/PauseOverlay/ScoresPanel/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Back" type="Button" parent="Root/PauseOverlay/ScoresPanel/Scroll/Content"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back [Esc]"

@@ -8,7 +8,7 @@ signal result_accepted
 
 # ── tunables ──────────────────────────────────────────────────────────────────
 const SoundFX     := preload("res://scripts/audio/sound_fx.gd")
-const MAX_TRIES   := 5
+const MAX_TRIES   := 7
 const NUM_MIN     := 0
 const NUM_MAX     := 100
 const CLICK_RANGE := 3.5
@@ -37,6 +37,10 @@ var _bound_low    : int    = NUM_MIN
 var _bound_high   : int    = NUM_MAX
 var _decade_hint  : String = ""
 var _guess_history: Array[Dictionary] = []
+var final_score := -1
+var _ruled_out_guesses := 0
+var _closest_distance := NUM_MAX + 1
+var _result_accepted := false
 
 # ── key-name → action ─────────────────────────────────────────────────────────
 const KEY_MAP : Dictionary = {
@@ -85,7 +89,7 @@ var _msg_label       : Label          = null
 var _crosses_label   : Label          = null
 var _tries_label     : Label          = null
 var _btn             : Button         = null
-var _win_mode        : bool           = false
+var _final_popup        : bool           = false
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -291,7 +295,7 @@ func _build_focus_ui() -> void:
 	steps.add_theme_constant_override("separation", 3)
 	step_center.add_child(steps)
 	_add_instruction(steps, "1", "Click the keypad or type a number from 0 to 100.")
-	_add_instruction(steps, "2", "Press Enter or click ENTER to submit.")
+	_add_instruction(steps, "2", "Press Enter to submit. You have seven guesses.")
 	instructions.add_child(_make_divider(Color("af916b")))
 	instructions.add_child(_cipher_label("Backspace: erase one digit   •   CLEAR: reset your input", 19, MUTED_INK))
 
@@ -448,8 +452,8 @@ func _make_divider(color: Color) -> ColorRect:
 # Interactable overrides
 # ══════════════════════════════════════════════════════════════════════════════
 func get_prompt() -> String:
-	if solved:
-		return "✦ Cipher Solved"
+	if final_score >= 0:
+		return "[E] View Cipher Record"
 	if game_active:
 		return "[LMB] Click keys  •  [E] Focus"
 	return "[E] Approach the Cipher Keypad"
@@ -460,13 +464,11 @@ func can_interact() -> bool:
 
 
 func interact(player: Node3D) -> void:
-	if solved:
-		return
-	if not game_active:
-		_start_new_game()
 	if _focused or GameManager.is_modal_open:
 		return
 	_enter_focus(player)
+	if final_score >= 0:
+		_show_final_result()
 
 
 func _enter_focus(player: Node3D) -> void:
@@ -683,8 +685,8 @@ func _refresh_display() -> void:
 	_ledger_input.text = str(secret_number) if solved else (
 		current_input if not current_input.is_empty() else "—"
 	)
-	_ledger_tries.text = "CIPHER SOLVED" if solved else "%d %s LEFT" % [
-		tries_left, "TRY" if tries_left == 1 else "TRIES"
+	_ledger_tries.text = "SCORE %d / 100" % final_score if final_score >= 0 else "%d %s LEFT" % [
+		tries_left, "TRY" if tries_left == 1 else "TRIES",
 	]
 	_ledger_decade.visible = not _decade_hint.is_empty()
 	_ledger_decade.text = "Decade clue: %s" % _decade_hint
@@ -698,7 +700,7 @@ func _refresh_display() -> void:
 
 # ══════════════════════════════════════════════════════════════════════════════
 func _submit_guess() -> void:
-	if current_input == "":
+	if not game_active or current_input.is_empty():
 		return
 	var guess := current_input.to_int()
 	current_input = ""
@@ -720,23 +722,34 @@ func _submit_guess() -> void:
 		_guess_history.append({"guess": guess, "result": "CORRECT!"})
 		_play_tone(_correct_stream)
 		_refresh_display()
-		_show_popup_win()
+		solved = true
+		_finish_trial(100 - _ruled_out_guesses * 10)
 	else:
 		_play_tone(_wrong_stream)
 		tries_left -= 1
+		_closest_distance = mini(_closest_distance, absi(guess - secret_number))
+		var ruled_out := guess < _bound_low or guess > _bound_high
+		if ruled_out:
+			_ruled_out_guesses += 1
 		if guess < secret_number:
 			_bound_low = maxi(_bound_low, guess + 1)
 			_guess_history.append({"guess": guess, "result": "Too Low"})
 		else:
 			_bound_high = mini(_bound_high, guess - 1)
 			_guess_history.append({"guess": guess, "result": "Too High"})
-		if tries_left <= 3:
-			_decade_hint = _range_hint(secret_number)
+		if tries_left == MAX_TRIES - 2:
+			var clue := _decade_range(secret_number)
+			_decade_hint = "%d–%d" % [clue.x, clue.y]
+			_bound_low = maxi(_bound_low, clue.x)
+			_bound_high = mini(_bound_high, clue.y)
 		_refresh_display()
-		_show_popup_wrong(guess, tries_left <= 0)
+		if tries_left == 0:
+			_finish_trial(maxi(1, 45 - 3 * (_closest_distance - 1)))
+		else:
+			_show_popup_wrong(guess, ruled_out)
 
 
-func _show_popup(eyebrow: String, msg: String, crosses: String, tries_txt: String, btn_txt: String, win: bool) -> void:
+func _show_popup(eyebrow: String, msg: String, crosses: String, tries_txt: String, btn_txt: String, final_result: bool) -> void:
 	if _parch_root == null:
 		return
 	_focus_ui.hide()
@@ -745,50 +758,58 @@ func _show_popup(eyebrow: String, msg: String, crosses: String, tries_txt: Strin
 	_crosses_label.text = crosses
 	_tries_label.text   = tries_txt
 	_btn.text           = btn_txt
-	_win_mode           = win
+	_final_popup        = final_result
 	_parch_root.visible = true
 	GameManager.set_trial_overlay_open(true, true)
 
 
-func _show_popup_win() -> void:
-	var attempts_used := MAX_TRIES - tries_left + 1
+func _finish_trial(score: int) -> void:
+	final_score = score
+	game_active = false
+	GameManager.record_trial_score(GameManager.TrialHouse.HUFFLEPUFF, final_score)
+	_refresh_display()
+	_show_final_result()
+
+
+func _show_final_result() -> void:
+	var message := "The answer was %d. Your closest guess was %d away." % [secret_number, _closest_distance]
+	if solved:
+		var guesses := MAX_TRIES - tries_left + 1
+		message = "Correct. You found %d in %d of %d guesses.\nClue penalty: %d points." % [
+			secret_number, guesses, MAX_TRIES, _ruled_out_guesses * 10,
+		]
 	_show_popup(
-		"TRIAL IV  ·  CIPHER BROKEN",
-		"CORRECT! THE NUMBER WAS %d.\nYOU UNLOCKED THE SORTING SEAL!" % secret_number,
-		"★  ★  ★",
-		"SOLVED IN %d OF %d TRIES" % [attempts_used, MAX_TRIES],
-		"CONTINUE",
+		"CIPHER RECORD" if _result_accepted else ("CIPHER BROKEN" if solved else "OUT OF TRIES"),
+		message,
+		"★  ★  ★" if solved else _make_crosses(0),
+		"FINAL SCORE  ·  %d / 100" % final_score,
+		"BACK TO CHAMBER" if _result_accepted else "CONTINUE",
 		true
 	)
 
 
-func _show_popup_wrong(guess: int, game_over: bool) -> void:
-	var direction := "THE NUMBER IS TOO LOW.\nTRY HIGHER." if guess < secret_number \
-					else "THE NUMBER IS TOO HIGH.\nTRY LOWER."
-	var range_txt := "DECADE CLUE: BETWEEN %s." % _range_hint(secret_number)
-	var hint : String
-	if tries_left == 3:
-		hint = "YOU GUESSED %d.\n%s" % [guess, range_txt]
-	elif tries_left <= 2:
-		hint = "YOU GUESSED %d.\n%s\n%s" % [guess, range_txt, direction]
-	else:
-		hint = "YOU GUESSED %d.\n%s" % [guess, direction]
-	var crosses := _make_crosses(tries_left)
-	var tries_txt := "OUT OF TRIES!" if game_over else "%d %s LEFT  ·  RANGE %d–%d" % [
-		tries_left, "TRY" if tries_left == 1 else "TRIES", _bound_low, _bound_high
-	]
-	var msg := hint if not game_over else "OUT OF TRIES!\nThe number was between %s.\nThe correct answer was %d." % [_range_hint(secret_number), secret_number]
-	var eyebrow := "TRIAL IV  ·  CIPHER SEALED" if game_over else "TRIAL IV  ·  CIPHER EVALUATION"
-	_show_popup(eyebrow, msg, crosses, tries_txt, "NEW CIPHER" if game_over else "TRY AGAIN", false)
+func _show_popup_wrong(guess: int, ruled_out: bool) -> void:
+	var direction := "TOO LOW. TRY HIGHER." if guess < secret_number else "TOO HIGH. TRY LOWER."
+	var hint := "%d IS %s" % [guess, direction]
+	if not _decade_hint.is_empty():
+		hint += "\nDECADE CLUE: %s." % _decade_hint
+	if ruled_out:
+		hint += "\nTHE CLUES RULED OUT THIS GUESS. −10 IF YOU SOLVE."
+	_show_popup(
+		"TRIAL IV  ·  CIPHER EVALUATION",
+		hint,
+		_make_crosses(tries_left),
+		"%d TRIES LEFT  ·  RANGE %d–%d" % [tries_left, _bound_low, _bound_high],
+		"TRY AGAIN",
+		false
+	)
 
 
-func _range_hint(value: int) -> String:
-	var low := (value / 10) * 10
-	var high := low + 9
+func _decade_range(value: int) -> Vector2i:
 	if value == NUM_MAX:
-		low = NUM_MAX - 9
-		high = NUM_MAX
-	return "%d–%d" % [low, high]
+		return Vector2i(NUM_MAX - 9, NUM_MAX)
+	var low := floori(value / 10.0) * 10
+	return Vector2i(low, low + 9)
 
 
 func _make_crosses(remaining: int) -> String:
@@ -800,20 +821,17 @@ func _make_crosses(remaining: int) -> String:
 
 
 func _on_popup_btn_pressed() -> void:
-	SoundFX.play_ui(self, &"ui_confirm" if _win_mode else &"ui_click", -7.5)
+	SoundFX.play_ui(self, &"ui_confirm" if _final_popup else &"ui_click", -7.5)
 	_parch_root.visible = false
-	if _win_mode:
-		solved      = true
-		game_active = false
-		_refresh_display()
+	if _final_popup:
 		if _focused:
 			_exit_focus()
 		else:
 			GameManager.set_trial_overlay_open(false)
-		result_accepted.emit()
+		if not _result_accepted:
+			_result_accepted = true
+			result_accepted.emit()
 	else:
-		if tries_left <= 0:
-			_start_new_game()
 		_refresh_display()
 		if _focused:
 			_focus_ui.show()
@@ -824,6 +842,8 @@ func _on_popup_btn_pressed() -> void:
 
 # ══════════════════════════════════════════════════════════════════════════════
 func _start_new_game() -> void:
+	if final_score >= 0 or game_active:
+		return
 	secret_number = randi_range(NUM_MIN, NUM_MAX)
 	tries_left    = MAX_TRIES
 	current_input = ""

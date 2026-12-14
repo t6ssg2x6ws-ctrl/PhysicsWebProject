@@ -29,6 +29,7 @@ func _setup_materials() -> void:
 
 func _apply_materials(node: Node) -> void:
 	if node is MeshInstance3D:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if node.name.begins_with("Lens"):
 			node.material_override = lens_material
 		else:

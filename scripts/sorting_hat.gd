@@ -57,6 +57,7 @@ var _next_cue := 0
 func _ready() -> void:
 	set_process(false)
 	_popup.accepted.connect(_accept_house)
+	_popup.house_chosen.connect(_announce_house)
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.pitch_scale = VOICE_PITCH
 	add_child(_voice_player)
@@ -90,9 +91,19 @@ func interact(_player: Node3D) -> void:
 	GameManager.sorting_open = true
 	GameManager.is_modal_open = true
 	SoundFX.play_3d(self, &"hat_thinking", global_position, -4.5, 1.0, 16.0)
-	# Pick the house first so the matching clip can play before the popup opens.
-	_assigned_house = randi_range(0, GameManager.HOUSE_NAMES.size() - 1)
-	var house_name: String = GameManager.HOUSE_NAMES[_assigned_house]
+	var leaders := GameManager.get_leading_houses()
+	if leaders.size() == 1:
+		_announce_house(leaders[0])
+	else:
+		_popup.present_choice(leaders)
+
+
+func _announce_house(house: int) -> void:
+	if not GameManager.sorting_open or _assigned_house >= 0 or house not in GameManager.get_leading_houses():
+		return
+	_assigned_house = house
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	var house_name: String = GameManager.HOUSE_NAMES[house]
 	_hat.set_speaking(true)
 	var voice := _load_voice(_assigned_house)
 	if voice != null:

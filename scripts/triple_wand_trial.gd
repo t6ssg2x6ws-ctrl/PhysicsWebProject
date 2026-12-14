@@ -18,14 +18,9 @@ const MAX_VOLTAGE := 5.0
 const MIN_TARGET_TENTHS := 5
 const MAX_TARGET_TENTHS := 45
 const TARGET_SPACING_TENTHS := 3
+const LOCK_DELAY := 1.0
 
-@export_group("Calibration")
-@export_range(0.01, 1.0, 0.01) var tolerance_volts := 0.15
 @export var calibration_sound: AudioStream
-
-@export_group("Score Benchmarks")
-@export_range(0.0, 600.0, 0.1, "or_greater") var fast_time := TrialScore.DEFAULT_FAST_TIME
-@export_range(0.1, 600.0, 0.1, "or_greater") var slow_time := TrialScore.DEFAULT_SLOW_TIME
 
 @onready var booth_camera: Camera3D = $BoothCamera
 @onready var console_downlight: SpotLight3D = $ConsoleDownlight
@@ -38,6 +33,8 @@ var _voltages: Array[float] = [0.0, 0.0, 0.0]
 var _targets: Array[float] = []
 var _clues: Array[String] = []
 var _calibrated: Array[bool] = [false, false, false]
+var _dial_travel: Array[int] = [0, 0, 0]
+var _lock_delays: Array[float] = [0.0, 0.0, 0.0]
 var _selected := 0
 var _dragging := false
 var _drag_voltage := 0.0
@@ -62,8 +59,6 @@ var _last_dial_tick_usec: int = 0
 func _ready() -> void:
 	super._ready()
 	_roll_voltage_targets()
-	if slow_time <= fast_time:
-		push_warning("Triple Wand Trial requires Slow Time > Fast Time. Using 20 s / 90 s for scoring.")
 	for i in range(WAND_COUNT):
 		var knob := get_node("Knob%d" % (i + 1)) as MeshInstance3D
 		var plate := get_node("DialPlate%d" % (i + 1)) as MeshInstance3D
@@ -93,7 +88,6 @@ func _ready() -> void:
 	add_child(_chime)
 	_hud = TrialHUD.new()
 	add_child(_hud)
-	_hud.configure_trial(tolerance_volts, fast_time)
 	_hud.start_requested.connect(_start_attempt)
 	_hud.back_requested.connect(_close_trial)
 	_hud.continue_requested.connect(_accept_result)
@@ -231,6 +225,7 @@ func _process(delta: float) -> void:
 		super._process(delta)
 	if trial_state == TrialState.PLAYING:
 		_hud.set_elapsed(_elapsed_seconds())
+		_update_voltage_locks(delta)
 
 
 func get_voltage_targets() -> Array[float]:
@@ -276,6 +271,8 @@ func _prepare_attempt() -> void:
 	for i in range(WAND_COUNT):
 		_voltages[i] = 0.0
 		_calibrated[i] = false
+		_dial_travel[i] = 0
+		_lock_delays[i] = 0.0
 		_update_knob(i)
 		_set_glow(i, false)
 	_hud.set_elapsed(0.0)
@@ -291,7 +288,7 @@ func _start_attempt() -> void:
 	console_downlight.show()
 	SoundFX.play_ui(self, &"wand_start", -6.0)
 	_hud.show_playing()
-	_evaluate_calibration()
+	_refresh_progress()
 
 
 func _elapsed_seconds() -> float:
@@ -314,43 +311,56 @@ func _step_voltage(index: int, delta: float) -> void:
 		return
 	if index < 0 or index >= WAND_COUNT:
 		return
-	_set_voltage(index, _voltages[index] + delta)
+	var step := absf(delta)
+	_set_voltage(index, snappedf(_voltages[index] + delta, step))
 
 
 func _set_voltage(index: int, volts: float) -> void:
 	if trial_state != TrialState.PLAYING or get_tree().paused:
 		return
+	if _calibrated[index]:
+		return
 	var next_volts := snappedf(clampf(volts, 0.0, MAX_VOLTAGE), 0.01)
-	if not is_equal_approx(_voltages[index], next_volts):
-		var now_usec := Time.get_ticks_usec()
-		if now_usec - _last_dial_tick_usec >= 55_000:
-			_last_dial_tick_usec = now_usec
-			SoundFX.play_ui(self, &"dial_tick", -11.0, 0.92 + (next_volts / MAX_VOLTAGE) * 0.24)
+	if is_equal_approx(_voltages[index], next_volts):
+		return
+	var now_usec := Time.get_ticks_usec()
+	if now_usec - _last_dial_tick_usec >= 55_000:
+		_last_dial_tick_usec = now_usec
+		SoundFX.play_ui(self, &"dial_tick", -11.0, 0.92 + (next_volts / MAX_VOLTAGE) * 0.24)
+	_dial_travel[index] += roundi(absf(next_volts - _voltages[index]) * 100.0)
 	_voltages[index] = next_volts
+	var at_target := is_equal_approx(next_volts, _targets[index])
+	if at_target != (_lock_delays[index] > 0.0):
+		_set_glow(index, at_target)
+	_lock_delays[index] = LOCK_DELAY if at_target else 0.0
 	_update_knob(index)
-	_evaluate_calibration()
-
-
-func _evaluate_calibration() -> void:
-	for i in range(WAND_COUNT):
-		var in_range := absf(_voltages[i] - _targets[i]) <= tolerance_volts + 0.000001
-		if _calibrated[i] != in_range:
-			_calibrated[i] = in_range
-			_set_glow(i, in_range)
 	_refresh_progress()
-	if _calibrated.count(true) == WAND_COUNT:
-		_finish_attempt()
+
+
+func _update_voltage_locks(delta: float) -> void:
+	var locked_wand := false
+	for i in range(WAND_COUNT):
+		if _lock_delays[i] <= 0.0:
+			continue
+		_lock_delays[i] = maxf(0.0, _lock_delays[i] - delta)
+		if _lock_delays[i] == 0.0:
+			_calibrated[i] = true
+			locked_wand = true
+	if locked_wand:
+		_refresh_progress()
+		if _calibrated.count(true) == WAND_COUNT:
+			_finish_attempt()
 
 
 func _finish_attempt() -> void:
-	if trial_state != TrialState.PLAYING:
+	if trial_state != TrialState.PLAYING or _calibrated.count(true) != WAND_COUNT:
 		return
 	var elapsed := _elapsed_seconds()
 	trial_state = TrialState.COMPLETED
 	console_downlight.hide()
 	_dragging = false
 	_refresh_progress()
-	_result = TrialScore.calculate(elapsed, fast_time, slow_time)
+	_result = TrialScore.calculate(elapsed, _dial_travel, _targets)
 	GameManager.record_wand_trial_result(_result)
 	_hud.set_elapsed(elapsed)
 	_hud.show_completion(_result)
@@ -409,9 +419,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_dragging = false
 				_refresh_progress()
 			KEY_LEFT, KEY_DOWN:
-				_set_voltage(_selected, _voltages[_selected] - step)
+				_step_voltage(_selected, -step)
 			KEY_RIGHT, KEY_UP:
-				_set_voltage(_selected, _voltages[_selected] + step)
+				_step_voltage(_selected, step)
 			_:
 				return
 	elif event is InputEventMouseButton:
@@ -428,9 +438,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_drag_voltage = _voltages[index]
 					_refresh_progress()
 				MOUSE_BUTTON_WHEEL_UP:
-					_set_voltage(index, _voltages[index] + 0.1)
+					_step_voltage(index, 0.1)
 				MOUSE_BUTTON_WHEEL_DOWN:
-					_set_voltage(index, _voltages[index] - 0.1)
+					_step_voltage(index, -0.1)
 				_:
 					return
 		else:
@@ -458,7 +468,7 @@ func _knob_at(point: Vector2) -> int:
 
 
 func _refresh_progress() -> void:
-	_hud.set_wands(_voltages, _calibrated, _selected)
+	_hud.set_wands(_voltages, _calibrated, _lock_delays, _selected)
 	var show_selection := _open and trial_state == TrialState.PLAYING
 	for i in range(_selection_rings.size()):
 		_selection_rings[i].visible = show_selection and i == _selected
