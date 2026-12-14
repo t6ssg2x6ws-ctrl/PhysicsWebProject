@@ -1,10 +1,17 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/player_entry.gd" id="1_entry"]
-[ext_resource type="Shader" path="res://assets/shaders/great_hall.gdshader" id="2_hall"]
+[ext_resource type="Texture2D" path="res://assets/textures/welcome_lobby.png" id="2_lobby"]
 [ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="3_scroll"]
 [ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="4_cinzel"]
 [ext_resource type="FontFile" path="res://assets/fonts/CrimsonPro-Regular.ttf" id="5_crimson"]
+[ext_resource type="Texture2D" path="res://assets/textures/welcome_corner.svg" id="6_corner"]
+[ext_resource type="Shader" path="res://assets/shaders/welcome_lobby_blur.gdshader" id="7_blur"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lobby_blur"]
+resource_local_to_scene = true
+shader = ExtResource("7_blur")
+shader_parameter/radius_px = 3.8
 
 [sub_resource type="FontVariation" id="FontVariation_cinzel"]
 base_font = ExtResource("4_cinzel")
@@ -18,8 +25,13 @@ variation_opentype = {
 2003265652: 700
 }
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hall"]
-shader = ExtResource("2_hall")
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.55, 0.29, 0.86)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
 bg_color = Color(0.969, 0.91, 0.776, 1)
@@ -58,25 +70,141 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_entry")
 
-[node name="DarkBackdrop" type="ColorRect" parent="."]
+[node name="LobbyBackdrop" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-material = SubResource("ShaderMaterial_hall")
+mouse_filter = 2
+texture = ExtResource("2_lobby")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="LiveLobbyBlur" type="ColorRect" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("ShaderMaterial_lobby_blur")
+
+[node name="BackdropTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.13, 0.047, 0.021, 0.20)
+
+[node name="GoldFrame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="TopLeft" type="TextureRect" parent="GoldFrame"]
+offset_right = 124.0
+offset_bottom = 124.0
+mouse_filter = 2
+texture = ExtResource("6_corner")
+expand_mode = 1
+
+[node name="TopRight" type="TextureRect" parent="GoldFrame"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_bottom = 124.0
+mouse_filter = 2
+texture = ExtResource("6_corner")
+expand_mode = 1
+flip_h = true
+
+[node name="BottomLeft" type="TextureRect" parent="GoldFrame"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -124.0
+offset_right = 124.0
+mouse_filter = 2
+texture = ExtResource("6_corner")
+expand_mode = 1
+flip_v = true
+
+[node name="BottomRight" type="TextureRect" parent="GoldFrame"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_top = -124.0
+mouse_filter = 2
+texture = ExtResource("6_corner")
+expand_mode = 1
+flip_h = true
+flip_v = true
+
+[node name="Title" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.10
+anchor_right = 1.0
+mouse_filter = 2
+theme_override_constants/separation = -1
+
+[node name="GameTitle" type="Label" parent="Title"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.27, 0.105, 0.038, 1)
+theme_override_colors/font_shadow_color = Color(0.06, 0.02, 0.01, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_constants/shadow_offset_y = 6
+theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
+theme_override_font_sizes/font_size = 80
+text = "CHAMBER OF CODES:"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Title"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.83, 0.54, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.025, 0.01, 0.95)
+theme_override_constants/shadow_offset_y = 4
+theme_override_fonts/font = ExtResource("5_crimson")
+theme_override_font_sizes/font_size = 44
+text = "into the Hogwarts"
+horizontal_alignment = 1
+
+[node name="Credit" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -113.0
+offset_bottom = -64.0
+theme_override_colors/font_color = Color(1, 0.85, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.025, 0.01, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("5_crimson")
+theme_override_font_sizes/font_size = 30
+text = "Presented by Vitamin C"
+horizontal_alignment = 1
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.17
+anchor_right = 1.0
+anchor_bottom = 0.80
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CardBundle" type="Control" parent="Center"]
-custom_minimum_size = Vector2(760, 420)
+custom_minimum_size = Vector2(780, 350)
 layout_mode = 2
 
 [node name="ScrollPaper" type="Panel" parent="Center/CardBundle"]
@@ -101,7 +229,7 @@ offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 52
-theme_override_constants/margin_top = 82
+theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 52
 theme_override_constants/margin_bottom = 24
 
@@ -119,7 +247,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.43, 0.08, 0.12, 1)
 theme_override_fonts/font = ExtResource("5_crimson")
 theme_override_font_sizes/font_size = 36
-text = "Enter the player name:"
+text = "Enter your name"
 horizontal_alignment = 1
 
 [node name="LineName" type="LineEdit" parent="Center/CardBundle/Margin/Layout/NameBox"]
@@ -163,12 +291,20 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = SubResource("FontVariation_cinzel_b")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "Enter the Castle"
 
-[node name="BtnSkip" type="Button" parent="Center/CardBundle/Margin/Layout/Buttons"]
+[node name="BtnSkip" type="Button" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -278.0
+offset_top = -97.0
+offset_right = -60.0
+offset_bottom = -51.0
 focus_mode = 0
 theme_override_fonts/font = SubResource("FontVariation_cinzel")
 theme_override_font_sizes/font_size = 15

@@ -1,22 +1,19 @@
 extends RefCounted
 
 const GAME_ID := "triple_wand_trial"
-const DEFAULT_FAST_TIME := 20.0
-const DEFAULT_SLOW_TIME := 90.0
+const POINTS_PER_HUNDREDTH_VOLT := 0.5
 
 
-static func calculate(seconds: float, fast_time: float, slow_time: float) -> Dictionary:
-	if not is_finite(fast_time) or not is_finite(slow_time) or fast_time < 0.0 or slow_time <= fast_time:
-		fast_time = DEFAULT_FAST_TIME
-		slow_time = DEFAULT_SLOW_TIME
-	var score := clampf(100.0 * (slow_time - seconds) / (slow_time - fast_time), 0.0, 100.0)
+static func calculate(seconds: float, travel_hundredths: Array[int], targets: Array[float]) -> Dictionary:
+	var total := 0.0
+	for i in range(targets.size()):
+		var direct_travel := roundi(absf(targets[i]) * 100.0)
+		var extra_travel := maxi(0, travel_hundredths[i] - direct_travel)
+		total += maxf(0.0, 100.0 - extra_travel * POINTS_PER_HUNDREDTH_VOLT)
 	return {
 		"game_id": GAME_ID,
 		"completion_time_seconds": seconds,
-		"performance_score": score,
+		"performance_score": snappedf(maxf(1.0, total / targets.size()), 0.1),
+		"wands_awakened": targets.size(),
 		"completed": true,
-		"gryffindor_points": score * 0.40,
-		"slytherin_points": score * 0.20,
-		"ravenclaw_points": score * 0.15,
-		"hufflepuff_points": score * 0.25,
 	}

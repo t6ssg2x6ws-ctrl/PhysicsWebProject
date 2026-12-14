@@ -2,8 +2,10 @@ extends CanvasLayer
 var guess_rng := RandomNumberGenerator.new()
 
 signal lumos_speaking_changed(speaking: bool)
+signal trial_scores_requested
 
 const SoundFX := preload("res://scripts/audio/sound_fx.gd")
+const PLAYER_ENTRY_SCENE := "res://scenes/ui/player_entry.tscn"
 const INK := Color("38251b")
 const WARNING_INK := Color("740001")
 const NOTICE_GAP := 36.0
@@ -35,7 +37,14 @@ const TRIALS := [
 @onready var lumos_reminder: Control = $Root/LumosReminder
 @onready var lumos_reminder_text: Label = $Root/LumosReminder/Text/Reminder
 @onready var pause_overlay: Control = $Root/PauseOverlay
+@onready var pause_menu: PanelContainer = $Root/PauseOverlay/Panel
+@onready var pause_title: Label = $Root/PauseOverlay/Panel/Margin/VBox/PauseTitle
+@onready var resume_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/ResumeButton
 @onready var namecard_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/NamecardButton
+@onready var scores_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/ScoresButton
+@onready var scores_panel: Control = $Root/PauseOverlay/ScoresPanel
+@onready var scores_rows: VBoxContainer = $Root/PauseOverlay/ScoresPanel/Scroll/Content/Rows
+@onready var scores_back: Button = $Root/PauseOverlay/ScoresPanel/Scroll/Content/Back
 @onready var skip_mission_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/SkipMissionButton
 @onready var restart_button: Button = $Root/PauseOverlay/Panel/Margin/VBox/RestartButton
 @onready var restart_hint: Label = $Root/PauseOverlay/Panel/Margin/VBox/RestartHint
@@ -47,6 +56,7 @@ var _current_chamber := -1
 var _objective_markers: Array[Label] = []
 var _objective_titles: Array[Label] = []
 var _lumos_state_pill: Label
+var _score_values: Array[Label] = []
 
 
 func _ready() -> void:
@@ -74,10 +84,16 @@ func _ready() -> void:
 	var decline_btn := get_node_or_null("Root/MissionModal/Panel/Margin/VBox/Buttons/DeclineButton")
 	if decline_btn is Button:
 		decline_btn.pressed.connect(_on_decline_button_pressed)
-	var resume_btn := get_node_or_null("Root/PauseOverlay/Panel/Margin/VBox/ResumeButton")
-	if resume_btn is Button:
-		resume_btn.pressed.connect(_on_resume_button_pressed)
+	resume_button.pressed.connect(_on_resume_button_pressed)
 	namecard_button.pressed.connect(_on_namecard_button_pressed)
+	scores_button.pressed.connect(_on_scores_button_pressed)
+	scores_back.pressed.connect(_close_trial_scores)
+	for trial in TRIALS:
+		var entry := VBoxContainer.new()
+		entry.add_theme_constant_override("separation", 2)
+		scores_rows.add_child(entry)
+		_text_label(entry, trial, 22, INK)
+		_score_values.append(_text_label(entry, "No recorded result", 19, WARNING_INK))
 	skip_mission_button.pressed.connect(_on_skip_mission_button_pressed)
 	restart_button.pressed.connect(_on_restart_button_pressed)
 	_build_trial_list($Root/MissionModal/Panel/Margin/VBox/TrialList)
@@ -157,6 +173,11 @@ func _text_label(row: Control, caption: String, size: int, color: Color) -> Labe
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if scores_panel.is_visible_in_tree():
+		if event.is_action_pressed("pause"):
+			_close_trial_scores()
+			get_viewport().set_input_as_handled()
+		return
 	if mission_modal.visible:
 		if event.is_action_pressed("interact"):
 			GameManager.accept_mission()
@@ -166,7 +187,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
-	if GameManager.sorting_open or GameManager.namecard_open or GameManager.trial_overlay_open:
+	if GameManager.mission_completed or GameManager.sorting_open or GameManager.namecard_open or GameManager.trial_overlay_open:
 		return
 
 	if event.is_action_pressed("pause"):
@@ -315,7 +336,8 @@ func _show_notice(title: String, message: String, color: Color, warning: bool, s
 
 
 func _position_notice() -> void:
-	objective_panel.visible = _current_chamber >= 0 and GameManager.state >= GameManager.MissionState.MISSION_ACTIVE
+	objective_panel.visible = not GameManager.mission_completed and _current_chamber >= 0 \
+		and GameManager.state >= GameManager.MissionState.MISSION_ACTIVE
 	if not toast_panel.visible:
 		return
 	var screen_width := get_viewport().get_visible_rect().size.x
@@ -369,12 +391,14 @@ func _on_decline_button_pressed() -> void:
 
 
 func _on_resume_button_pressed() -> void:
+	if GameManager.mission_completed:
+		return
 	SoundFX.play_ui(self, &"ui_back", -8.0)
 	_set_paused(false)
 
 
 func _refresh_hud_visibility() -> void:
-	visible = get_tree().paused or (not GameManager.wand_trial_open and not GameManager.namecard_open and not GameManager.trial_overlay_open)
+	visible = not GameManager.namecard_open and (get_tree().paused or (not GameManager.wand_trial_open and not GameManager.trial_overlay_open))
 
 
 func _on_wand_trial_visibility_changed(_open: bool) -> void:
@@ -389,13 +413,28 @@ func _on_trial_overlay_visibility_changed(_open: bool) -> void:
 	_refresh_hud_visibility()
 
 
+func show_completion_menu() -> void:
+	scores_panel.hide()
+	pause_menu.show()
+	pause_title.text = "MISSION COMPLETE"
+	restart_button.text = "Restart Full Game"
+	resume_button.hide()
+	controls_intro_timer.stop()
+	controls_panel.hide()
+	controls_toggle.hide()
+	lumos_reminder.hide()
+	_hide_notice()
+	_set_paused(true)
+	namecard_button.grab_focus()
+
+
 func _set_paused(paused: bool) -> void:
 	if paused:
 		SoundFX.play_ui(self, &"ui_modal", -8.0)
 		namecard_button.visible = GameManager.mission_completed
+		scores_button.visible = GameManager.mission_completed
 		skip_mission_button.visible = GameManager.accepted_house < 0 and not GameManager.is_modal_open
-		restart_button.disabled = not GameManager.can_restart_chamber()
-		restart_hint.visible = restart_button.disabled
+		restart_hint.hide()
 	elif pause_overlay.visible:
 		SoundFX.play_ui(self, &"ui_back", -8.5)
 	get_tree().paused = paused
@@ -411,8 +450,28 @@ func _on_namecard_button_pressed() -> void:
 	if not GameManager.mission_completed:
 		return
 	SoundFX.play_ui(self, &"scroll_open", -6.5)
-	_set_paused(false)
 	GameManager.request_namecard_open()
+
+
+func _on_scores_button_pressed() -> void:
+	if GameManager.mission_completed:
+		trial_scores_requested.emit()
+
+
+func show_trial_scores(results: Array[String]) -> void:
+	for index in _score_values.size():
+		_score_values[index].text = results[index] if index < results.size() else "No recorded result"
+	SoundFX.play_ui(self, &"scroll_open", -6.5)
+	pause_menu.hide()
+	scores_panel.show()
+	scores_back.grab_focus()
+
+
+func _close_trial_scores() -> void:
+	SoundFX.play_ui(self, &"ui_back", -8.0)
+	scores_panel.hide()
+	pause_menu.show()
+	scores_button.grab_focus()
 
 
 func _on_skip_mission_button_pressed() -> void:
@@ -424,9 +483,16 @@ func _on_skip_mission_button_pressed() -> void:
 
 
 func _on_restart_button_pressed() -> void:
-	if not GameManager.can_restart_chamber():
-		return
 	SoundFX.play_ui(self, &"ui_click", -7.5)
+	if GameManager.mission_completed:
+		var entry := (load(PLAYER_ENTRY_SCENE) as PackedScene).instantiate()
+		entry.restart_mode = true
+		var tree := get_tree()
+		if tree.change_scene_to_node(entry) == OK:
+			tree.paused = false
+		else:
+			entry.free()
+		return
 	_set_paused(false)
 	GameManager.reset_game()
 	get_tree().reload_current_scene()

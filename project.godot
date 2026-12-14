@@ -26,6 +26,10 @@ GameManager="*res://scripts/game_manager.gd"
 CustomizationManager="*res://scripts/autoload/customization_manager.gd"
 MusicManager="*res://scripts/autoload/music_manager.gd"
 
+[certificate_mailer]
+
+endpoint="https://script.google.com/macros/s/AKfycbw-pY4P8Ql_dkEnIh5PoV0XihNRWIft9jKrXEoO2UQLC5uYWNox5nzQ_dx-p7u7wrgN/exec"
+
 [display]
 
 window/size/viewport_width=1600

@@ -217,12 +217,12 @@ position = Vector3(0.32, 0.96, 0)
 mesh = SubResource("CylinderMesh_Chain")
 surface_material_override/0 = ExtResource("8_iron")
 
-[node name="GuideTitle" type="Label3D" parent="."]
-position = Vector3(-0.83, 1.97, -4.495)
+[node name="GuideTitle" type="Label3D" parent="GuideSignboard"]
+position = Vector3(0, 0, 0.028)
 text = "TRIAL GUIDE"
 font = ExtResource("9_font")
 font_size = 56
-pixel_size = 0.003
+pixel_size = 0.00175
 modulate = Color(1, 0.86, 0.59, 1)
 outline_size = 8
 

@@ -122,9 +122,6 @@ door_title = "SORTING CHAMBER"
 is_locked = true
 locked_instruction = "Solve the cipher and accept the Room 4 result."
 
-[node name="LobbyReturn" type="Marker3D" parent="."]
-position = Vector3(0, 0.05, 7.8)
-
 [node name="Player" parent="." unique_id=531267284 instance=ExtResource("12_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 7.8)
 starting_pitch_degrees = -12.0

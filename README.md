@@ -87,3 +87,13 @@ scripts/               Game manager, player, interaction, and mission logic
 assets/materials/      PBR materials
 assets/textures/       Albedo, normal, and roughness maps
 ```
+
+## Certificate email
+
+**Save ID Card** asks for an email address and sends the personalized ID card as a PNG certificate. The confirmation and **Enter Hogwarts** appear after the mailer reports success. The card portrait opens the character customizer.
+
+1. In Google Apps Script, open **Wizard ID Mailer** while signed in as `chamberofsecretcodes.id@gmail.com`. Add a script file with the contents of [WizardIdMailer.gs](mailer/WizardIdMailer.gs). The existing `sendTestEmail` function can stay in its own file.
+2. Deploy the script as a **Web app** that executes as the project account and allows **Anyone** to access it so players can submit without a Google login. Authorize the app to send email and see the project account's email address, which the mailer checks before sending. See [Google's web app deployment guide](https://developers.google.com/apps-script/guides/web).
+3. Set `certificate_mailer/endpoint` in [project.godot](project.godot) to the deployment URL ending in `/exec`. Test from the exported web game in a signed-out browser and check the attachment in the recipient's inbox.
+
+The deployment is subject to the project account's [Apps Script email quota](https://developers.google.com/apps-script/guides/services/quotas). The game sends the entered email address and the rendered card to the mailer.

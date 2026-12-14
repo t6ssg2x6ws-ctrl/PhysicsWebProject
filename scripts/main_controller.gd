@@ -5,13 +5,11 @@ const NamecardOverlayScript := preload("res://scripts/ui/namecard_overlay.gd")
 @onready var player: CharacterBody3D = $Player
 @onready var hud: CanvasLayer = $HUD
 @onready var _trial_guide: Node3D = $BriefingTunnel/TrialGuide
-@onready var _lobby_return: Marker3D = $LobbyReturn
 @onready var _chamber_entrances: Array[Node3D] = [
 	$DoorToDumbledore, $Door2_ToSnape, $Door3_ToFlitwick, $Door4_ToGuess, $DoorToSorting,
 ]
 
 var _namecard_overlay: NamecardOverlay
-var _returned_to_lobby := false
 
 
 func _ready() -> void:
@@ -19,7 +17,8 @@ func _ready() -> void:
 	_namecard_overlay = NamecardOverlayScript.new()
 	_namecard_overlay.name = "NamecardOverlay"
 	add_child(_namecard_overlay)
-	_namecard_overlay.closed.connect(_on_namecard_closed)
+	_namecard_overlay.closed.connect(hud.show_completion_menu)
+	hud.trial_scores_requested.connect(_show_trial_scores)
 	GameManager.namecard_open_requested.connect(_namecard_overlay.open_namecard)
 	GameManager.skip_mission_requested.connect(_skip_mission_to_sorting)
 	GameManager.mission_accepted.connect($DoorToDumbledore.unlock_and_open)
@@ -30,7 +29,6 @@ func _ready() -> void:
 	$RoomMission3_Flitwick/Station3_FlitwickMaze.trial_completed.connect($Door4_ToGuess.unlock_and_open.unbind(2))
 	$RoomMission4_Guess/Station4_GuessSpell.result_accepted.connect(_on_cipher_result_accepted)
 	GameManager.sorting_progress_changed.connect(_update_sorting_doors)
-	$SortingChamber/ReturnThreshold.body_entered.connect(_on_return_threshold_entered)
 	player.interactable_changed.connect(hud.set_interact_prompt)
 	player.lumos_toggled.connect(hud.set_lumos_state)
 	hud.lumos_speaking_changed.connect($BriefingTunnel/SortingHat.set_speaking)
@@ -69,6 +67,21 @@ func _on_wand_trial_result_accepted(_result: Dictionary) -> void:
 	)
 
 
+func _show_trial_scores() -> void:
+	var results: Array[String] = []
+	for house in range(GameManager.HOUSE_NAMES.size()):
+		results.append(GameManager.get_trial_score(house))
+	var wand := GameManager.get_wand_trial_result()
+	if wand.has("completion_time_seconds"):
+		results[0] += "  ·  %.1f s" % wand.completion_time_seconds
+	var steady: Dictionary = $RoomMission3_Flitwick/Station3_FlitwickMaze.get_best_result()
+	if not steady.is_empty():
+		results[2] += "  ·  %.1f s  ·  %d wire %s" % [
+			steady.time, steady.hits, "touch" if steady.hits == 1 else "touches"
+		]
+	hud.show_trial_scores(results)
+
+
 func _on_cipher_result_accepted() -> void:
 	GameManager.unlock_sorting()
 	GameManager.notification_requested.emit(
@@ -80,40 +93,11 @@ func _on_cipher_result_accepted() -> void:
 
 func _update_sorting_doors() -> void:
 	if GameManager.accepted_house >= 0:
-		$SortingChamber/ReturnDoor.unlock_and_open()
-		$SortingChamber/ReturnGlow.show()
 		if not GameManager.mission_completed:
 			GameManager.mark_mission_completed()
-			_namecard_overlay.open_namecard()
+			GameManager.request_namecard_open()
 	elif GameManager.sorting_unlocked:
 		$DoorToSorting.unlock_and_open()
-
-
-func _on_return_threshold_entered(body: Node3D) -> void:
-	if body == player and GameManager.accepted_house >= 0:
-		_return_player_to_lobby.call_deferred()
-
-
-func _return_player_to_lobby() -> void:
-	_returned_to_lobby = true
-	player.global_transform = _lobby_return.global_transform
-	player.velocity = Vector3.ZERO
-	player.head.rotation.x = 0.0
-	player.reset_physics_interpolation()
-	_update_current_chamber()
-
-
-func _on_namecard_closed() -> void:
-	if not _returned_to_lobby and GameManager.accepted_house >= 0:
-		_return_player_to_lobby()
-	var house_name := GameManager.get_accepted_house_name()
-	if house_name.is_empty():
-		return
-	GameManager.notification_requested.emit(
-		"WELCOME TO %s" % house_name.to_upper(),
-		"Your Hogwarts Student Namecard is saved. Reopen it anytime from Pause [Esc].",
-		Color("d3a625")
-	)
 
 
 func _skip_mission_to_sorting() -> void:

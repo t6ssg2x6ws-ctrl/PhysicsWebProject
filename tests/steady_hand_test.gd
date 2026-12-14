@@ -53,20 +53,24 @@ func _run() -> void:
 	station._start_button.pressed.emit()
 	_check(station.trial_state == station.TrialState.PLAYING, "Begin Trial switches to PLAYING")
 	_check(station._play_root.visible and not station._start_overlay.visible, "Playing HUD becomes visible")
-	_check(Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED, "Mouse is captured while guiding the ring")
+	if DisplayServer.get_name() != "headless":
+		_check(Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED, "Mouse is captured while guiding the ring")
 
-	# Verify depth alignment feedback updates at a Z-crest where dz/dt == 0 (t = 0.05 -> index 30)
-	station.progress = 30
-	station.ring.position = station.points[30]
+	# Check depth feedback at the crest nearest the camera.
+	var crest := 0
+	for sample in range(1, station.points.size()):
+		if station.points[sample].z > station.points[crest].z:
+			crest = sample
+	station.progress = crest
+	station.ring.position = station.points[crest]
 	station._move_ring(Vector3(0.0, 0.0, 0.018))
 	_check(station._depth_status.text.contains("Push Forward"), "Near drift shows Push Forward (W)")
 	station._reset_ring(false)
 	_check(station._depth_status.text.contains("Aligned"), "Reset restores centered depth alignment")
 
 	# Complete the course cleanly with 0 contacts
-	station.progress = station.SAMPLES - 5
-	station.ring.position = station.points[station.SAMPLES - 5]
-	station._move_ring(Vector3(0.01, -0.008, 0.0))
+	for sample in range(1, station.points.size()):
+		station._move_ring(station.points[sample] - station.ring.position)
 	_check(station.trial_won and station.trial_state == station.TrialState.COMPLETED, "Reaching goal post completes the trial")
 	_check(not door4.is_locked and door4.is_open, "Completing Game 3 unlocks and opens Door 4")
 	await get_tree().create_timer(0.75).timeout
@@ -81,8 +85,12 @@ func _run() -> void:
 
 	station.interact(player)
 	_check(station.active and station._finish_overlay.visible and station._result_heading.text == "Steady Hand Record", "Reopening shows Trial Record")
-	station._practice_button.pressed.emit()
-	_check(station.trial_state == station.TrialState.PLAYING and not door4.is_locked, "Practice Again restarts run while keeping Door 4 unlocked")
+	station._begin_trial()
+	_check(station.trial_state == station.TrialState.COMPLETED and not door4.is_locked, "A finalized trial cannot be restarted")
+	_check(station.get_best_result().score == 100, "A flawless run earns 100")
+	_check(station._compute_score_and_grade(5).score == 60, "Finishing after five contacts earns 60")
+	_check(station._compute_score_and_grade(13).score == 1, "Many contacts still earn the one-point minimum")
+	station._leave()
 
 	print("Steady Hand checks finished with %d failure(s)." % _failures)
 	get_tree().quit(0 if _failures == 0 else 1)

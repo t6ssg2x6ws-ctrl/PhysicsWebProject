@@ -6,6 +6,12 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="6_cinzel"]
 [ext_resource type="FontFile" path="res://assets/fonts/CrimsonPro-SemiBold.ttf" id="9_crimson_sb"]
 [ext_resource type="FontFile" path="res://assets/fonts/Allura-Regular.ttf" id="11_allura"]
+[ext_resource type="StyleBox" path="res://assets/materials/scroll_frame.tres" id="12_scroll"]
+[ext_resource type="Shader" path="res://assets/shaders/namecard_portrait.gdshader" id="14_portrait"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_portrait"]
+resource_local_to_scene = true
+shader = ExtResource("14_portrait")
 
 [sub_resource type="FontVariation" id="FontVariation_cinzel"]
 base_font = ExtResource("6_cinzel")
@@ -48,6 +54,17 @@ Button/styles/hover = SubResource("StyleBoxFlat_hotspot")
 Button/styles/pressed = SubResource("StyleBoxFlat_hotspot")
 Button/styles/focus = SubResource("StyleBoxFlat_hotspot")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edit_character"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.20, 0.085, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calendar_box"]
 bg_color = Color(0.93, 0.86, 0.68, 1)
@@ -195,6 +212,11 @@ anchor_bottom = 1.0
 mouse_filter = 2
 expand_mode = 1
 
+[node name="Portrait" type="Polygon2D" parent="Card"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_portrait")
+antialiased = true
+
 [node name="Registry" type="Control" parent="Card"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -325,26 +347,54 @@ theme_override_fonts/font = SubResource("FontVariation_expiry")
 theme_override_font_sizes/font_size = 39
 vertical_alignment = 1
 
+[node name="CertificateTitle" type="Label" parent="Card"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.11, 0.05, 1)
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 35
+text = "Certificate of Participation"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Actions" type="Control" parent="Card"]
 mouse_filter = 2
+
+[node name="PortraitEdit" type="Button" parent="Card/Actions"]
 theme = SubResource("Theme_art_hotspots")
+tooltip_text = "Edit Character"
+accessibility_name = "Edit Character"
+focus_mode = 0
+mouse_default_cursor_shape = 2
 
 [node name="BtnBack" type="Button" parent="Card/Actions"]
 unique_name_in_owner = true
-tooltip_text = "Edit Character"
-accessibility_name = "Edit Character"
+theme_override_colors/font_color = Color(0.23, 0.11, 0.05, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.07, 0.025, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.07, 0.025, 1)
+theme_override_colors/font_focus_color = Color(0.16, 0.07, 0.025, 1)
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_edit_character")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edit_character")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_edit_character")
+text = "Edit Character"
 mouse_default_cursor_shape = 2
 
-[node name="BtnDownload" type="Button" parent="Card/Actions"]
+[node name="BtnSave" type="Button" parent="Card/Actions"]
 unique_name_in_owner = true
-tooltip_text = "Save ID Card"
-accessibility_name = "Save ID Card"
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 28
+text = "Save ID Card"
 mouse_default_cursor_shape = 2
 
-[node name="BtnEnter" type="Button" parent="Card/Actions"]
+[node name="BtnResults" type="Button" parent="Card/Actions"]
 unique_name_in_owner = true
-tooltip_text = "Enter Hogwarts"
-accessibility_name = "Enter Hogwarts"
+visible = false
+theme_override_fonts/font = SubResource("FontVariation_cinzel")
+theme_override_font_sizes/font_size = 28
+text = "Finish"
 mouse_default_cursor_shape = 2
 
 [node name="HouseGrid" type="GridContainer" parent="."]
@@ -363,16 +413,6 @@ text = "Ravenclaw"
 
 [node name="BtnHufflepuff" type="Button" parent="HouseGrid"]
 text = "Hufflepuff"
-
-[node name="ToastLabel" type="Label" parent="."]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.71, 1)
-theme_override_colors/font_outline_color = Color(0.13, 0.07, 0.02, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
-
 
 [node name="IssueDateTimer" type="Timer" parent="."]
 wait_time = 15.0
@@ -480,3 +520,89 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
 disabled = true
 text = "OK"
+
+[node name="MailRequest" type="HTTPRequest" parent="."]
+unique_name_in_owner = true
+body_size_limit = 8192
+max_redirects = 0
+timeout = 25.0
+
+[node name="EmailPopup" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.07, 0.04, 0.025, 0.72)
+
+[node name="Center" type="CenterContainer" parent="EmailPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="EmailPopup/Center"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("12_scroll")
+
+[node name="Layout" type="VBoxContainer" parent="EmailPopup/Center/Panel"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="EmailTitle" type="Label" parent="EmailPopup/Center/Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.40, 0.055, 0.07, 1)
+theme_override_font_sizes/font_size = 34
+text = "Email your certificate"
+horizontal_alignment = 1
+
+[node name="EmailMessage" type="Label" parent="EmailPopup/Center/Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.095, 0.045, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EmailAddress" type="LineEdit" parent="EmailPopup/Center/Panel/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme = SubResource("Theme_date_picker")
+theme_override_font_sizes/font_size = 23
+placeholder_text = "you@example.com"
+accessibility_name = "Email address"
+max_length = 254
+virtual_keyboard_type = 5
+
+[node name="Buttons" type="HBoxContainer" parent="EmailPopup/Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnCancelEmail" type="Button" parent="EmailPopup/Center/Panel/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="BtnSendEmail" type="Button" parent="EmailPopup/Center/Panel/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+text = "Send Certificate"
+
+[node name="BtnEnter" type="Button" parent="EmailPopup/Center/Panel/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Enter Hogwarts"

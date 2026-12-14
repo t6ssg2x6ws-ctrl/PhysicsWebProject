@@ -1,11 +1,17 @@
 extends CanvasLayer
 
 signal accepted
+signal house_chosen(house: int)
 
 const HouseInfo := preload("res://scripts/house_info.gd")
+const WIZARD_SERIF := preload("res://assets/materials/wizard_serif.tres")
 const INK := Color("362719")
 const SECONDARY_INK := Color("5e4a37")
 const LINE := Color("baa480")
+const BURGUNDY := Color("611a27")
+const GOLD := Color("c29a55")
+const GOLD_LIGHT := Color("ffe7a5")
+const IVORY := Color("fff5df")
 const FLIP_HALF_DURATION := 0.16
 const TRAITS := [
 	"Courage  •  Conviction  •  Boldness",
@@ -13,11 +19,11 @@ const TRAITS := [
 	"Wisdom  •  Curiosity  •  Creativity",
 	"Loyalty  •  Patience  •  Fairness",
 ]
-const SAMPLE_RESULTS := [
-	["Dumbledore’s Triple Wand Trial", "89.4 / 100", ""],
-	["Snape’s Memory Trial", "1,700 pts", ""],
-	["Flitwick’s Steady Hand Test", "96 / 100", "Standout performance  •  No sparks hit"],
-	["Guess the Number", "Solved in 3 of 5 tries", ""],
+const TRIAL_NAMES := [
+	"Dumbledore’s Triple Wand Trial",
+	"Snape’s Memory Trial",
+	"Flitwick’s Steady Hand Test",
+	"Cipher Keypad",
 ]
 
 @onready var _scroll: PanelContainer = $Dimmer/Center/Scroll
@@ -33,11 +39,130 @@ var _back_accept: Button
 var _flipping := false
 
 
-func present(house_index: int) -> void:
+func _clear_pages() -> void:
 	for page in _pages.get_children():
 		_pages.remove_child(page)
 		page.queue_free()
 
+
+func present_choice(leaders: Array[int]) -> void:
+	_clear_pages()
+	var panel := VBoxContainer.new()
+	panel.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_theme_constant_override("separation", 12)
+	_pages.add_child(panel)
+	var title := "Choose Your House" if GameManager.get_trial_score(leaders[0]) == "No recorded result" else "The Houses Are Tied"
+	_label(panel, title, 42, BURGUNDY).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in range(TRIAL_NAMES.size()):
+		_add_result(panel, GameManager.HOUSE_NAMES[i], GameManager.get_trial_score(i), "", INK)
+
+	var actions := _add_actions_row(panel)
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 18)
+	var options := OptionButton.new()
+	options.custom_minimum_size.x = 280
+	_style_choice_button(options, Color("41131c"))
+	options.add_theme_constant_override("arrow_margin", 18)
+	options.add_theme_constant_override("icon_max_width", 30)
+	options.add_theme_constant_override("h_separation", 10)
+	options.add_item("Choose a house", GameManager.HOUSE_NAMES.size())
+	options.set_item_disabled(0, true)
+	for house in leaders:
+		var house_name: String = GameManager.HOUSE_NAMES[house]
+		var crest: Texture2D = load(HouseInfo.CREST_PATH % house_name.to_lower())
+		options.add_icon_item(crest, house_name, house)
+	options.select(0)
+	actions.add_child(options)
+	_style_house_menu(options.get_popup())
+	var confirm := Button.new()
+	confirm.text = "Confirm House"
+	confirm.custom_minimum_size.x = 218
+	_style_choice_button(confirm, BURGUNDY)
+	confirm.disabled = true
+	actions.add_child(confirm)
+	options.item_selected.connect(func(_index: int):
+		confirm.disabled = not (options.get_selected_id() in leaders)
+	)
+	confirm.pressed.connect(func():
+		var house := options.get_selected_id()
+		if house in leaders:
+			hide()
+			house_chosen.emit(house)
+	)
+	show()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	options.grab_focus()
+
+
+func _style_choice_button(button: Button, fill: Color) -> void:
+	button.custom_minimum_size.y = 56
+	button.add_theme_font_override("font", WIZARD_SERIF)
+	button.add_theme_font_size_override("font_size", 24)
+	button.add_theme_color_override("font_color", IVORY)
+	button.add_theme_color_override("font_hover_color", GOLD_LIGHT)
+	button.add_theme_color_override("font_focus_color", GOLD_LIGHT)
+	button.add_theme_color_override("font_pressed_color", GOLD_LIGHT)
+	button.add_theme_color_override("font_disabled_color", SECONDARY_INK)
+	var normal := _choice_box(fill, GOLD, 12)
+	normal.content_margin_left = 20
+	normal.content_margin_right = 20
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.10)
+	hover.border_color = GOLD_LIGHT
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color("dfcba6")
+	disabled.border_color = LINE
+	var focus := _choice_box(Color.TRANSPARENT, GOLD_LIGHT, 0)
+	focus.draw_center = false
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("disabled", disabled)
+	button.add_theme_stylebox_override("focus", focus)
+
+
+func _style_house_menu(popup: PopupMenu) -> void:
+	var menu_theme := Theme.new()
+	var lettering := FontVariation.new()
+	lettering.base_font = WIZARD_SERIF
+	lettering.variation_embolden = 0.35
+	menu_theme.set_font("font", "PopupMenu", lettering)
+	menu_theme.set_font_size("font_size", "PopupMenu", 23)
+	menu_theme.set_color("font_color", "PopupMenu", INK)
+	menu_theme.set_color("font_disabled_color", "PopupMenu", SECONDARY_INK)
+	menu_theme.set_color("font_hover_color", "PopupMenu", GOLD_LIGHT)
+	menu_theme.set_constant("v_separation", "PopupMenu", 11)
+	menu_theme.set_constant("h_separation", "PopupMenu", 10)
+	menu_theme.set_constant("item_start_padding", "PopupMenu", 10)
+	menu_theme.set_constant("item_end_padding", "PopupMenu", 12)
+	menu_theme.set_constant("icon_max_width", "PopupMenu", 32)
+	var paper := _choice_box(Color("f2e3bf"), GOLD, 8)
+	paper.set_border_width_all(2)
+	var hover := _choice_box(BURGUNDY, GOLD, 0)
+	hover.shadow_color = Color(0.91, 0.65, 0.28, 0.5)
+	hover.shadow_size = 3
+	menu_theme.set_stylebox("panel", "PopupMenu", paper)
+	menu_theme.set_stylebox("hover", "PopupMenu", hover)
+	popup.theme = menu_theme
+	var tint_text := func(tint: Color):
+		menu_theme.set_color("font_color", "PopupMenu", tint)
+	popup.about_to_popup.connect(func():
+		var shimmer := popup.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		shimmer.tween_method(tint_text, Color("995221"), INK, 0.4)
+		popup.popup_hide.connect(shimmer.kill, CONNECT_ONE_SHOT)
+	)
+
+
+func _choice_box(fill: Color, border: Color, vertical_padding: int) -> StyleBoxFlat:
+	var style := _box(fill, 7, vertical_padding)
+	style.set_border_width_all(1)
+	style.border_color = border
+	return style
+
+
+func present(house_index: int) -> void:
+	_clear_pages()
 	var house: String = GameManager.HOUSE_NAMES[house_index]
 	var info: Dictionary = HouseInfo.DATA[house_index]
 	var accent: Color = info["ink"]
@@ -90,9 +215,9 @@ func _build_front(house: String, traits: String, accent: Color, crest: Texture2D
 	_label(identity, traits, 19, accent).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var results := _content_column(_front)
-	_label(results, "Sample trial results", 34, INK)
-	for result in SAMPLE_RESULTS:
-		_add_result(results, result[0], result[1], result[2], accent)
+	_label(results, "Trial Results", 34, INK)
+	for i in range(TRIAL_NAMES.size()):
+		_add_result(results, TRIAL_NAMES[i], GameManager.get_trial_score(i), "", accent)
 	var actions := _add_actions_row(results)
 	_read_more = _action_button(actions, "Why was I chosen?  →", accent)
 	_add_spacing(actions)

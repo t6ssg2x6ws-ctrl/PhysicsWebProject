@@ -37,7 +37,7 @@ func _run() -> void:
 	GameManager.trigger_room2_lockdown()
 	GameManager.request_mission_modal()
 	GameManager.accept_mission()
-	GameManager.accept_wand_trial_result({"completed": true})
+	GameManager.accept_wand_trial_result({"completed": true, "performance_score": 30.0})
 	_check(snape_door.is_open, "The existing Wand Trial handoff opens Snape's door")
 	snape.interact(player)
 	_press_key(KEY_ESCAPE)
@@ -57,27 +57,40 @@ func _run() -> void:
 			snape.action.pressed.emit()
 			await _wait_for_snape_phase(snape, snape.Phase.INPUT)
 	await _wait_for_snape_phase(snape, snape.Phase.LOST)
-	_check(snape.last_attempt_score == 150, "Snape records the points earned before losing")
+	_check(snape.last_attempt_score == 5, "Snape records the points earned before losing")
 	_check(not flitwick_door.is_locked and flitwick_door.is_open, "Losing Snape's trial opens Flitwick's door")
 	_press_key(KEY_ESCAPE)
 	snape.interact(player)
-	_check(snape.dialogue.text.contains("Last attempt: 150 points"), "Reopening the trial shows the recorded score")
-	snape.action.pressed.emit()
-	await _wait_for_snape_phase(snape, snape.Phase.INPUT)
-	_press_key(KEY_1 + (snape.sequence[0] + 1) % 3)
+	_check(snape.phase == snape.Phase.LOST and snape.last_attempt_score == 5 and not snape.action.visible, "A lost memory trial reopens as a locked record")
 	_press_key(KEY_ESCAPE)
-	_check(snape.last_attempt_score == 0 and flitwick_door.is_open, "Leaving after a guess records zero points and keeps the door open")
-	flitwick.trial_completed.emit(3, 0)
-	_check(not cipher_door.is_locked and cipher_door.is_open, "Flitwick's victory opens Room 4")
 
-	cipher.current_input = str((cipher.secret_number + 1) % 101)
-	cipher._submit_guess()
+	flitwick.interact(player)
+	flitwick._begin_trial()
+	var away_from_start: Vector3 = (flitwick.points[0] - flitwick.points[1]).normalized()
+	for contact in range(5):
+		for step in range(3):
+			flitwick._move_ring(away_from_start * 0.02)
+		for step in range(3):
+			flitwick._move_ring(flitwick.points[0] - flitwick.ring.position)
+	_check(flitwick.hits == 5 and flitwick.trial_state == flitwick.TrialState.PLAYING, "Each continuous scrape counts once and a fifth contact does not end the trial")
+	_check(cipher_door.is_locked and flitwick.get_best_result().is_empty(), "Flitwick saves the score and opens Room 4 only at the goal")
+	for sample in range(1, flitwick.points.size()):
+		flitwick._move_ring(flitwick.points[sample] - flitwick.ring.position)
+	_check(flitwick.trial_won and flitwick.get_best_result().get("score") == 60, "Finishing with five contacts saves 60 points")
+	_check(not cipher_door.is_locked and cipher_door.is_open, "Finishing Flitwick's course opens Room 4")
+	flitwick._continue_after_win()
+
+	cipher.secret_number = 75
+	for guess in [50, 76, 55, 72, 60, 65, 70]:
+		cipher.current_input = str(guess)
+		cipher._submit_guess()
+		if cipher.tries_left > 0:
+			cipher._btn.pressed.emit()
+			_check(sorting_door.is_locked and cipher.final_score < 0, "A wrong guess with tries left does not finalize the cipher")
+	_check(cipher.final_score == 45 and sorting_door.is_locked, "An earlier one-away guess gives 45 after the seventh miss")
 	cipher._btn.pressed.emit()
-	_check(sorting_door.is_locked, "Accepting an incorrect result leaves sorting locked")
-	cipher.current_input = str(cipher.secret_number)
-	cipher._submit_guess()
-	_check(sorting_door.is_locked, "Solving the cipher still requires accepting the result")
-	cipher._btn.pressed.emit()
+	cipher._start_new_game()
+	_check(cipher.tries_left == 0 and cipher.final_score == 45, "The finalized Cipher cannot reset in the same run")
 	_check(GameManager.sorting_unlocked and sorting_door.is_open, "Continue opens the Sorting Chamber")
 	await get_tree().create_timer(0.8).timeout
 
@@ -95,6 +108,7 @@ func _run() -> void:
 	interact.pressed = true
 	get_viewport().push_input(interact)
 	_check(GameManager.sorting_open and not popup.visible, "Pressing E starts sorting before showing the result")
+	_check(hat._assigned_house == GameManager.TrialHouse.RAVENCLAW, "The highest trial result automatically selects Ravenclaw")
 	var announced_house: String = GameManager.HOUSE_NAMES[hat._assigned_house]
 	var voice: AudioStream = hat._voice_player.stream
 	var wait_seconds: float = voice.get_length() / hat._voice_player.pitch_scale if voice else 1.2
@@ -113,23 +127,26 @@ func _run() -> void:
 	if lit_banners.size() == 1:
 		_check(str(lit_banners[0].name) == popup._house_name.text, "The lit banner matches the popup")
 	_check(return_door.is_locked, "Seeing the reveal leaves the return door locked")
-	_check(popup._front.visible and not popup._back.visible, "The sample scores appear first")
+	_check(popup._front.visible and not popup._back.visible, "The recorded scores appear first")
 	popup._read_more.pressed.emit()
 	await get_tree().create_timer(0.45).timeout
 	_check(not popup._front.visible and popup._back.visible, "Why was I chosen flips to the house description")
 	popup._back_button.pressed.emit()
 	await get_tree().create_timer(0.45).timeout
 	_check(popup._front.visible and not popup._back.visible, "Back to results flips to the scores")
+	var finish_position := player.global_position
 	popup._front_accept.pressed.emit()
 	await get_tree().process_frame
 	_check(GameManager.accepted_house >= 0 and not popup.visible, "Accept House confirms the house assignment")
-	_check(return_door.is_open, "Accept House unlocks the return door")
-	_check(GameManager.mission_completed and GameManager.namecard_open and GameManager.is_modal_open, "Accept House completes the mission and opens the Hogwarts Namecard directly")
+	_check(return_door.is_locked and not return_door.is_open, "Completion leaves the former lobby return sealed")
+	_check(GameManager.mission_completed and GameManager.namecard_open and GameManager.is_modal_open, "Accept House opens the certificate first")
+	_press_key(KEY_ESCAPE)
+	_check(not castle.hud.pause_overlay.visible and GameManager.namecard_open, "The completion menu waits for Finish")
 
 	var overlay := castle.get_node("NamecardOverlay")
 	var namecard = overlay.get_active_screen()
 	var expected_house := GameManager.get_accepted_house_name()
-	_check(namecard != null and namecard.name == "HogwartsNamecard", "HogwartsNamecard opens directly on Accept House without walking through the door")
+	_check(namecard != null and namecard.name == "HogwartsNamecard", "The certificate is the first screen after accepting the house")
 	if namecard != null:
 		_check(namecard.house_locked and namecard.selected_house == expected_house, "Namecard pre-fills and locks the Sorting Hat's house")
 		_check(not namecard.house_grid.visible, "Namecard hides manual selection after sorting")
@@ -144,25 +161,82 @@ func _run() -> void:
 		namecard = overlay.get_active_screen()
 		_check(namecard != null and namecard.name == "HogwartsNamecard" and namecard.selected_house == expected_house, "Done returns to HogwartsNamecard with house preserved")
 		if namecard != null:
-			namecard.btn_enter.pressed.emit()
+			_check(namecard.btn_results.visible and namecard.btn_results.text == "Finish", "The certificate has a Finish button")
+			namecard.btn_results.pressed.emit()
 			await get_tree().process_frame
-	_check(not GameManager.namecard_open and not GameManager.is_modal_open and castle.hud.visible, "Enter Hogwarts returns to the castle lobby with HUD restored")
-	_check(player.position.distance_to(castle.get_node("LobbyReturn").global_position) < 0.6, "Enter Hogwarts places the player in the lobby")
-	_check(GameManager.accepted_house >= 0, "The assignment remains accepted in the lobby")
+	_check(not GameManager.namecard_open and castle.hud.visible and get_tree().paused, "Finish opens the completion menu without requiring email")
+	_check(castle.hud.pause_title.text == "MISSION COMPLETE" and castle.hud.pause_overlay.visible, "The completion menu appears after Finish")
+	_check(castle.hud.namecard_button.visible and castle.hud.restart_button.visible and not castle.hud.restart_button.disabled, "View Student Card and Restart are available")
+	_check(not castle.hud.resume_button.visible and not castle.hud.skip_mission_button.visible, "The completion menu has no Resume or Skip action")
+	_press_key(KEY_ESCAPE)
+	_check(get_tree().paused and castle.hud.pause_overlay.visible, "Escape cannot resume a completed run")
+	castle.hud.namecard_button.pressed.emit()
+	namecard = overlay.get_active_screen()
+	_check(namecard != null and namecard.selected_house == expected_house and get_tree().paused, "View Student Card reopens the same certificate")
+	if namecard != null:
+		namecard.btn_results.pressed.emit()
+		await get_tree().process_frame
+	_check(castle.hud.visible and castle.hud.pause_overlay.visible, "Finish returns to the completion menu when viewing the card again")
+	_check(player.global_position.is_equal_approx(finish_position), "The player remains in the Sorting Chamber")
+	_check(GameManager.get_accepted_house_name() == expected_house, "The assignment is preserved when the card closes")
+
+	# Keep this test runner alive while the real scene transition executes.
+	get_tree().current_scene = null
+	castle.hud.restart_button.pressed.emit()
+	await get_tree().scene_changed
+	var player_entry = get_tree().current_scene
+	_check(player_entry.restart_mode and player_entry.line_name.text.is_empty(), "Restart asks for a fresh player name")
+	_check(not player_entry.btn_skip.visible and not get_tree().paused, "Restart shows the name prompt and requires a full run")
+	player_entry.btn_start.pressed.emit()
+	_check(not player_entry.validation_label.text.is_empty(), "A blank name cannot start the run")
+	player_entry.line_name.text = "New Student"
+	player_entry.btn_start.pressed.emit()
+	await get_tree().scene_changed
+	var new_castle := get_tree().current_scene
+	_check(new_castle.scene_file_path == MAIN.resource_path and not GameManager.mission_completed and GameManager.accepted_house < 0, "Submitting the name starts a fresh castle run")
+	_check(CustomizationManager.current_data.student_name == "New Student", "The new run uses the submitted name")
+
+	var fresh_cipher = new_castle.get_node("RoomMission4_Guess/Station4_GuessSpell")
+	fresh_cipher.secret_number = 75
+	for guess in [50, 40, 74, 76, 76, 76, 75]:
+		fresh_cipher.current_input = str(guess)
+		fresh_cipher._submit_guess()
+		fresh_cipher._btn.pressed.emit()
+	_check(fresh_cipher.solved and fresh_cipher.final_score == 70, "A seventh-guess solve uses clue penalties instead of near-miss marks")
 
 	castle.free()
+	new_castle.free()
 	var skip_castle := MAIN.instantiate()
 	add_child(skip_castle)
 	await get_tree().process_frame
 	skip_castle.hud._set_paused(true)
 	_check(skip_castle.hud.skip_mission_button.visible, "Pause menu shows Skip Mission before sorting")
 	skip_castle.hud.skip_mission_button.pressed.emit()
-	await get_tree().physics_frame
-	await get_tree().process_frame
 	var skip_player: CharacterBody3D = skip_castle.get_node("Player")
 	var skip_hat = skip_castle.get_node("SortingChamber/HatStation")
+	# The raycast can still report the pre-teleport hit until physics advances.
+	for frame in range(12):
+		if skip_player.current_interactable == skip_hat:
+			break
+		await get_tree().physics_frame
 	_check(GameManager.sorting_unlocked and not get_tree().paused, "Skip Mission unlocks sorting and unpauses")
 	_check(skip_castle.get_node("DoorToSorting").is_open and skip_player.current_interactable == skip_hat, "Skip Mission opens doors and aims player at the Sorting Hat")
+
+	GameManager.record_trial_score(GameManager.TrialHouse.GRYFFINDOR, 80)
+	GameManager.record_trial_score(GameManager.TrialHouse.SLYTHERIN, 80)
+	_check(GameManager.get_leading_houses() == [0, 1], "Two leaders are eligible")
+	GameManager.record_trial_score(GameManager.TrialHouse.RAVENCLAW, 80)
+	_check(GameManager.get_leading_houses() == [0, 1, 2], "Three leaders are eligible")
+	GameManager.record_trial_score(GameManager.TrialHouse.HUFFLEPUFF, 80)
+	skip_hat.interact(skip_player)
+	var choices = skip_hat.get_node("HouseReveal/Dimmer/Center/Scroll/Pages").get_child(0).get_child(5)
+	var options := choices.get_child(0) as OptionButton
+	var confirm := choices.get_child(1) as Button
+	_check(options.item_count == 5 and confirm.disabled, "A four-way tie offers every house and waits for a choice")
+	options.select(3)
+	options.item_selected.emit(3)
+	confirm.pressed.emit()
+	_check(skip_hat._assigned_house == GameManager.TrialHouse.RAVENCLAW, "Confirming a tie choice starts the selected house reveal")
 
 	print("Sorting Chamber checks finished with %d failure(s)." % _failures)
 	get_tree().quit(_failures)

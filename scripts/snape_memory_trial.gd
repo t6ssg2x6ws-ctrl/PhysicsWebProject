@@ -31,12 +31,9 @@ var entered_sequence: Array[int] = []
 var level := 1
 var cursor := 0
 var score := 0
-var highest := 0
+var rounds_cleared := 0
 var last_attempt_score := -1
-var _attempt_has_input := false
 var trial_won := false
-var won_attempts_left := MAX_ATTEMPTS
-var mistakes := 0
 var attempts_left := MAX_ATTEMPTS
 var generation := 0
 
@@ -212,7 +209,7 @@ func _make_particles(count: int, burst: bool, color: Color) -> CPUParticles3D:
 func get_prompt() -> String:
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		return super.get_prompt()
-	if trial_won:
+	if last_attempt_score >= 0:
 		return "[E] View Snape's Trial Record"
 	return super.get_prompt()
 
@@ -233,7 +230,7 @@ func interact(player: Node3D) -> void:
 	console_light.show()
 	trial_camera.make_current()
 	overlay.show()
-	if trial_won:
+	if last_attempt_score >= 0:
 		_show_completed_record()
 	else:
 		_new_attempt()
@@ -241,18 +238,17 @@ func interact(player: Node3D) -> void:
 
 func _show_completed_record() -> void:
 	generation += 1
-	phase = Phase.WON
+	phase = Phase.WON if trial_won else Phase.LOST
 	_cinematic_active = false
-	score = maxi(0, last_attempt_score)
-	attempts_left = won_attempts_left
-	_say("You have already mastered Snape's Memory Trial. Recorded score: %d points. Proceed to Flitwick's chamber." % score)
+	score = last_attempt_score
+	_say(_score_breakdown())
 	_set_action("")
 	close_button.text = "Back to Chamber [Esc]"
 	_refresh()
 
 
 func _new_attempt() -> void:
-	if trial_won:
+	if last_attempt_score >= 0:
 		_show_completed_record()
 		return
 	generation += 1
@@ -263,14 +259,11 @@ func _new_attempt() -> void:
 	level = 1
 	cursor = 0
 	score = 0
-	_attempt_has_input = false
-	mistakes = 0
+	rounds_cleared = 0
 	attempts_left = MAX_ATTEMPTS
 	phase = Phase.INTRO
 	close_button.text = "Leave [Esc]"
 	var instructions := "Observe the potions, then repeat their order using the rune keys. Five rounds, each with a fresh, longer and faster sequence. Three mistakes end the trial. Try not to embarrass yourself."
-	if last_attempt_score >= 0:
-		instructions += " Last attempt: %d points." % last_attempt_score
 	_say(instructions)
 	_set_action("Begin Trial")
 	_refresh()
@@ -346,11 +339,11 @@ func _input(event: InputEvent) -> void:
 			KEY_2, KEY_KP_2: index = 1
 			KEY_3, KEY_KP_3: index = 2
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-				if phase in [Phase.INTRO, Phase.RETRY, Phase.LOST]:
+				if phase in [Phase.INTRO, Phase.RETRY]:
 					get_viewport().set_input_as_handled()
 					_action_pressed()
 					return
-				elif phase == Phase.WON:
+				elif phase in [Phase.WON, Phase.LOST]:
 					get_viewport().set_input_as_handled()
 					_close()
 					return
@@ -405,14 +398,13 @@ func _choose(index: int) -> void:
 		return
 	_hovered_cap = -1
 	_set_hover_cursor(false)
-	_attempt_has_input = true
 	phase = Phase.FEEDBACK
 	_press(index)
 	var token := generation
 	if index != sequence[cursor]:
 		_play_potion_tone(-1)
-		mistakes += 1
 		attempts_left -= 1
+		_update_score()
 		_mark_step_pip_wrong(cursor)
 		_say("Wrong. A remarkable talent for remembering absolutely nothing. Chances remaining: %d." % attempts_left)
 		_flash(RED, 1.7)
@@ -428,18 +420,18 @@ func _choose(index: int) -> void:
 		else:
 			phase = Phase.LOST
 			_record_attempt()
-			_say("Three mistakes. Class dismissed. Final score: %d. Levels completed: %d/%d. You may leave for Flitwick's chamber or try again." % [score, level - 1, LEVELS])
-			_set_action("Try Again")
+			_say(_score_breakdown())
+			_set_action("")
+			close_button.text = "Continue [Esc]"
 		_refresh()
 		return
 	_play_potion_tone(index)
 	entered_sequence.append(index)
 	cursor += 1
 	var round_completed := cursor == sequence.size()
-	var bonus := 50 if mistakes == 0 else 0
 	if round_completed:
-		score += level * 100 + bonus
-		highest = maxi(highest, level)
+		rounds_cleared = level
+		_update_score()
 	_glow(index, true, 0.08)
 	_highlight_badge(index, true)
 	_burst(caps[index].position, GREEN)
@@ -456,23 +448,21 @@ func _choose(index: int) -> void:
 		return
 	if level == LEVELS:
 		trial_won = true
-		won_attempts_left = attempts_left
 		phase = Phase.WON
 		_cinematic_active = true
 		_record_attempt()
-		_say("Impressive. Five rounds, and not a single cauldron exploded. Final score: %d. Proceed to Flitwick's chamber." % score)
+		_say(_score_breakdown())
 		_set_action("")
 		close_button.text = "Continue [Esc]"
 		_refresh()
 		_victory(token)
 	else:
-		_say("Adequate. Round complete: +%d points. Prepare for a longer sequence." % (level * 100 + bonus))
+		_say("Adequate. Round complete: +20 points. Prepare for a longer sequence.")
 		_refresh()
 		await get_tree().create_timer(1.25, false).timeout
 		if not _valid(token):
 			return
 		level += 1
-		mistakes = 0
 		_start_round()
 
 
@@ -561,16 +551,25 @@ func _reset_glows() -> void:
 		_sly_reset_visuals()
 
 
+func _update_score() -> void:
+	score = maxi(1, rounds_cleared * 20 - (MAX_ATTEMPTS - attempts_left) * 5)
+
+
+func _score_breakdown() -> String:
+	return "Rounds earned %d points. Mistakes cost %d. Proceed to Flitwick's chamber." % [
+		rounds_cleared * 20, (MAX_ATTEMPTS - attempts_left) * 5,
+	]
+
+
 func _record_attempt() -> void:
-	if not _attempt_has_input:
-		return
-	_attempt_has_input = false
 	last_attempt_score = score
+	GameManager.record_trial_score(GameManager.TrialHouse.SLYTHERIN, score)
 	attempt_recorded.emit()
 
 
 func _close() -> void:
-	_record_attempt()
+	if phase not in [Phase.INTRO, Phase.WON, Phase.LOST]:
+		return
 	generation += 1
 	opened = false
 	_cinematic_active = false
@@ -631,10 +630,10 @@ func _action_pressed() -> void:
 	match phase:
 		Phase.INTRO: _start_round()
 		Phase.RETRY: _retry()
-		Phase.LOST: _new_attempt()
 
 
 func _sync_ui_layout() -> void:
+	close_button.visible = phase in [Phase.INTRO, Phase.LOST, Phase.WON]
 	var use_centered := phase == Phase.INTRO or phase == Phase.LOST or (phase == Phase.WON and not _cinematic_active)
 	_modal_backdrop.visible = use_centered
 	_modal_center.visible = use_centered
@@ -667,7 +666,7 @@ func _sync_ui_layout() -> void:
 			_modal_title.add_theme_color_override("font_color", WINE)
 			_metric_rounds.text = "%d / %d" % [level - 1, LEVELS]
 			_metric_chances.text = "0 / %d" % MAX_ATTEMPTS
-			_metric_score.text = "%d" % score
+			_metric_score.text = "%d / 100" % score
 		else:
 			var is_record := last_attempt_score >= 0 and close_button.text.begins_with("Back")
 			_modal_eyebrow.text = "SLYTHERIN TRIAL RECORD" if is_record else "SLYTHERIN CHAMBER AWAKENED"
@@ -676,7 +675,7 @@ func _sync_ui_layout() -> void:
 			_modal_title.add_theme_color_override("font_color", SLYTHERIN_INK)
 			_metric_rounds.text = "%d / %d" % [LEVELS, LEVELS]
 			_metric_chances.text = "%d / %d" % [attempts_left, MAX_ATTEMPTS]
-			_metric_score.text = "%d" % score
+			_metric_score.text = "%d / 100" % score
 	else:
 		_reparent_if_needed(stats, _bottom_stats_slot)
 		_reparent_if_needed(dialogue, _bottom_dialogue_slot)
@@ -914,7 +913,7 @@ func _build_ui() -> void:
 	modal_box.add_child(_intro_steps_box)
 	_add_briefing_step(_intro_steps_box, "1", "Watch the potion sequence", "Ruby (left), Sapphire (top), and Emerald (right) flasks ignite in order across 5 rounds.")
 	_add_briefing_step(_intro_steps_box, "2", "Repeat on the rune keys", "Click the glowing 3D keys, click the potion badges, or press keys 1, 2, 3.")
-	_add_briefing_step(_intro_steps_box, "3", "Guard your three chances", "Error-free rounds earn a +50 bonus. Three mistakes end the attempt.")
+	_add_briefing_step(_intro_steps_box, "3", "Guard your three chances", "Earn 20 points per round and lose 5 per mistake. Three mistakes end the trial.")
 
 	_summary_metrics_row = HBoxContainer.new()
 	_summary_metrics_row.add_theme_constant_override("separation", 10)

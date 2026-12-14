@@ -26,6 +26,7 @@ signal skip_mission_requested
 signal trial_overlay_visibility_changed(open: bool)
 
 const TOTAL_PARTS := 3
+enum TrialHouse { GRYFFINDOR, SLYTHERIN, RAVENCLAW, HUFFLEPUFF }
 const HOUSE_NAMES := ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"]
 
 var state: MissionState = MissionState.EXPLORING_ROOM1
@@ -39,6 +40,7 @@ var mission_completed := false
 var namecard_open := false
 var trial_overlay_open := false
 var pending_skip_mission := false
+var _trial_scores: Dictionary = {}
 var _wand_trial_result: Dictionary = {}
 var _wand_trial_result_accepted := false
 
@@ -78,6 +80,7 @@ func reset_game() -> void:
 	sorting_open = false
 	accepted_house = -1
 	mission_completed = false
+	_trial_scores.clear()
 	_wand_trial_result.clear()
 	_wand_trial_result_accepted = false
 	if wand_trial_open:
@@ -166,6 +169,7 @@ func get_accepted_house_name() -> String:
 func record_wand_trial_result(result: Dictionary) -> void:
 	if _wand_trial_result.is_empty() and result.get("completed", false):
 		_wand_trial_result = result.duplicate()
+		record_trial_score(TrialHouse.GRYFFINDOR, result.get("performance_score", 1.0))
 
 
 func accept_wand_trial_result(result: Dictionary) -> void:
@@ -180,8 +184,31 @@ func get_wand_trial_result() -> Dictionary:
 	return _wand_trial_result.duplicate()
 
 
-func can_restart_chamber() -> bool:
-	return _wand_trial_result.is_empty() or accepted_house >= 0
+func record_trial_score(house: TrialHouse, score: float) -> void:
+	if not _trial_scores.has(house):
+		_trial_scores[house] = snappedf(clampf(score, 1.0, 100.0), 0.1)
+
+
+func get_trial_score(house: int) -> String:
+	if not _trial_scores.has(house):
+		return "No recorded result"
+	var score: float = _trial_scores[house]
+	if is_equal_approx(score, roundf(score)):
+		return "%d / 100" % roundi(score)
+	return "%.1f / 100" % score
+
+
+func get_leading_houses() -> Array[int]:
+	var leaders: Array[int] = []
+	var highest := 0.0
+	for house in range(HOUSE_NAMES.size()):
+		var score: float = _trial_scores.get(house, 0.0)
+		if score > highest:
+			leaders.clear()
+			highest = score
+		if is_equal_approx(score, highest):
+			leaders.append(house)
+	return leaders
 
 
 func unlock_sorting() -> void:
@@ -192,7 +219,7 @@ func unlock_sorting() -> void:
 
 
 func accept_house(house: int) -> void:
-	if not sorting_open or accepted_house >= 0:
+	if not sorting_open or accepted_house >= 0 or house not in get_leading_houses():
 		return
 	accepted_house = house
 	sorting_open = false
@@ -289,9 +316,7 @@ func complete_door_repair() -> void:
 
 func get_objective_text() -> String:
 	if mission_completed:
-		return "Mission Complete! Welcome to %s — view your Namecard anytime from Pause [Esc]." % get_accepted_house_name()
-	if accepted_house >= 0:
-		return "Take the return door beside the dais to the lobby."
+		return "Mission complete."
 	if sorting_unlocked:
 		return "Visit the Sorting Hat in the Sorting Chamber."
 	match state:

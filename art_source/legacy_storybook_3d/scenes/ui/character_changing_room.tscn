@@ -1,0 +1,408 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_plaster"]
+albedo_color = Color(0.3804, 0.3451, 0.3098, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_timber"]
+albedo_color = Color(0.2941, 0.2314, 0.1961, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_inset"]
+albedo_color = Color(0.3176, 0.2510, 0.2157, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_edge"]
+albedo_color = Color(0.3569, 0.2863, 0.2314, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.3176, 0.2627, 0.2196, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_seams"]
+albedo_color = Color(0.2667, 0.2196, 0.1843, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+albedo_color = Color(0.2549, 0.2941, 0.2863, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_fold"]
+albedo_color = Color(0.2784, 0.3294, 0.3255, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.4627, 0.3882, 0.2941, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_rug_edge"]
+albedo_color = Color(0.3294, 0.3020, 0.2510, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_rug"]
+albedo_color = Color(0.3961, 0.3804, 0.3255, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Box_1"]
+size = Vector3(4.8, 2.85, 0.12)
+
+[sub_resource type="BoxMesh" id="Box_2"]
+size = Vector3(5, 0.1, 5)
+
+[sub_resource type="BoxMesh" id="Box_3"]
+size = Vector3(0.008, 0.001, 4.7)
+
+[sub_resource type="BoxMesh" id="Box_4"]
+size = Vector3(4.8, 0.7, 0.07)
+
+[sub_resource type="BoxMesh" id="Box_5"]
+size = Vector3(4.8, 0.06, 0.07)
+
+[sub_resource type="BoxMesh" id="Box_6"]
+size = Vector3(4.8, 0.085, 0.055)
+
+[sub_resource type="BoxMesh" id="Box_7"]
+size = Vector3(0.65, 0.48, 0.018)
+
+[sub_resource type="BoxMesh" id="Box_8"]
+size = Vector3(0.1, 2.85, 3.1)
+
+[sub_resource type="BoxMesh" id="Box_9"]
+size = Vector3(0.95, 0.075, 0.34)
+
+[sub_resource type="BoxMesh" id="Box_10"]
+size = Vector3(0.89, 0.105, 0.027)
+
+[sub_resource type="BoxMesh" id="Box_11"]
+size = Vector3(0.068, 0.36, 0.061)
+
+[sub_resource type="BoxMesh" id="Box_12"]
+size = Vector3(0.85, 0.125, 0.045)
+
+[sub_resource type="BoxMesh" id="Box_13"]
+size = Vector3(0.036, 0.047, 0.083)
+
+[sub_resource type="BoxMesh" id="Box_14"]
+size = Vector3(0.85, 0.085, 0.105)
+
+[sub_resource type="BoxMesh" id="Box_15"]
+size = Vector3(0.79, 2.02, 0.045)
+
+[sub_resource type="BoxMesh" id="Box_16"]
+size = Vector3(0.09, 2.02, 0.065)
+
+[sub_resource type="CylinderMesh" id="Mesh_rug"]
+top_radius = 0.82
+bottom_radius = 0.82
+height = 0.012
+radial_segments = 64
+
+[sub_resource type="Gradient" id="Gradient_contact_shadow"]
+offsets = PackedFloat32Array(0, 0.38, 1)
+colors = PackedColorArray(0.12, 0.09, 0.07, 0.54, 0.12, 0.09, 0.07, 0.36, 0.12, 0.09, 0.07, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_contact_shadow"]
+gradient = SubResource("Gradient_contact_shadow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.98, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_contact_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("Texture_contact_shadow")
+
+[sub_resource type="PlaneMesh" id="Mesh_contact_shadow"]
+size = Vector2(1.22, 0.73)
+
+[node name="ChangingRoom" type="Node3D"]
+
+[node name="Plaster" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.39, -1.68)
+mesh = SubResource("Box_1")
+material_override = SubResource("Mat_plaster")
+cast_shadow = 0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.05, -0.15)
+mesh = SubResource("Box_2")
+material_override = SubResource("Mat_floor")
+cast_shadow = 0
+
+[node name="FloorSeam1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.84, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam3" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.58, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.16, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam6" type="MeshInstance3D" parent="."]
+position = Vector3(0.26, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam7" type="MeshInstance3D" parent="."]
+position = Vector3(0.68, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam8" type="MeshInstance3D" parent="."]
+position = Vector3(1.1, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="FloorSeam9" type="MeshInstance3D" parent="."]
+position = Vector3(1.52, 0.0002, -0.28)
+mesh = SubResource("Box_3")
+material_override = SubResource("Mat_seams")
+cast_shadow = 0
+
+[node name="Wainscot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, -1.59)
+mesh = SubResource("Box_4")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="ChairRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.71, -1.54)
+mesh = SubResource("Box_5")
+material_override = SubResource("Mat_edge")
+cast_shadow = 0
+
+[node name="Baseboard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, -1.54)
+mesh = SubResource("Box_6")
+material_override = SubResource("Mat_edge")
+cast_shadow = 0
+
+[node name="WainscotPanel1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.85, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="WainscotPanel2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="WainscotPanel3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="WainscotPanel4" type="MeshInstance3D" parent="."]
+position = Vector3(0.37, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="WainscotPanel5" type="MeshInstance3D" parent="."]
+position = Vector3(1.11, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="WainscotPanel6" type="MeshInstance3D" parent="."]
+position = Vector3(1.85, 0.365, -1.548)
+mesh = SubResource("Box_7")
+material_override = SubResource("Mat_inset")
+cast_shadow = 0
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(-2.18, 1.39, -0.12)
+mesh = SubResource("Box_8")
+material_override = SubResource("Mat_plaster")
+cast_shadow = 0
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(2.18, 1.39, -0.12)
+mesh = SubResource("Box_8")
+material_override = SubResource("Mat_plaster")
+cast_shadow = 0
+
+[node name="BenchSeat" type="MeshInstance3D" parent="."]
+position = Vector3(-1.15, 0.42, -1.21)
+mesh = SubResource("Box_9")
+material_override = SubResource("Mat_edge")
+cast_shadow = 0
+
+[node name="BenchApron" type="MeshInstance3D" parent="."]
+position = Vector3(-1.15, 0.34, -1.05)
+mesh = SubResource("Box_10")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="BenchLeftFrontLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-1.53, 0.186, -1.075)
+mesh = SubResource("Box_11")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="BenchLeftBackLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-1.53, 0.186, -1.34)
+mesh = SubResource("Box_11")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="BenchRightFrontLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.77, 0.186, -1.075)
+mesh = SubResource("Box_11")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="BenchRightBackLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.77, 0.186, -1.34)
+mesh = SubResource("Box_11")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="PegRail" type="MeshInstance3D" parent="."]
+position = Vector3(-1.14, 1.32, -1.57)
+mesh = SubResource("Box_12")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="Peg1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.38, 1.317, -1.524)
+mesh = SubResource("Box_13")
+material_override = SubResource("Mat_brass")
+cast_shadow = 0
+
+[node name="Peg2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.138, 1.317, -1.524)
+mesh = SubResource("Box_13")
+material_override = SubResource("Mat_brass")
+cast_shadow = 0
+
+[node name="Peg3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.896, 1.317, -1.524)
+mesh = SubResource("Box_13")
+material_override = SubResource("Mat_brass")
+cast_shadow = 0
+
+[node name="CurtainPelmet" type="MeshInstance3D" parent="."]
+position = Vector3(1.24, 2.08, -1.36)
+mesh = SubResource("Box_14")
+material_override = SubResource("Mat_timber")
+cast_shadow = 0
+
+[node name="Curtain" type="MeshInstance3D" parent="."]
+position = Vector3(1.24, 1.033, -1.36)
+mesh = SubResource("Box_15")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat1" type="MeshInstance3D" parent="."]
+position = Vector3(0.88, 1.033, -1.327)
+rotation_degrees = Vector3(0, -15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat2" type="MeshInstance3D" parent="."]
+position = Vector3(0.97, 1.033, -1.317)
+rotation_degrees = Vector3(0, 15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_fold")
+cast_shadow = 0
+
+[node name="CurtainPleat3" type="MeshInstance3D" parent="."]
+position = Vector3(1.06, 1.033, -1.327)
+rotation_degrees = Vector3(0, -15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat4" type="MeshInstance3D" parent="."]
+position = Vector3(1.15, 1.033, -1.327)
+rotation_degrees = Vector3(0, 15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat5" type="MeshInstance3D" parent="."]
+position = Vector3(1.24, 1.033, -1.317)
+rotation_degrees = Vector3(0, -15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_fold")
+cast_shadow = 0
+
+[node name="CurtainPleat6" type="MeshInstance3D" parent="."]
+position = Vector3(1.33, 1.033, -1.327)
+rotation_degrees = Vector3(0, 15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat7" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 1.033, -1.327)
+rotation_degrees = Vector3(0, -15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="CurtainPleat8" type="MeshInstance3D" parent="."]
+position = Vector3(1.51, 1.033, -1.317)
+rotation_degrees = Vector3(0, 15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_fold")
+cast_shadow = 0
+
+[node name="CurtainPleat9" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 1.033, -1.327)
+rotation_degrees = Vector3(0, -15, 0)
+mesh = SubResource("Box_16")
+material_override = SubResource("Mat_cloth")
+cast_shadow = 0
+
+[node name="RugBorder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.001, 0.10)
+scale = Vector3(1.2, 1, 0.86)
+mesh = SubResource("Mesh_rug")
+material_override = SubResource("Mat_rug_edge")
+cast_shadow = 0
+
+[node name="RugCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.003, 0.10)
+scale = Vector3(1.14, 1, 0.815)
+mesh = SubResource("Mesh_rug")
+material_override = SubResource("Mat_rug")
+cast_shadow = 0
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.011, 0.03)
+mesh = SubResource("Mesh_contact_shadow")
+material_override = SubResource("Mat_contact_shadow")
+cast_shadow = 0

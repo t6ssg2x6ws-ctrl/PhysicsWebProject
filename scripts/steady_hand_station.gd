@@ -1,7 +1,7 @@
 extends "res://scripts/mission_station.gd"
 ## Game 3: makes Flitwick's Steady Hand table playable. Press E to play.
 
-## Sent when the player finishes, so the door logic can listen for it.
+## The chamber celebrates only when the player reaches the goal.
 signal trial_completed(step: int, hit_count: int)
 
 enum TrialState { READY, PLAYING, COMPLETED }
@@ -12,13 +12,55 @@ const RING_TUBE := 0.01
 const WIRE_RADIUS := 0.01
 const CLEARANCE := RING_RADIUS - RING_TUBE - WIRE_RADIUS
 const SAMPLES := 600
+const WIRE_SIDES := 12
 const MOUSE_SPEED := 0.00135
-# Spring-shaped wire: change these to adjust the shape.
-const WAVES := 5          # number of up-and-down waves
-const WAVE_HEIGHT := 0.34 # how tall each wave is
-const WAVE_DEPTH := 0.075 # how far it bends near and far
+# Control points for the hand-bent wire, ordered from the start post to the goal.
+const WIRE_ANCHORS: Array[Vector3] = [
+	Vector3(-0.460, 1.180, -0.050),
+	Vector3(-0.513, 1.357, -0.060),
+	Vector3(-0.492, 1.448, -0.075),
+	Vector3(-0.414, 1.452, -0.087),
+	Vector3(-0.343, 1.385, -0.096),
+	Vector3(-0.332, 1.292, -0.091),
+	Vector3(-0.284, 1.264, -0.077),
+	Vector3(-0.236, 1.329, -0.056),
+	Vector3(-0.249, 1.422, -0.035),
+	Vector3(-0.330, 1.529, -0.015),
+	Vector3(-0.460, 1.585, 0.007),
+	Vector3(-0.542, 1.645, 0.006),
+	Vector3(-0.568, 1.720, -0.010),
+	Vector3(-0.517, 1.813, -0.023),
+	Vector3(-0.430, 1.850, -0.037),
+	Vector3(-0.352, 1.834, -0.054),
+	Vector3(-0.286, 1.762, -0.069),
+	Vector3(-0.252, 1.638, -0.082),
+	Vector3(-0.240, 1.550, -0.090),
+	Vector3(-0.156, 1.420, -0.083),
+	Vector3(-0.057, 1.336, -0.062),
+	Vector3(0.032, 1.373, -0.042),
+	Vector3(0.053, 1.436, -0.025),
+	Vector3(0.011, 1.541, -0.003),
+	Vector3(0.073, 1.603, 0.005),
+	Vector3(0.174, 1.578, -0.007),
+	Vector3(0.222, 1.506, -0.027),
+	Vector3(0.197, 1.396, -0.052),
+	Vector3(0.172, 1.306, -0.074),
+	Vector3(0.222, 1.259, -0.083),
+	Vector3(0.270, 1.310, -0.072),
+	Vector3(0.309, 1.389, -0.052),
+	Vector3(0.346, 1.373, -0.031),
+	Vector3(0.391, 1.294, -0.014),
+	Vector3(0.449, 1.313, 0.001),
+	Vector3(0.449, 1.380, 0.011),
+	Vector3(0.419, 1.424, 0.011),
+	Vector3(0.453, 1.461, 0.000),
+	Vector3(0.494, 1.441, -0.016),
+	Vector3(0.499, 1.378, -0.031),
+	Vector3(0.460, 1.180, -0.050),
+]
+const COIL_END_ANCHORS: Array[int] = [8, 18, 29, 35]
 const CAPTURE_GUARD_USEC := 140000
-const HIT_COOLDOWN_USEC := 240000
+const CONTACT_PENALTY := 8
 
 const SCROLL_FRAME := preload("res://assets/materials/scroll_frame.tres")
 const WIZARD_SERIF := preload("res://assets/materials/wizard_serif.tres")
@@ -38,6 +80,7 @@ const AMBER_WARN := Color(1.0, 0.62, 0.16)
 const CRIMSON_HIT := Color(1.0, 0.22, 0.18)
 
 var points := PackedVector3Array()
+var _coil_end_samples := PackedInt32Array()
 var ring: MeshInstance3D
 var ring_material: StandardMaterial3D
 var slate_marker: MeshInstance3D
@@ -62,7 +105,6 @@ var _play_root: Control
 var _start_overlay: Control
 var _finish_overlay: Control
 var _start_button: Button
-var _practice_button: Button
 var _continue_button: Button
 var _elapsed_label: Label
 var _contacts_label: Label
@@ -72,7 +114,8 @@ var _depth_track: Panel
 var _depth_pip: ColorRect
 var _depth_status: Label
 var info: Label
-var hint_label: Label
+var _start_callout: HBoxContainer
+var _goal_callout: HBoxContainer
 var _result_heading: Label
 var _result_subtitle: Label
 var _final_time: Label
@@ -92,16 +135,11 @@ var hits := 0
 var _started_usec := 0
 var _elapsed_sec := 0.0
 var _capture_guard_until_usec := 0
-var _hit_cooldown_until_usec := 0
 var _pending_unlock_toast := false
 
-var _best_time := -1.0
-var _best_hits := -1
-var _best_score := -1.0
-var _best_grade := ""
 var _last_time := 0.0
 var _last_hits := 0
-var _last_score := 0.0
+var _last_score := -1
 var _last_grade := ""
 
 
@@ -122,7 +160,7 @@ func _ready() -> void:
 func get_prompt() -> String:
 	if GameManager.state == GameManager.MissionState.TRAPPED_IN_ROOM2:
 		return super()
-	if trial_won:
+	if _last_score >= 0:
 		return "[E] View Steady Hand Record"
 	return "[E] Play Flitwick's Steady Hand Test"
 
@@ -143,7 +181,7 @@ func interact(who: Node3D) -> void:
 	game_camera.make_current()
 	hud.visible = true
 	SoundFX.play_ui(self, &"ui_modal", -7.0)
-	if trial_won:
+	if _last_score >= 0:
 		GameManager.set_trial_overlay_open(true, true)
 		_show_completed_record()
 	else:
@@ -166,7 +204,7 @@ func _show_start_screen() -> void:
 
 
 func _begin_trial() -> void:
-	if not active or trial_state == TrialState.PLAYING or get_tree().paused:
+	if not active or trial_state != TrialState.READY or _last_score >= 0 or get_tree().paused:
 		return
 	_stop_hud_transition()
 	trial_state = TrialState.PLAYING
@@ -175,6 +213,7 @@ func _begin_trial() -> void:
 	_start_overlay.hide()
 	_finish_overlay.hide()
 	_play_root.show()
+	_position_guide_callouts()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	var now := Time.get_ticks_usec()
 	_started_usec = now
@@ -189,8 +228,7 @@ func _show_completed_record() -> void:
 	finished = true
 	touching = false
 	progress = SAMPLES
-	ring.position = points[SAMPLES]
-	_apply_ring_visual(SAPPHIRE_GLOW, 0.8)
+	ring.position = points[progress]
 	_face_wire()
 	_update_slate_marker()
 	_play_root.hide()
@@ -209,7 +247,7 @@ func _continue_after_win() -> void:
 	_leave()
 	if show_toast:
 		GameManager.notification_requested.emit(
-			"STEADY HAND MASTERED",
+			"TRIAL RESULT SAVED",
 			"The Chamber Door to Guess the Number is now open.",
 			SAPPHIRE_GLOW
 		)
@@ -241,7 +279,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") or event.is_action_pressed("pause"):
 		if trial_state == TrialState.COMPLETED:
 			_continue_after_win()
-		else:
+		elif trial_state == TrialState.READY:
 			_leave()
 		get_viewport().set_input_as_handled()
 		return
@@ -255,22 +293,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if trial_state == TrialState.COMPLETED:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.physical_keycode == KEY_R:
-				_begin_trial()
-				get_viewport().set_input_as_handled()
-			elif event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			if event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 				_continue_after_win()
 				get_viewport().set_input_as_handled()
 		return
 
-	# PLAYING state
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		_reset_ring(true)
-		_started_usec = Time.get_ticks_usec()
-		_elapsed_sec = 0.0
-		_update_info()
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion:
+	if event is InputEventMouseMotion:
 		if Time.get_ticks_usec() < _capture_guard_until_usec:
 			return
 		_move_ring(Vector3(event.relative.x, -event.relative.y, 0.0) * MOUSE_SPEED)
@@ -298,7 +326,6 @@ func _reset_ring(play_start_sound := true) -> void:
 	hits = 0
 	touching = false
 	finished = false
-	_hit_cooldown_until_usec = 0
 	ring.position = points[0]
 	_apply_ring_visual(Color(0.92, 0.74, 0.28), 0.12)
 	_set_orb_idle()
@@ -336,10 +363,8 @@ func _move_ring(step: Vector3) -> void:
 	_update_slate_marker()
 
 	var now_touching := distance > CLEARANCE
-	var now_usec := Time.get_ticks_usec()
-	if now_touching and not touching and now_usec >= _hit_cooldown_until_usec:
+	if now_touching and not touching:
 		hits += 1
-		_hit_cooldown_until_usec = now_usec + HIT_COOLDOWN_USEC
 		_trigger_contact_feedback()
 		_play([110.0], 0.2)
 	touching = now_touching
@@ -359,26 +384,19 @@ func _move_ring(step: Vector3) -> void:
 
 func _complete_run() -> void:
 	finished = true
+	trial_won = true
 	trial_state = TrialState.COMPLETED
 	_elapsed_sec = maxf(0.01, float(Time.get_ticks_usec() - _started_usec) / 1_000_000.0)
 	_last_time = _elapsed_sec
 	_last_hits = hits
-	var computed := _compute_score_and_grade(_last_time, _last_hits)
+	var computed := _compute_score_and_grade(_last_hits)
 	_last_score = computed.score
 	_last_grade = computed.grade
 
-	if _best_score < 0.0 or _last_score > _best_score or (is_equal_approx(_last_score, _best_score) and _last_time < _best_time):
-		_best_time = _last_time
-		_best_hits = _last_hits
-		_best_score = _last_score
-		_best_grade = _last_grade
-
-	var first_win := not trial_won
-	trial_won = true
-	if first_win:
-		_pending_unlock_toast = true
-		trial_completed.emit(step_number, hits)
-
+	GameManager.record_trial_score(GameManager.TrialHouse.RAVENCLAW, _last_score)
+	_pending_unlock_toast = true
+	trial_completed.emit(step_number, hits)
+	progress = SAMPLES
 	ring.position = points[SAMPLES]
 	_face_wire()
 	_update_slate_marker()
@@ -403,17 +421,22 @@ func _complete_run() -> void:
 	_hud_transition.tween_property(_finish_overlay, "modulate:a", 1.0, 0.28)
 
 
-func _compute_score_and_grade(elapsed: float, hit_count: int) -> Dictionary:
-	var penalty := float(hit_count) * 8.0 + maxf(0.0, (elapsed - 14.0) * 0.45)
-	var score := clampf(100.0 - penalty, 0.0, 100.0)
+func _compute_score_and_grade(hit_count: int) -> Dictionary:
+	var score := maxi(1, 100 - hit_count * CONTACT_PENALTY)
 	var grade := "P · Completed"
-	if hit_count == 0 and score >= 85.0:
+	if hit_count == 0:
 		grade = "O · Outstanding"
-	elif hit_count <= 2 and score >= 65.0:
+	elif hit_count <= 2 and score >= 65:
 		grade = "E · Exceeds Expectations"
-	elif hit_count <= 6:
+	elif hit_count <= 4:
 		grade = "A · Acceptable"
 	return {"score": score, "grade": grade}
+
+
+func get_best_result() -> Dictionary:
+	if _last_score < 0:
+		return {}
+	return {"score": _last_score, "time": _last_time, "hits": _last_hits}
 
 
 func _face_wire() -> void:
@@ -468,16 +491,19 @@ func _update_info() -> void:
 		return
 	_update_elapsed_display()
 	var pct := clampi(int(round(float(progress) / float(SAMPLES) * 100.0)), 0, 100)
-	var coil := clampi(1 + int(floor(float(progress) / float(SAMPLES) * float(WAVES))), 1, WAVES)
+	var coil := 1
+	for coil_end in _coil_end_samples:
+		if progress < coil_end:
+			break
+		coil += 1
 	_progress_bar.value = float(pct)
-	_progress_label.text = "%d%%  ·  Coil %d / %d" % [pct, coil, WAVES]
+	_progress_label.text = "%d%%  ·  Coil %d / %d" % [pct, coil, _coil_end_samples.size() + 1]
 	_contacts_label.text = "⚡ %d %s" % [hits, "Contact" if hits == 1 else "Contacts"]
 	_contacts_label.add_theme_color_override("font_color", CRIMSON_HIT if hits > 0 else GOLD)
 
-	if finished:
-		info.text = "Steady Hand Mastered!  ·  Wire Contacts: %d" % hits
-		info.add_theme_color_override("font_color", Color("165a7a"))
-		hint_label.text = "Door to Tom Riddle's Cipher is open  ·  Press E or Esc to continue"
+	if finished and trial_won:
+		info.text = "Steady Hand Mastered!"
+		info.add_theme_color_override("font_color", SAPPHIRE_GLOW)
 		_depth_status.text = "● Course Complete"
 		_depth_status.add_theme_color_override("font_color", SAPPHIRE_GLOW)
 		_position_depth_pip(0.0, SAPPHIRE_GLOW)
@@ -500,15 +526,14 @@ func _update_info() -> void:
 	_position_depth_pip(norm, pip_color)
 
 	if touching:
-		info.text = "⚡ Wire Contact! Steady your wrist and re-center the loop"
-		info.add_theme_color_override("font_color", WINE)
+		info.text = "Wire contact! Re-center the ring"
+		info.add_theme_color_override("font_color", Color("ffb7ad"))
 	elif absf(gap) > 0.022:
-		info.text = "Mind the Z-depth! %s" % _depth_status.text
-		info.add_theme_color_override("font_color", Color("8a3b00"))
+		info.text = "Adjust depth: %s" % ("press W" if gap < 0.0 else "press S")
+		info.add_theme_color_override("font_color", Color("ffcf83"))
 	else:
-		info.text = "Guide the ring smoothly from Start (Left) to Goal (Right)"
-		info.add_theme_color_override("font_color", WINE)
-	hint_label.text = "Mouse: Steer Ring   ·   W / S or Scroll: Depth   ·   R: Reset   ·   E / Esc: Leave"
+		info.text = "Guide the ring"
+		info.add_theme_color_override("font_color", LIGHT_PARCHMENT)
 
 
 func _position_depth_pip(normalized_offset: float, tint: Color) -> void:
@@ -522,25 +547,14 @@ func _position_depth_pip(normalized_offset: float, tint: Color) -> void:
 
 
 func _populate_finish_card(record_only: bool) -> void:
-	var shown_time := _best_time if (record_only and _best_time >= 0.0) else _last_time
-	var shown_hits := _best_hits if (record_only and _best_hits >= 0) else _last_hits
-	var shown_score := _best_score if (record_only and _best_score >= 0.0) else _last_score
-	var shown_grade := _best_grade if (record_only and not _best_grade.is_empty()) else _last_grade
-
-	var whole := int(shown_time)
-	var cs := clampi(int((shown_time - whole) * 100.0), 0, 99)
+	var whole := int(_last_time)
+	var cs := clampi(int((_last_time - whole) * 100.0), 0, 99)
 	_final_time.text = "%02d:%02d.%02d" % [floori(whole / 60.0), whole % 60, cs]
-	_final_contacts.text = "%d" % shown_hits
-	_final_grade.text = "%s\n%.0f / 100" % [shown_grade, shown_score]
-
+	_final_contacts.text = str(_last_hits)
+	_final_grade.text = "%s\n%d / 100" % [_last_grade, _last_score]
 	_result_heading.text = "Steady Hand Record" if record_only else "Trial Complete"
 	_continue_button.text = "Back to Chamber" if record_only else "Continue"
-	if shown_hits == 0:
-		_result_subtitle.text = "\"Splendid! Not a single spark — true Charms mastery!\""
-	elif shown_hits <= 2:
-		_result_subtitle.text = "\"Well guided! Steady wrist and commendable focus.\""
-	else:
-		_result_subtitle.text = "\"Course cleared! Tom Riddle's Cipher awaits beyond the north door.\""
+	_result_subtitle.text = "Course cleared  ·  Each wire contact costs %d points" % CONTACT_PENALTY
 
 
 # ---------- Physical Feedback ----------
@@ -625,18 +639,25 @@ func _play(notes: Array, length: float) -> void:
 
 # ---------- Building ----------
 func _build_points() -> void:
-	# A smooth spring-like wave from the left post to the right post.
 	var curve := Curve3D.new()
-	curve.bake_interval = 0.005
-	for i in 201:
-		var t := i / 200.0
-		var angle := TAU * WAVES * t
-		var y := 1.18 + WAVE_HEIGHT * 0.5 * (1.0 - cos(angle))
-		var z := -0.05 + WAVE_DEPTH * sin(angle)
-		curve.add_point(Vector3(-0.46 + 0.92 * t, y, z))
+	curve.bake_interval = 0.003
+	var last := WIRE_ANCHORS.size() - 1
+	for i in WIRE_ANCHORS.size():
+		var point := WIRE_ANCHORS[i]
+		var before := point - WIRE_ANCHORS[maxi(0, i - 1)]
+		var after := WIRE_ANCHORS[mini(last, i + 1)] - point
+		var tangent := (before.normalized() + after.normalized()).normalized()
+		if i == 0:
+			tangent = Vector3.UP
+		elif i == last:
+			tangent = Vector3.DOWN
+		curve.add_point(point, -tangent * before.length() / 3.0, tangent * after.length() / 3.0)
 	var total := curve.get_baked_length()
 	for i in SAMPLES + 1:
 		points.append(curve.sample_baked(total * i / SAMPLES))
+	for anchor in COIL_END_ANCHORS:
+		var offset := curve.get_closest_offset(WIRE_ANCHORS[anchor])
+		_coil_end_samples.append(roundi(SAMPLES * offset / total))
 
 
 func _build_wire() -> void:
@@ -648,16 +669,28 @@ func _build_wire() -> void:
 	var copper := _flat(Color(0.85, 0.5, 0.28))
 	copper.metallic = 0.78
 	copper.roughness = 0.24
-	for i in range(0, SAMPLES, 4):
-		var from := points[i]
-		var to := points[i + 4]
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = WIRE_RADIUS
-		mesh.bottom_radius = WIRE_RADIUS
-		mesh.height = from.distance_to(to) + 0.004
-		mesh.radial_segments = 10
-		var piece := _add_mesh(mesh, copper, (from + to) * 0.5)
-		piece.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
+	# A continuous tube keeps the copper smooth through the tight bends.
+	var wire := SurfaceTool.new()
+	wire.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in points.size():
+		var tangent := (points[mini(SAMPLES, i + 1)] - points[maxi(0, i - 1)]).normalized()
+		var radial_x := tangent.cross(Vector3.BACK).normalized()
+		var radial_y := radial_x.cross(tangent)
+		for side in WIRE_SIDES:
+			var angle := TAU * side / WIRE_SIDES
+			var normal := radial_x * cos(angle) + radial_y * sin(angle)
+			wire.set_normal(normal)
+			wire.add_vertex(points[i] + normal * WIRE_RADIUS)
+	for i in SAMPLES:
+		for side in WIRE_SIDES:
+			var start := i * WIRE_SIDES
+			var a := start + side
+			var b := start + (side + 1) % WIRE_SIDES
+			var c := b + WIRE_SIDES
+			var d := a + WIRE_SIDES
+			for index in [a, b, d, b, c, d]:
+				wire.add_index(index)
+	_add_mesh(wire.commit(), copper, Vector3.ZERO)
 
 
 func _build_slate_trace() -> void:
@@ -810,8 +843,9 @@ func _build_screen() -> void:
 	game_camera = Camera3D.new()
 	game_camera.fov = 56.0
 	game_camera.near = 0.05
-	var cam_pos := Vector3(0.0, 1.60, 0.98)
-	game_camera.transform = Transform3D(Basis.looking_at((Vector3(0.0, 1.26, -0.05) - cam_pos).normalized(), Vector3.UP), cam_pos)
+	var cam_pos := Vector3(0.0, 1.66, 1.17)
+	var target := Vector3(-0.03, 1.44, -0.05)
+	game_camera.transform = Transform3D(Basis.looking_at((target - cam_pos).normalized(), Vector3.UP), cam_pos)
 	add_child(game_camera)
 
 	hud = CanvasLayer.new()
@@ -936,31 +970,110 @@ func _build_play_hud(root: Control) -> Control:
 	_depth_status = _ui_label("● Depth Aligned", 15, SAPPHIRE_GLOW)
 	_add_ui(right_col, _depth_status)
 
-	# Bottom parchment instruction strip (auto-centered, never clips on resize)
-	var bottom_center := CenterContainer.new()
-	bottom_center.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_center.offset_top = -108.0
-	bottom_center.offset_bottom = -16.0
-	bottom_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(bottom_center)
-
-	var bottom_panel := PanelContainer.new()
-	bottom_panel.custom_minimum_size = Vector2(720, 0)
-	bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_panel.add_theme_stylebox_override("panel", SCROLL_FRAME)
-	bottom_center.add_child(bottom_panel)
-
-	var stack := VBoxContainer.new()
-	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 3)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_panel.add_child(stack)
-
-	info = _ui_label("", 20, WINE)
-	stack.add_child(info)
-	hint_label = _ui_label("", 15, INK)
-	stack.add_child(hint_label)
+	_build_visual_guide(container)
 	return container
+
+
+func _build_visual_guide(container: Control) -> void:
+	var bottom_center := CenterContainer.new()
+	_add_ui(container, bottom_center)
+	bottom_center.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom_center.offset_top = -194.0
+	bottom_center.offset_bottom = -16.0
+	var stack := _raven_card(bottom_center, Vector2(860, 0))
+	stack.add_theme_constant_override("separation", 6)
+	info = _ui_label("Guide the ring", 32, LIGHT_PARCHMENT)
+	_add_ui(stack, info)
+
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 18)
+	_add_ui(stack, controls)
+	var steering := HBoxContainer.new()
+	steering.alignment = BoxContainer.ALIGNMENT_CENTER
+	steering.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steering.add_theme_constant_override("separation", 12)
+	_add_ui(controls, steering)
+	var mouse := SteeringMouse.new()
+	mouse.custom_minimum_size = Vector2(104, 102)
+	_add_ui(steering, mouse)
+	_add_ui(steering, _ui_label("Move mouse\nto steer", 21, LIGHT_PARCHMENT))
+	_add_ui(controls, _guide_divider())
+
+	var depth := _guide_column(controls)
+	_add_ui(depth, _guide_key_row(["W"], "Push forward", "↑"))
+	_add_ui(depth, _guide_key_row(["S"], "Pull back", "↓"))
+	_add_ui(depth, _ui_label("Or scroll to adjust depth", 17, PARCHMENT_EDGE))
+
+	_start_callout = _guide_callout("START", GOLD, true)
+	_goal_callout = _guide_callout("GOAL", SAPPHIRE_GLOW, false)
+	_add_ui(container, _start_callout)
+	_add_ui(container, _goal_callout)
+	get_viewport().size_changed.connect(_position_guide_callouts)
+
+
+func _guide_column(parent: Control) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 5)
+	_add_ui(parent, column)
+	return column
+
+
+func _guide_divider() -> ColorRect:
+	var divider := ColorRect.new()
+	divider.custom_minimum_size.x = 1
+	divider.color = Color("94723d")
+	return divider
+
+
+func _guide_key_row(bindings: Array[String], caption: String, arrow: String = "") -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	for binding in bindings:
+		var key := _guide_chip(binding, LIGHT_PARCHMENT, Color("263957"), Color("6988a7"))
+		key.custom_minimum_size = Vector2(33, 29)
+		_add_ui(row, key)
+	if not arrow.is_empty():
+		_add_ui(row, _ui_label(arrow, 24, SAPPHIRE_GLOW))
+	_add_ui(row, _ui_label(caption, 20, LIGHT_PARCHMENT))
+	return row
+
+
+func _guide_chip(caption: String, ink: Color, fill: Color, border: Color) -> Label:
+	var label := _ui_label(caption, 20, ink)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = fill
+	frame.border_color = border
+	frame.set_border_width_all(1)
+	frame.set_corner_radius_all(5)
+	frame.content_margin_left = 7
+	frame.content_margin_right = 7
+	frame.content_margin_top = 2
+	frame.content_margin_bottom = 2
+	label.add_theme_stylebox_override("normal", frame)
+	return label
+
+
+func _guide_callout(caption: String, color: Color, start: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var arrow := _ui_label("⟶" if start else "⟵", 28, color)
+	var chip := _guide_chip(caption, color, Color("16223a"), color)
+	_add_ui(row, chip if start else arrow)
+	_add_ui(row, arrow if start else chip)
+	return row
+
+
+func _position_guide_callouts() -> void:
+	var start := game_camera.unproject_position($StartHalo.global_position)
+	var goal := game_camera.unproject_position($EndHalo.global_position)
+	var end_of_view := get_viewport().get_visible_rect().size.x
+	var start_size := _start_callout.get_combined_minimum_size()
+	var goal_size := _goal_callout.get_combined_minimum_size()
+	_start_callout.position = Vector2(maxf(12, start.x - start_size.x - 28), start.y - start_size.y * 0.5)
+	_goal_callout.position = Vector2(minf(goal.x + 28, end_of_view - goal_size.x - 12), goal.y - goal_size.y * 0.5)
 
 
 func _build_start_overlay(root: Control) -> Control:
@@ -987,7 +1100,7 @@ func _build_start_overlay(root: Control) -> Control:
 	col.add_child(_ui_label("CHARMS PRACTICAL  ·  TRIAL OF WIT & PRECISION", 14, MUTED_INK))
 	_instruction_step(col, "1", "Guide the conductive ring", "Move your mouse gently to steer the wand loop from the left Start Post\nacross all five copper coils to the right Goal Post.")
 	_instruction_step(col, "2", "Mind the Z-depth curve", "The enchanted spiral bends toward and away from you.\nUse W / S or the Mouse Wheel while watching the Depth Gauge.")
-	_instruction_step(col, "3", "Keep a steady wrist", "Touching the copper wire sparks the buzzer and records a contact.\nFinish the course to unlock Tom Riddle's Cipher.")
+	_instruction_step(col, "3", "Keep a steady wrist", "Each separate contact costs 8 points. Keep going until the goal\nto record your score and unlock Tom Riddle's Cipher.")
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1037,7 +1150,6 @@ func _build_finish_overlay(root: Control) -> Control:
 	buttons.add_theme_constant_override("separation", 14)
 	col.add_child(buttons)
 
-	_practice_button = _ui_button(buttons, "Practice Again", _begin_trial, false)
 	_continue_button = _ui_button(buttons, "Continue", _continue_after_win, true)
 	return shade
 
@@ -1187,3 +1299,29 @@ func _add_ui(parent: Control, child: Control) -> void:
 func _stop_hud_transition() -> void:
 	if _hud_transition != null and _hud_transition.is_running():
 		_hud_transition.kill()
+
+
+class SteeringMouse extends Control:
+	const ARROW_INK := Color("f2bd62")
+	const MOUSE_INK := Color("f4e5c8")
+
+	func _draw() -> void:
+		var frame := StyleBoxFlat.new()
+		frame.bg_color = Color("16233b")
+		frame.border_color = MOUSE_INK
+		frame.set_border_width_all(2)
+		frame.set_corner_radius_all(16)
+		draw_style_box(frame, Rect2(35, 26, 34, 50))
+		draw_line(Vector2(52, 33), Vector2(52, 43), ARROW_INK, 3, true)
+		_draw_arrow(Vector2(52, 21), Vector2(52, 6))
+		_draw_arrow(Vector2(52, 81), Vector2(52, 96))
+		_draw_arrow(Vector2(29, 51), Vector2(8, 51))
+		_draw_arrow(Vector2(75, 51), Vector2(96, 51))
+
+
+	func _draw_arrow(tail: Vector2, tip: Vector2) -> void:
+		var direction := (tip - tail).normalized()
+		var shoulder := tip - direction * 7
+		var offset := direction.orthogonal() * 5
+		draw_line(tail, tip, ARROW_INK, 2.5, true)
+		draw_polyline(PackedVector2Array([shoulder - offset, tip, shoulder + offset]), ARROW_INK, 2.5, true)
