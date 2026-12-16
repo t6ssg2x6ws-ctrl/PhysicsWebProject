@@ -164,6 +164,8 @@ func _finish_entry(skip_mission: bool) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	if skip_mission and GameManager.consume_pending_skip_mission():
 		GameManager.request_skip_mission()
+	elif not skip_mission:
+		lobby.get_node("RoomAntechamber/LobbyRune").activate()
 	queue_free()
 	tree.scene_changed.emit()
 

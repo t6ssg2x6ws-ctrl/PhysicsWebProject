@@ -49,6 +49,7 @@ func _populate_options() -> void:
 	_add_swatches(panels[0], "Skin Tone", &"skin_color", CustomizationManager.skin_colors)
 	_add_choices(panels[1], "Eye Shape", &"eye_type_id", CustomizationManager.EYE_TYPES)
 	_add_swatches(panels[1], "Eye Color", &"eye_color", CustomizationManager.eye_colors)
+	_add_choices(panels[1], "Eyebrows", &"eyebrow_type_id", CustomizationManager.EYEBROW_TYPES)
 	_add_choices(panels[1], "Mouth Shape", &"mouth_type_id", CustomizationManager.MOUTH_TYPES)
 
 	var hair_group := _add_group(panels[2], "Hairstyles")
@@ -100,7 +101,7 @@ func _add_option(group: HFlowContainer, property: StringName, id: String, label:
 	var button := Button.new()
 	button.accessibility_name = label
 	button.tooltip_text = label if description.is_empty() else "%s\n%s" % [label, description]
-	button.custom_minimum_size = Vector2(86, 74)
+	button.custom_minimum_size = Vector2(86, 108 if property == &"wand_id" else 74)
 	button.toggle_mode = true
 	button.icon = OptionPreviews.for_option(property, id)
 	button.expand_icon = true

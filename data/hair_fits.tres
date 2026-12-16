@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hair_fit_data.gd" id="1_fits"]
+
+[resource]
+script = ExtResource("1_fits")
+by_style = Dictionary[String, Vector4i]({
+"hair_boy_comma_fringe": Vector4i(-1, 46, 117, 130),
+"hair_boy_shaggy_wolf": Vector4i(3, 81, 130, 162),
+"hair_boy_short_crop": Vector4i(-5, 39, 113, 128),
+"hair_boy_spiky_short": Vector4i(2, 12, 116, 145),
+"hair_boy_tousled_messy": Vector4i(-6, 28, 125, 146),
+"hair_crown_braid": Vector4i(0, 75, 113, 140),
+"hair_curls": Vector4i(-1, 23, 137, 147),
+"hair_girl_chin_bob": Vector4i(10, 53, 124, 140),
+"hair_girl_high_ponytail": Vector4i(70, 58, 115, 149),
+"hair_girl_long_straight": Vector4i(2, 91, 114, 125),
+"hair_girl_parted_waves": Vector4i(-4, 74, 123, 138),
+"hair_girl_twin_pigtails": Vector4i(5, 104, 128, 138),
+"hair_pixie": Vector4i(-8, 0, 122, 141),
+"hair_topknot": Vector4i(-1, 92, 109, 157)
+})

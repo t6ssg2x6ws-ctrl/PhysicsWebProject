@@ -41,6 +41,8 @@ var final_score := -1
 var _ruled_out_guesses := 0
 var _closest_distance := NUM_MAX + 1
 var _result_accepted := false
+var _world_input_started := false
+var _play_seconds := 0.0
 
 # ── key-name → action ─────────────────────────────────────────────────────────
 const KEY_MAP : Dictionary = {
@@ -500,6 +502,10 @@ func _exit_focus() -> void:
 
 # ══════════════════════════════════════════════════════════════════════════════
 func _process(delta: float) -> void:
+	if game_active and not _parch_root.visible and not get_tree().paused:
+		if _focused or (_world_input_started and is_instance_valid(camera)
+				and camera.global_position.distance_to(_display_mesh.global_position) <= CLICK_RANGE):
+			_play_seconds += delta
 	if pressed_key != null:
 		press_timer -= delta
 		if press_timer <= 0.0:
@@ -646,6 +652,8 @@ func _pick_key_from(screen_pos: Vector2, active_cam: Camera3D) -> String:
 func _try_click_key_from(screen_pos: Vector2, active_cam: Camera3D) -> bool:
 	var closest_key := _pick_key_from(screen_pos, active_cam)
 	if closest_key != "":
+		if not _focused:
+			_world_input_started = true
 		_animate_press(closest_key)
 		_handle_key(KEY_MAP[closest_key])
 		return true
@@ -766,7 +774,7 @@ func _show_popup(eyebrow: String, msg: String, crosses: String, tries_txt: Strin
 func _finish_trial(score: int) -> void:
 	final_score = score
 	game_active = false
-	GameManager.record_trial_score(GameManager.TrialHouse.HUFFLEPUFF, final_score)
+	GameManager.record_trial_score(GameManager.TrialHouse.HUFFLEPUFF, final_score, _play_seconds)
 	_refresh_display()
 	_show_final_result()
 
@@ -782,7 +790,7 @@ func _show_final_result() -> void:
 		"CIPHER RECORD" if _result_accepted else ("CIPHER BROKEN" if solved else "OUT OF TRIES"),
 		message,
 		"★  ★  ★" if solved else _make_crosses(0),
-		"FINAL SCORE  ·  %d / 100" % final_score,
+		"FINAL SCORE  %d / 100    ·    TIME  %s" % [final_score, GameManager.format_trial_duration(_play_seconds)],
 		"BACK TO CHAMBER" if _result_accepted else "CONTINUE",
 		true
 	)

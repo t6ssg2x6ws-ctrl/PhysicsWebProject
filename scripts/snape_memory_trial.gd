@@ -8,13 +8,12 @@ const MAX_ATTEMPTS := 3
 const GREEN := Color(0.45, 0.92, 0.64)
 const SILVER := Color(0.84, 0.9, 0.87)
 const RED := Color(1.0, 0.28, 0.3)
-const GOLD := Color("d3a625")
-const INK := Color("38251b")
-const WINE := Color("740001")
-const SLYTHERIN_INK := Color("0f3b26")
-const LIGHT_PARCHMENT := Color("f4e5c8")
-const PARCHMENT_EDGE := Color("cbb286")
-const MUTED_INK := Color("614736")
+const HUD_GREEN := Color("102b22")
+const HUD_DEEP := Color("091711")
+const HUD_EDGE := Color("789689")
+const HUD_MUTED := Color("b4c9bf")
+const HUD_WHITE := Color("eef5f0")
+const HUD_WARNING := Color("ffb9b7")
 const POTION_NAMES := ["Ruby", "Sapphire", "Emerald"]
 const POTION_COLORS := [
 	Color(0.95, 0.24, 0.28),
@@ -22,7 +21,7 @@ const POTION_COLORS := [
 	Color(0.22, 0.90, 0.50),
 ]
 const WIZARD_SERIF := preload("res://assets/materials/wizard_serif.tres")
-const SCROLL_FRAME := preload("res://assets/materials/scroll_frame.tres")
+const SLYTHERIN_CREST := preload("res://assets/textures/house_crest_slytherin.png")
 
 enum Phase { CLOSED, INTRO, WATCH, INPUT, FEEDBACK, RETRY, LOST, WON }
 var phase := Phase.CLOSED
@@ -33,6 +32,7 @@ var cursor := 0
 var score := 0
 var rounds_cleared := 0
 var last_attempt_score := -1
+var _trial_started_usec := -1
 var trial_won := false
 var attempts_left := MAX_ATTEMPTS
 var generation := 0
@@ -71,7 +71,6 @@ var trial_camera: Camera3D
 # UI nodes
 var overlay: CanvasLayer
 var dialogue: Label
-var stats: Label
 var action: Button
 var close_button: Button
 
@@ -85,7 +84,7 @@ var _summary_metrics_row: HBoxContainer
 var _metric_rounds: Label
 var _metric_chances: Label
 var _metric_score: Label
-var _modal_stats_slot: VBoxContainer
+var _metric_time: Label
 var _modal_dialogue_slot: VBoxContainer
 var _modal_controls_slot: HBoxContainer
 
@@ -105,7 +104,6 @@ var _step_pips_box: HBoxContainer
 var _step_caption: Label
 var _step_pips: Array[Panel] = []
 var _key_badges: Array[Button] = []
-var _bottom_stats_slot: VBoxContainer
 var _bottom_dialogue_slot: VBoxContainer
 var _bottom_controls_slot: HBoxContainer
 var _controls_row: HBoxContainer
@@ -260,11 +258,11 @@ func _new_attempt() -> void:
 	cursor = 0
 	score = 0
 	rounds_cleared = 0
+	_trial_started_usec = -1
 	attempts_left = MAX_ATTEMPTS
 	phase = Phase.INTRO
 	close_button.text = "Leave [Esc]"
-	var instructions := "Observe the potions, then repeat their order using the rune keys. Five rounds, each with a fresh, longer and faster sequence. Three mistakes end the trial. Try not to embarrass yourself."
-	_say(instructions)
+	_say("Each round brings a longer, faster sequence.")
 	_set_action("Begin Trial")
 	_refresh()
 
@@ -288,6 +286,8 @@ func _generate_sequence() -> void:
 
 
 func _start_round() -> void:
+	if _trial_started_usec < 0:
+		_trial_started_usec = Time.get_ticks_usec()
 	phase = Phase.WATCH
 	cursor = 0
 	entered_sequence.clear()
@@ -405,11 +405,11 @@ func _choose(index: int) -> void:
 		_play_potion_tone(-1)
 		attempts_left -= 1
 		_update_score()
-		_mark_step_pip_wrong(cursor)
 		_say("Wrong. A remarkable talent for remembering absolutely nothing. Chances remaining: %d." % attempts_left)
 		_flash(RED, 1.7)
 		_burst(caps[index].position, RED)
 		_refresh()
+		_mark_step_pip_wrong(cursor)
 		await get_tree().create_timer(0.65, false).timeout
 		if not _valid(token):
 			return
@@ -563,7 +563,8 @@ func _score_breakdown() -> String:
 
 func _record_attempt() -> void:
 	last_attempt_score = score
-	GameManager.record_trial_score(GameManager.TrialHouse.SLYTHERIN, score)
+	var duration := (Time.get_ticks_usec() - _trial_started_usec) / 1_000_000.0
+	GameManager.record_trial_score(GameManager.TrialHouse.SLYTHERIN, score, duration if _trial_started_usec >= 0 else -1.0)
 	attempt_recorded.emit()
 
 
@@ -610,16 +611,6 @@ func _say(line: String) -> void:
 	dialogue.text = line
 
 
-func _refresh() -> void:
-	if phase == Phase.WON:
-		stats.text = "Trial Mastered   ·   All %d Rounds Cleared   ·   Score: %d" % [LEVELS, score]
-	elif phase == Phase.LOST:
-		stats.text = "Trial Ended   ·   Rounds Cleared: %d/%d   ·   Score: %d" % [level - 1, LEVELS, score]
-	else:
-		stats.text = "Round %d of %d   ·   Chances: %d/%d   ·   Score: %d" % [level, LEVELS, attempts_left, MAX_ATTEMPTS, score]
-	_sync_ui_layout()
-
-
 func _set_action(label: String) -> void:
 	action.text = label
 	action.visible = not label.is_empty()
@@ -632,7 +623,7 @@ func _action_pressed() -> void:
 		Phase.RETRY: _retry()
 
 
-func _sync_ui_layout() -> void:
+func _refresh() -> void:
 	close_button.visible = phase in [Phase.INTRO, Phase.LOST, Phase.WON]
 	var use_centered := phase == Phase.INTRO or phase == Phase.LOST or (phase == Phase.WON and not _cinematic_active)
 	_modal_backdrop.visible = use_centered
@@ -643,89 +634,74 @@ func _sync_ui_layout() -> void:
 	_bottom_panel.visible = not use_centered
 
 	if use_centered:
-		_reparent_if_needed(stats, _modal_stats_slot)
 		_reparent_if_needed(dialogue, _modal_dialogue_slot)
 		_reparent_if_needed(_controls_row, _modal_controls_slot)
 		_intro_steps_box.visible = phase == Phase.INTRO
 		_summary_metrics_row.visible = phase == Phase.LOST or phase == Phase.WON
-		stats.visible = phase == Phase.INTRO
 		dialogue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		dialogue.add_theme_color_override("font_color", INK)
-		stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stats.modulate = Color.WHITE
-		stats.add_theme_color_override("font_color", SLYTHERIN_INK)
+		if phase != Phase.INTRO:
+			var result := GameManager.get_trial_result(GameManager.TrialHouse.SLYTHERIN)
+			_metric_time.text = GameManager.format_trial_duration(result.get("duration", -1.0))
 		if phase == Phase.INTRO:
 			_modal_eyebrow.text = "SLYTHERIN CHAMBER · TRIAL OF CUNNING"
-			_modal_eyebrow.add_theme_color_override("font_color", SLYTHERIN_INK)
 			_modal_title.text = "Snape's Memory Trial"
-			_modal_title.add_theme_color_override("font_color", SLYTHERIN_INK)
 		elif phase == Phase.LOST:
-			_modal_eyebrow.text = "TRIAL CONCLUDED"
-			_modal_eyebrow.add_theme_color_override("font_color", WINE)
+			_modal_eyebrow.text = "SLYTHERIN · TRIAL CONCLUDED"
 			_modal_title.text = "Class Dismissed"
-			_modal_title.add_theme_color_override("font_color", WINE)
-			_metric_rounds.text = "%d / %d" % [level - 1, LEVELS]
+			_metric_rounds.text = "%d / %d" % [rounds_cleared, LEVELS]
 			_metric_chances.text = "0 / %d" % MAX_ATTEMPTS
 			_metric_score.text = "%d / 100" % score
 		else:
 			var is_record := last_attempt_score >= 0 and close_button.text.begins_with("Back")
 			_modal_eyebrow.text = "SLYTHERIN TRIAL RECORD" if is_record else "SLYTHERIN CHAMBER AWAKENED"
-			_modal_eyebrow.add_theme_color_override("font_color", SLYTHERIN_INK)
 			_modal_title.text = "Trial Record" if is_record else "Trial Mastered"
-			_modal_title.add_theme_color_override("font_color", SLYTHERIN_INK)
 			_metric_rounds.text = "%d / %d" % [LEVELS, LEVELS]
 			_metric_chances.text = "%d / %d" % [attempts_left, MAX_ATTEMPTS]
 			_metric_score.text = "%d / 100" % score
+		_modal_title.add_theme_color_override("font_color", HUD_WARNING if phase == Phase.LOST else HUD_WHITE)
 	else:
-		_reparent_if_needed(stats, _bottom_stats_slot)
 		_reparent_if_needed(dialogue, _bottom_dialogue_slot)
 		_reparent_if_needed(_controls_row, _bottom_controls_slot)
-		stats.visible = phase != Phase.WON
 		dialogue.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		dialogue.add_theme_color_override("font_color", Color("efe7d4"))
-		stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		stats.add_theme_color_override("font_color", Color.WHITE)
-		stats.modulate = RED if phase == Phase.RETRY else GREEN if phase == Phase.WON else SILVER
+		_bottom_controls_slot.visible = phase == Phase.RETRY or phase == Phase.WON
 
-		_round_label.text = "ROUND %d / %d" % [level, LEVELS]
+		_round_label.text = "%d / %d" % [level, LEVELS]
 		for i in range(_round_pips.size()):
 			var pip_style := _round_pips[i].get_theme_stylebox("panel") as StyleBoxFlat
 			if i < level - 1:
 				pip_style.bg_color = GREEN
 				pip_style.border_color = GREEN.lightened(0.25)
 			elif i == level - 1:
-				pip_style.bg_color = GOLD
-				pip_style.border_color = Color("fff2c4")
+				pip_style.bg_color = HUD_WHITE
+				pip_style.border_color = HUD_WHITE
 			else:
 				pip_style.bg_color = Color(0.10, 0.16, 0.13, 0.85)
 				pip_style.border_color = Color(0.38, 0.50, 0.44, 0.8)
 
-		_score_label.text = "SCORE: %d" % score
+		_score_label.text = "%d / 100" % score
 		for i in range(_chance_pips.size()):
 			var active := i < attempts_left
 			_chance_pips[i].text = "◆" if active else "◇"
-			_chance_pips[i].add_theme_color_override("font_color", GREEN if active else RED.darkened(0.15))
+			_chance_pips[i].add_theme_color_override("font_color", GREEN if active else HUD_MUTED)
 
-		var pill_text := "OBSERVE SEQUENCE"
-		var pill_bg := Color(0.08, 0.18, 0.13, 0.95)
-		var pill_border := Color(0.55, 0.74, 0.65)
-		var pill_fg := SILVER
+		var pill_text := "WATCH THE POTIONS"
+		var pill_bg := HUD_DEEP
+		var pill_border := HUD_EDGE
+		var pill_fg := HUD_WHITE
 		match phase:
 			Phase.INPUT:
-				pill_text = "YOUR TURN · REPEAT ORDER"
+				pill_text = "YOUR TURN · REPEAT THE ORDER"
 				pill_bg = Color(0.09, 0.30, 0.19, 0.98)
 				pill_border = GREEN
 				pill_fg = Color("e8fff0")
 			Phase.FEEDBACK:
-				pill_text = "VERIFYING BREW..."
-				pill_bg = Color(0.12, 0.22, 0.17, 0.95)
-				pill_border = GOLD
-				pill_fg = Color("fff2cc")
+				pill_text = "CHECKING YOUR ANSWER"
+				pill_bg = HUD_GREEN
 			Phase.RETRY:
 				pill_text = "MISTAKE · RETRY ROUND"
 				pill_bg = Color(0.32, 0.06, 0.08, 0.96)
 				pill_border = RED
-				pill_fg = Color("ffd9d9")
+				pill_fg = HUD_WARNING
 		_phase_pill.text = pill_text
 		_phase_pill.add_theme_color_override("font_color", pill_fg)
 		var pill_style := _phase_pill_panel.get_theme_stylebox("panel") as StyleBoxFlat
@@ -738,7 +714,8 @@ func _sync_ui_layout() -> void:
 		var show_gameplay_helpers := phase != Phase.WON
 		_step_pips_box.get_parent().visible = show_gameplay_helpers
 		if show_gameplay_helpers:
-			_step_caption.text = "Sequence (%d/%d):" % [entered_sequence.size(), sequence.size()]
+			var progress_label := "Flashes" if phase == Phase.WATCH else "Runes entered"
+			_step_caption.text = "%s  %d / %d" % [progress_label, entered_sequence.size(), sequence.size()]
 			for i in range(_step_pips.size()):
 				var s_style := _step_pips[i].get_theme_stylebox("panel") as StyleBoxFlat
 				if i < entered_sequence.size():
@@ -748,6 +725,8 @@ func _sync_ui_layout() -> void:
 				else:
 					s_style.bg_color = Color(0.09, 0.15, 0.12, 0.9)
 					s_style.border_color = Color(0.45, 0.60, 0.52, 0.85)
+			if phase == Phase.RETRY:
+				_mark_step_pip_wrong(cursor)
 		for i in range(_key_badges.size()):
 			_key_badges[i].disabled = phase != Phase.INPUT
 
@@ -759,11 +738,12 @@ func _reparent_if_needed(node: Control, target: Control) -> void:
 
 func _rebuild_step_pips(count: int) -> void:
 	for pip in _step_pips:
+		_step_pips_box.remove_child(pip)
 		pip.queue_free()
 	_step_pips.clear()
 	for _i in range(count):
 		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(18, 18)
+		pip.custom_minimum_size = Vector2(15, 15)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.09, 0.15, 0.12, 0.9)
@@ -787,7 +767,7 @@ func _set_watch_pip(step_idx: int) -> void:
 		else:
 			style.bg_color = Color(0.09, 0.15, 0.12, 0.9)
 			style.border_color = Color(0.45, 0.60, 0.52, 0.85)
-	_step_caption.text = "Observing (%d/%d):" % [step_idx + 1, sequence.size()]
+	_step_caption.text = "Flashes  %d / %d" % [step_idx + 1, sequence.size()]
 
 
 func _clear_step_pips() -> void:
@@ -808,16 +788,14 @@ func _highlight_badge(index: int, active: bool) -> void:
 	if index < 0 or index >= _key_badges.size():
 		return
 	var btn := _key_badges[index]
-	var normal := btn.get_theme_stylebox("normal") as StyleBoxFlat
 	var col: Color = POTION_COLORS[index]
-	if active:
-		normal.bg_color = col.darkened(0.45)
-		normal.border_color = col.lightened(0.35)
-		normal.set_border_width_all(2)
-	else:
-		normal.bg_color = Color(0.04, 0.09, 0.065, 0.94)
-		normal.border_color = col.lerp(SILVER, 0.25)
-		normal.set_border_width_all(2)
+	var normal := btn.get_theme_stylebox("normal") as StyleBoxFlat
+	normal.bg_color = col.darkened(0.72) if active else HUD_GREEN
+	normal.border_color = col.lightened(0.35) if active else col.lerp(SILVER, 0.25)
+	var disabled := btn.get_theme_stylebox("disabled") as StyleBoxFlat
+	disabled.bg_color = normal.bg_color if active else HUD_DEEP
+	disabled.border_color = normal.border_color if active else HUD_EDGE
+	btn.add_theme_color_override("font_disabled_color", HUD_WHITE if active else HUD_MUTED)
 
 
 func _style_trial_button(btn: Button, primary: bool) -> void:
@@ -825,12 +803,12 @@ func _style_trial_button(btn: Button, primary: bool) -> void:
 	btn.custom_minimum_size = Vector2(142, 42)
 	btn.add_theme_font_override("font", WIZARD_SERIF)
 	btn.add_theme_font_size_override("font_size", 20 if primary else 18)
-	btn.add_theme_color_override("font_color", Color("efe3c4"))
-	btn.add_theme_color_override("font_hover_color", Color("fff8e5"))
-	btn.add_theme_color_override("font_pressed_color", Color("efe3c4"))
+	btn.add_theme_color_override("font_color", HUD_WHITE)
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color", HUD_WHITE)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.08, 0.28, 0.17, 1.0) if primary else Color(0.14, 0.18, 0.16, 1.0)
-	normal.border_color = Color(0.62, 0.84, 0.68, 1.0) if primary else Color(0.48, 0.60, 0.54, 1.0)
+	normal.bg_color = Color("20573e") if primary else HUD_DEEP
+	normal.border_color = SILVER if primary else HUD_EDGE
 	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(5)
 	normal.content_margin_left = 18
@@ -848,12 +826,13 @@ func _style_trial_button(btn: Button, primary: bool) -> void:
 
 func _hud_card_style(padding_v := 10.0, padding_h := 18.0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.025, 0.068, 0.048, 0.93)
-	s.border_color = Color(0.56, 0.78, 0.66)
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(8)
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	s.shadow_size = 10
+	s.bg_color = Color("102b22f5")
+	s.border_color = HUD_EDGE
+	s.set_border_width_all(1)
+	s.border_width_top = 3
+	s.set_corner_radius_all(6)
+	s.shadow_color = Color(0.0, 0.0, 0.0, 0.54)
+	s.shadow_size = 12
 	s.content_margin_left = padding_h
 	s.content_margin_right = padding_h
 	s.content_margin_top = padding_v
@@ -872,6 +851,18 @@ func _make_label(text_val: String, size: int, color: Color, align := HORIZONTAL_
 	return lbl
 
 
+func _add_house_crest(parent: Container, side: float) -> void:
+	var crest := TextureRect.new()
+	crest.texture = SLYTHERIN_CREST
+	crest.custom_minimum_size = Vector2(side, side)
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(crest)
+
+
 func _build_ui() -> void:
 	overlay = CanvasLayer.new()
 	overlay.layer = 20
@@ -882,7 +873,6 @@ func _build_ui() -> void:
 	_ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(_ui_root)
 
-	# 1. Centered Parchment Briefing / Summary Modal
 	_modal_backdrop = ColorRect.new()
 	_modal_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_backdrop.color = Color(0.015, 0.032, 0.024, 0.58)
@@ -896,24 +886,25 @@ func _build_ui() -> void:
 
 	var modal_panel := PanelContainer.new()
 	modal_panel.custom_minimum_size = Vector2(640, 0)
-	modal_panel.add_theme_stylebox_override("panel", SCROLL_FRAME)
+	modal_panel.add_theme_stylebox_override("panel", _hud_card_style(22.0, 28.0))
 	_modal_center.add_child(modal_panel)
 
 	var modal_box := VBoxContainer.new()
 	modal_box.add_theme_constant_override("separation", 10)
 	modal_panel.add_child(modal_box)
 
-	_modal_eyebrow = _make_label("SLYTHERIN CHAMBER · TRIAL OF CUNNING", 14, SLYTHERIN_INK)
+	_add_house_crest(modal_box, 72)
+	_modal_eyebrow = _make_label("SLYTHERIN CHAMBER · TRIAL OF CUNNING", 15, HUD_MUTED)
 	modal_box.add_child(_modal_eyebrow)
-	_modal_title = _make_label("Snape's Memory Trial", 36, SLYTHERIN_INK)
+	_modal_title = _make_label("Snape's Memory Trial", 38, HUD_WHITE)
 	modal_box.add_child(_modal_title)
 
 	_intro_steps_box = VBoxContainer.new()
 	_intro_steps_box.add_theme_constant_override("separation", 6)
 	modal_box.add_child(_intro_steps_box)
-	_add_briefing_step(_intro_steps_box, "1", "Watch the potion sequence", "Ruby (left), Sapphire (top), and Emerald (right) flasks ignite in order across 5 rounds.")
-	_add_briefing_step(_intro_steps_box, "2", "Repeat on the rune keys", "Click the glowing 3D keys, click the potion badges, or press keys 1, 2, 3.")
-	_add_briefing_step(_intro_steps_box, "3", "Guard your three chances", "Earn 20 points per round and lose 5 per mistake. Three mistakes end the trial.")
+	_add_briefing_step(_intro_steps_box, "I", "Watch the potions", "Memorize the order of the flashes in each of the five rounds.")
+	_add_briefing_step(_intro_steps_box, "II", "Repeat the sequence", "Press 1 for Ruby, 2 for Sapphire, or 3 for Emerald. You can also click the runes or badges.")
+	_add_briefing_step(_intro_steps_box, "III", "Protect your three chances", "A cleared round earns 20 points. Each mistake costs 5 points and one chance.")
 
 	_summary_metrics_row = HBoxContainer.new()
 	_summary_metrics_row.add_theme_constant_override("separation", 10)
@@ -921,16 +912,14 @@ func _build_ui() -> void:
 	_metric_rounds = _add_metric_card(_summary_metrics_row, "ROUNDS CLEARED", "0 / 5", false)
 	_metric_chances = _add_metric_card(_summary_metrics_row, "CHANCES LEFT", "3 / 3", false)
 	_metric_score = _add_metric_card(_summary_metrics_row, "FINAL SCORE", "0", true)
+	_metric_time = _add_metric_card(_summary_metrics_row, "PLAY TIME", "—", false)
 
-	_modal_stats_slot = VBoxContainer.new()
-	modal_box.add_child(_modal_stats_slot)
 	_modal_dialogue_slot = VBoxContainer.new()
 	modal_box.add_child(_modal_dialogue_slot)
 	_modal_controls_slot = HBoxContainer.new()
 	_modal_controls_slot.alignment = BoxContainer.ALIGNMENT_CENTER
 	modal_box.add_child(_modal_controls_slot)
 
-	# 2. Top Gameplay Status Bar
 	_top_bar = MarginContainer.new()
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -938,10 +927,13 @@ func _build_ui() -> void:
 		_top_bar.add_theme_constant_override("margin_" + side, 22)
 	_ui_root.add_child(_top_bar)
 
+	var top_center := CenterContainer.new()
+	top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(top_center)
 	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 14)
+	top_row.add_theme_constant_override("separation", 10)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top_bar.add_child(top_row)
+	top_center.add_child(top_row)
 
 	var round_card := PanelContainer.new()
 	round_card.custom_minimum_size = Vector2(180, 0)
@@ -949,10 +941,12 @@ func _build_ui() -> void:
 	round_card.add_theme_stylebox_override("panel", _hud_card_style(9.0, 16.0))
 	top_row.add_child(round_card)
 	var round_box := VBoxContainer.new()
+	round_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	round_box.add_theme_constant_override("separation", 5)
 	round_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	round_card.add_child(round_box)
-	_round_label = _make_label("ROUND 1 / 5", 16, SILVER)
+	round_box.add_child(_make_label("ROUND", 14, HUD_MUTED))
+	_round_label = _make_label("1 / 5", 26, HUD_WHITE)
 	round_box.add_child(_round_label)
 	var round_pips_row := HBoxContainer.new()
 	round_pips_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -961,25 +955,32 @@ func _build_ui() -> void:
 	round_box.add_child(round_pips_row)
 	for _i in range(LEVELS):
 		var rp := Panel.new()
-		rp.custom_minimum_size = Vector2(14, 14)
+		rp.custom_minimum_size = Vector2(18, 5)
 		rp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var rps := StyleBoxFlat.new()
-		rps.set_border_width_all(2)
-		rps.set_corner_radius_all(7)
+		rps.set_border_width_all(1)
+		rps.set_corner_radius_all(2)
 		rp.add_theme_stylebox_override("panel", rps)
 		round_pips_row.add_child(rp)
 		_round_pips.append(rp)
 
 	var center_card := PanelContainer.new()
-	center_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center_card.custom_minimum_size.x = 420
 	center_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center_card.add_theme_stylebox_override("panel", _hud_card_style(9.0, 20.0))
 	top_row.add_child(center_card)
+	var masthead := HBoxContainer.new()
+	masthead.add_theme_constant_override("separation", 14)
+	masthead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_card.add_child(masthead)
+	_add_house_crest(masthead, 57)
 	var center_box := VBoxContainer.new()
+	center_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center_box.add_theme_constant_override("separation", 4)
 	center_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center_card.add_child(center_box)
-	center_box.add_child(_make_label("Professor Snape  ·  The Memory Trial", 24, SILVER))
+	masthead.add_child(center_box)
+	center_box.add_child(_make_label("SLYTHERIN · PROFESSOR SNAPE", 14, HUD_MUTED))
+	center_box.add_child(_make_label("The Memory Trial", 28, HUD_WHITE))
 	_phase_pill_panel = PanelContainer.new()
 	_phase_pill_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_phase_pill_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -988,11 +989,11 @@ func _build_ui() -> void:
 	pill_style.set_corner_radius_all(4)
 	pill_style.content_margin_left = 12
 	pill_style.content_margin_right = 12
-	pill_style.content_margin_top = 2
-	pill_style.content_margin_bottom = 2
+	pill_style.content_margin_top = 4
+	pill_style.content_margin_bottom = 4
 	_phase_pill_panel.add_theme_stylebox_override("panel", pill_style)
 	center_box.add_child(_phase_pill_panel)
-	_phase_pill = _make_label("OBSERVE SEQUENCE", 14, SILVER)
+	_phase_pill = _make_label("WATCH THE POTIONS", 16, HUD_WHITE)
 	_phase_pill_panel.add_child(_phase_pill)
 
 	var chance_card := PanelContainer.new()
@@ -1001,22 +1002,24 @@ func _build_ui() -> void:
 	chance_card.add_theme_stylebox_override("panel", _hud_card_style(9.0, 16.0))
 	top_row.add_child(chance_card)
 	var chance_box := VBoxContainer.new()
+	chance_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	chance_box.add_theme_constant_override("separation", 2)
 	chance_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chance_card.add_child(chance_box)
-	_score_label = _make_label("SCORE: 0", 16, GOLD)
+	chance_box.add_child(_make_label("SCORE", 14, HUD_MUTED))
+	_score_label = _make_label("0 / 100", 26, HUD_WHITE)
 	chance_box.add_child(_score_label)
 	var chances_row := HBoxContainer.new()
 	chances_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	chances_row.add_theme_constant_override("separation", 8)
 	chances_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chance_box.add_child(chances_row)
+	chances_row.add_child(_make_label("Chances", 15, HUD_MUTED))
 	for _i in range(MAX_ATTEMPTS):
-		var orb := _make_label("◆", 22, GREEN)
+		var orb := _make_label("◆", 15, GREEN)
 		chances_row.add_child(orb)
 		_chance_pips.append(orb)
 
-	# 3. Sleek Victory Celebration Banner (shown during the 3D cinematic only)
 	_victory_banner = PanelContainer.new()
 	_victory_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_victory_banner.offset_left = 260
@@ -1033,14 +1036,16 @@ func _build_ui() -> void:
 	_victory_banner_sub = _make_label("", 17, SILVER)
 	v_box.add_child(_victory_banner_sub)
 
-	# 4. Bottom Gameplay Bar (grows upward cleanly, never clips)
 	_bottom_panel = PanelContainer.new()
 	_bottom_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_bottom_panel.anchor_left = 0.18
+	_bottom_panel.anchor_right = 0.82
+	_bottom_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bottom_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_bottom_panel.offset_left = 180
-	_bottom_panel.offset_right = -180
+	_bottom_panel.offset_left = 0
+	_bottom_panel.offset_right = 0
 	_bottom_panel.offset_top = -96
-	_bottom_panel.offset_bottom = -16
+	_bottom_panel.offset_bottom = -20
 	_bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bottom_panel.add_theme_stylebox_override("panel", _hud_card_style(12.0, 20.0))
 	_ui_root.add_child(_bottom_panel)
@@ -1060,9 +1065,11 @@ func _build_ui() -> void:
 	steps_wrap.add_theme_constant_override("separation", 8)
 	steps_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	helper_row.add_child(steps_wrap)
-	_step_caption = _make_label("Sequence:", 16, SILVER, HORIZONTAL_ALIGNMENT_LEFT)
+	_step_caption = _make_label("Flashes", 18, HUD_WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	_step_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	steps_wrap.add_child(_step_caption)
 	_step_pips_box = HBoxContainer.new()
+	_step_pips_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_step_pips_box.add_theme_constant_override("separation", 6)
 	_step_pips_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	steps_wrap.add_child(_step_pips_box)
@@ -1073,16 +1080,17 @@ func _build_ui() -> void:
 	helper_row.add_child(badges_row)
 	for i in range(3):
 		var badge := Button.new()
-		badge.text = "[%d] %s" % [i + 1, POTION_NAMES[i]]
+		badge.text = "%d   %s" % [i + 1, POTION_NAMES[i]]
+		badge.custom_minimum_size.y = 36
 		badge.focus_mode = Control.FOCUS_NONE
 		badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		badge.add_theme_font_override("font", WIZARD_SERIF)
-		badge.add_theme_font_size_override("font_size", 15)
-		badge.add_theme_color_override("font_color", Color("f4ede0"))
+		badge.add_theme_font_size_override("font_size", 17)
+		badge.add_theme_color_override("font_color", HUD_WHITE)
 		badge.add_theme_color_override("font_hover_color", Color.WHITE)
-		badge.add_theme_color_override("font_disabled_color", Color(0.75, 0.80, 0.77, 0.72))
+		badge.add_theme_color_override("font_disabled_color", HUD_MUTED)
 		var b_style := StyleBoxFlat.new()
-		b_style.bg_color = Color(0.04, 0.09, 0.065, 0.94)
+		b_style.bg_color = HUD_GREEN
 		b_style.border_color = POTION_COLORS[i].lerp(SILVER, 0.25)
 		b_style.set_border_width_all(2)
 		b_style.set_corner_radius_all(5)
@@ -1091,9 +1099,10 @@ func _build_ui() -> void:
 		b_style.content_margin_top = 4
 		b_style.content_margin_bottom = 4
 		var b_hover := b_style.duplicate() as StyleBoxFlat
-		b_hover.bg_color = POTION_COLORS[i].darkened(0.50)
+		b_hover.bg_color = POTION_COLORS[i].darkened(0.66)
 		var b_disabled := b_style.duplicate() as StyleBoxFlat
-		b_disabled.bg_color = Color(0.03, 0.06, 0.045, 0.70)
+		b_disabled.bg_color = HUD_DEEP
+		b_disabled.border_color = HUD_EDGE
 		badge.add_theme_stylebox_override("normal", b_style)
 		badge.add_theme_stylebox_override("hover", b_hover)
 		badge.add_theme_stylebox_override("pressed", b_hover)
@@ -1102,9 +1111,6 @@ func _build_ui() -> void:
 		badges_row.add_child(badge)
 		_key_badges.append(badge)
 
-	_bottom_stats_slot = VBoxContainer.new()
-	_bottom_stats_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_box.add_child(_bottom_stats_slot)
 	_bottom_dialogue_slot = VBoxContainer.new()
 	_bottom_dialogue_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_box.add_child(_bottom_dialogue_slot)
@@ -1112,13 +1118,8 @@ func _build_ui() -> void:
 	_bottom_controls_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_box.add_child(_bottom_controls_slot)
 
-	# Shared persistent stats, dialogue, and control buttons (preserves test refs & signal hooks).
-	stats = _make_label("", 17, SILVER, HORIZONTAL_ALIGNMENT_LEFT)
-	_modal_stats_slot.add_child(stats)
-
-	dialogue = _make_label("", 19, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	dialogue = _make_label("", 19, HUD_WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue.custom_minimum_size.y = 38
 	_modal_dialogue_slot.add_child(dialogue)
 
 	_controls_row = HBoxContainer.new()
@@ -1144,29 +1145,25 @@ func _build_ui() -> void:
 
 func _add_briefing_step(parent: VBoxContainer, num: String, title_txt: String, detail_txt: String) -> void:
 	var card := PanelContainer.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = LIGHT_PARCHMENT
-	s.border_color = PARCHMENT_EDGE
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(5)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
+	var s := _hud_card_style(8.0, 14.0)
+	s.bg_color = HUD_DEEP
+	s.border_width_top = 1
+	s.shadow_size = 0
 	card.add_theme_stylebox_override("panel", s)
 	parent.add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	card.add_child(row)
-	var badge := _make_label(num, 22, SLYTHERIN_INK)
-	badge.custom_minimum_size.x = 24
+	var badge := _make_label(num, 22, GREEN)
+	badge.custom_minimum_size.x = 34
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(badge)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 1)
 	row.add_child(copy)
-	copy.add_child(_make_label(title_txt, 21, SLYTHERIN_INK, HORIZONTAL_ALIGNMENT_LEFT))
-	var desc := _make_label(detail_txt, 17, INK, HORIZONTAL_ALIGNMENT_LEFT)
+	copy.add_child(_make_label(title_txt, 21, HUD_WHITE, HORIZONTAL_ALIGNMENT_LEFT))
+	var desc := _make_label(detail_txt, 17, HUD_MUTED, HORIZONTAL_ALIGNMENT_LEFT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.add_child(desc)
 
@@ -1175,22 +1172,17 @@ func _add_metric_card(parent: HBoxContainer, heading: String, initial: String, a
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = 158
-	var s := StyleBoxFlat.new()
-	s.bg_color = SLYTHERIN_INK if accent else LIGHT_PARCHMENT
-	s.border_color = GOLD if accent else PARCHMENT_EDGE
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(5)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
+	var s := _hud_card_style(10.0, 12.0)
+	s.bg_color = HUD_GREEN if accent else HUD_DEEP
+	s.border_width_top = 2 if accent else 1
+	s.shadow_size = 0
 	card.add_theme_stylebox_override("panel", s)
 	parent.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 4)
 	card.add_child(stack)
-	stack.add_child(_make_label(heading, 14, Color("d4ece0") if accent else MUTED_INK))
-	var val := _make_label(initial, 30 if accent else 26, LIGHT_PARCHMENT if accent else INK)
+	stack.add_child(_make_label(heading, 14, HUD_MUTED))
+	var val := _make_label(initial, 30 if accent else 26, GREEN if accent else HUD_WHITE)
 	stack.add_child(val)
 	return val
 

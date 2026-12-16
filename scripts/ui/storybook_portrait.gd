@@ -2,14 +2,14 @@ extends RefCounted
 ## Composites the same registered PNG layers for the editor and the Wizard ID.
 
 const SIZE := Vector2i(1000, 1120)
+const HEAD_PIVOT := Vector2(500, 350)
+const HairFitData := preload("res://scripts/resources/hair_fit_data.gd")
+const DEFAULT_HAIR_FITS: HairFitData = preload("res://data/hair_fits.tres")
 const DIRECTORY := "res://assets/textures/storybook_2d/"
 const DEFAULT_SKIN := Color(0.96, 0.82, 0.74)
 const DEFAULT_IRIS := Color(0.35, 0.22, 0.14)
 const KAI_HAIR := Color(0.30, 0.07, 0.16)
-const HOUSES := {
-	"Gryffindor": Color("#973a48"), "Hufflepuff": Color("#be9043"),
-	"Ravenclaw": Color("#42669d"), "Slytherin": Color("#447761"),
-}
+const HOUSES := ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]
 const LEGACY_HAIR := {
 	"hair_short_crop": "hair_boy_short_crop", "hair_bedhead": "hair_boy_tousled_messy",
 	"hair_spiky": "hair_boy_spiky_short", "hair_bob": "hair_girl_chin_bob",
@@ -20,7 +20,7 @@ const WHITE := Color.WHITE
 const SOURCE_CACHE_LIMIT := 20
 const TINT_CACHE_LIMIT := 10
 
-enum Tint { NONE, SOLID, IRIS, HAIR, FABRIC }
+enum Tint { NONE, SOLID, IRIS, HAIR }
 
 static var source_images: Dictionary = {}
 var _tinted: Dictionary = {}
@@ -29,11 +29,14 @@ var _portrait_texture: ImageTexture
 var composite_image: Image
 
 
-func compose(data: CharacterCustomizationData) -> ImageTexture:
+func compose(data: CharacterCustomizationData, hair_fits: HairFitData = DEFAULT_HAIR_FITS) -> ImageTexture:
 	var house: String = data.house if HOUSES.has(data.house) else "Gryffindor"
 	var hair: String = LEGACY_HAIR.get(data.hair_style_id, data.hair_style_id)
+	var hair_fit := hair_fits.get_fit(hair)
+	var hair_layer := "hair/" + hair
 	var skin_tint := Color(data.skin_color.r / DEFAULT_SKIN.r, data.skin_color.g / DEFAULT_SKIN.g, data.skin_color.b / DEFAULT_SKIN.b)
 	var glasses_id := data.glasses_id if not CustomizationManager.get_glasses_by_id(data.glasses_id).is_empty() else "none"
+	var clip_id := data.hair_accessory_id if CustomizationManager.HAIR_ACCESSORIES.has(data.hair_accessory_id) else "none"
 	var layers := [
 		["house/" + house, Tint.NONE, WHITE],
 		["skin/default", Tint.SOLID, skin_tint],
@@ -41,10 +44,11 @@ func compose(data: CharacterCustomizationData) -> ImageTexture:
 		["mouth/" + data.mouth_type_id, Tint.SOLID, skin_tint],
 		["eyes/smiling_closed", Tint.NONE, WHITE] if data.eye_type_id == "smiling_closed"
 			else ["eyes/" + data.eye_type_id, Tint.IRIS, data.eye_color],
+		["brows/" + data.eyebrow_type_id, Tint.NONE, WHITE],
 		["sticker/" + data.face_sticker_id, Tint.NONE, WHITE],
 		["glasses/" + glasses_id, Tint.NONE, WHITE],
-		["hair/" + hair, Tint.NONE if data.hair_color.to_html() == KAI_HAIR.to_html() else Tint.HAIR, data.hair_color],
-		["clip/" + data.hair_accessory_id, Tint.FABRIC if data.hair_accessory_id == "headband" and house != "Gryffindor" else Tint.NONE, HOUSES[house]],
+		[hair_layer, Tint.NONE if data.hair_color.to_html() == KAI_HAIR.to_html() else Tint.HAIR, data.hair_color, hair_fit],
+		["clip/" + clip_id, Tint.NONE, WHITE],
 		["wand/" + data.wand_id, Tint.NONE, WHITE],
 	]
 	if layers == _last_layers and _portrait_texture != null:
@@ -54,8 +58,11 @@ func compose(data: CharacterCustomizationData) -> ImageTexture:
 	for layer: Array in layers:
 		var image := _layer_image(layer)
 		if image != null:
-			var bounds := image.get_used_rect()
-			canvas.blend_rect(image, bounds, bounds.position)
+			if layer[0] == hair_layer and hair_fit != HairFitData.ORIGINAL:
+				_blend_fitted_hair(canvas, image, hair_fit)
+			else:
+				var bounds := image.get_used_rect()
+				canvas.blend_rect(image, bounds, bounds.position)
 	_last_layers = layers
 	composite_image = canvas
 	if _portrait_texture == null:
@@ -63,6 +70,21 @@ func compose(data: CharacterCustomizationData) -> ImageTexture:
 	else:
 		_portrait_texture.update(canvas)
 	return _portrait_texture
+
+
+func _blend_fitted_hair(canvas: Image, hair: Image, fit: Vector4i) -> void:
+	var bounds := hair.get_used_rect()
+	if not bounds.has_area():
+		return
+	var scale := Vector2(fit.z, fit.w) / 100.0
+	var position := HEAD_PIVOT + (Vector2(bounds.position) - HEAD_PIVOT) * scale + Vector2(fit.x, fit.y)
+	var fitted := hair.get_region(bounds)
+	var fitted_size := Vector2i((Vector2(bounds.size) * scale).round())
+	fitted.resize(fitted_size.x, fitted_size.y, Image.INTERPOLATE_BILINEAR)
+	var target := Rect2i(Vector2i(position.round()), fitted_size)
+	var visible := target.intersection(Rect2i(Vector2i.ZERO, SIZE))
+	if visible.has_area():
+		canvas.blend_rect(fitted, Rect2i(visible.position - target.position, visible.size), visible.position)
 
 
 func _layer_image(layer: Array) -> Image:
@@ -141,11 +163,6 @@ static func _recolor(source: Image, mode: Tint, tint: Color, iris_mask: Image) -
 					var light := original.get_luminance()
 					result = Color(tint.r, tint.g, tint.b).lerp(Color.WHITE, light * 0.42)
 					result *= lerpf(0.16, 1.12, clampf(light * 2.65, 0.0, 1.0))
-				Tint.FABRIC:
-					# Preserve the gold braid while dyeing the burgundy cloth.
-					var fabric := smoothstep(0.85, 1.18, original.b / maxf(original.g, 0.01))
-					var shade := tint * lerpf(.20, 1.25, clampf(original.get_luminance() * 2.3, 0.0, 1.0))
-					result = original.lerp(shade, fabric)
 				Tint.IRIS:
 					var saturation := original.r - original.b
 					var iris := iris_pixels[offset + 3] / 255.0 if not iris_pixels.is_empty() else 0.0

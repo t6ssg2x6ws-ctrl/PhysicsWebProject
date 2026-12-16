@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dj8r0iu4koh2g"
-path="res://.godot/imported/headband.png-d84e747596f8f083bfbfbca3ddcb29ff.ctex"
+uid="uid://cp0fil06aeev1"
+path="res://.godot/imported/rowan.png-888ad90cbd216ba439890973015b62b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/storybook_2d/thumbs/clip/headband.png"
-dest_files=["res://.godot/imported/headband.png-d84e747596f8f083bfbfbca3ddcb29ff.ctex"]
+source_file="res://assets/textures/storybook_2d/thumbs/wand/rowan.png"
+dest_files=["res://.godot/imported/rowan.png-888ad90cbd216ba439890973015b62b6.ctex"]
 
 [params]
 

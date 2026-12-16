@@ -14,6 +14,10 @@ func get_prompt() -> String:
 
 
 func interact(_player: Node3D) -> void:
+	activate()
+
+
+func activate() -> void:
 	if is_activated:
 		return
 	is_activated = true

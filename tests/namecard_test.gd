@@ -59,9 +59,15 @@ func _ready() -> void:
 		assert(retired_save.glasses_id == "none", "Removed eyewear falls back to No Glasses in old saves")
 		assert(CustomizationManager.get_glasses_by_id(retired).is_empty())
 
+	var retired_headband := CharacterCustomizationData.new()
+	retired_headband.from_dict({"hair_accessory_id": "headband"})
+	assert(retired_headband.hair_accessory_id == "none")
+	assert(not CustomizationManager.HAIR_ACCESSORIES.has("headband"))
+
 
 	var image_groups := {
 		"eyes": CustomizationManager.EYE_TYPES,
+		"brows": CustomizationManager.EYEBROW_TYPES,
 		"mouth": CustomizationManager.MOUTH_TYPES,
 		"clip": CustomizationManager.HAIR_ACCESSORIES,
 		"sticker": CustomizationManager.FACE_STICKERS,
@@ -72,6 +78,9 @@ func _ready() -> void:
 			if option != "none":
 				var path := portrait_assets + group + "/" + option + ".png"
 				assert(ResourceLoader.exists(path), "Missing choice image: " + path)
+				if group == "wand":
+					var wand := load(path) as Texture2D
+					assert(wand.get_image().get_used_rect().size.y >= 570, "Full-height wand: " + option)
 
 	# 7. Student data, DatePicker, House, Vitamin-C
 	CustomizationManager.update_student_info("Luna Lovegood", "HOG-0077", "13 / 02 / 1981", "Ravenclaw", "Vitamin-C")
@@ -175,6 +184,13 @@ func _ready() -> void:
 	assert(customizer.portrait.composite_image.get_data() == auto_card.portrait_art.composite_image.get_data(),
 		"The editor and certificate initially use the same default look")
 	assert(customizer.draft.eye_type_id == "none" and customizer.draft.mouth_type_id == "none")
+	assert(customizer.draft.eyebrow_type_id == "none")
+	var no_brows: Image = customizer.portrait.composite_image
+	customizer._select_option(&"eyebrow_type_id", "arched")
+	assert(customizer.draft.eye_type_id == "none" and customizer.draft.mouth_type_id == "none")
+	assert(customizer.portrait.composite_image.get_data() != no_brows.get_data())
+	customizer._select_option(&"eyebrow_type_id", "none")
+	assert(customizer.portrait.composite_image.get_data() == no_brows.get_data())
 	customizer._select_option(&"skin_color", CustomizationManager.skin_colors[3].color)
 	assert(customizer.draft.eye_type_id == "none" and customizer.draft.mouth_type_id == "none")
 	var skin_only: Image = customizer.portrait.composite_image
@@ -223,10 +239,12 @@ func _ready() -> void:
 	assert(dark.get_pixelv(sclera) == warm.get_pixelv(sclera), "The sclera keeps its original color")
 	customizer.btn_default.pressed.emit()
 	assert(CustomizationManager.current_data.hair_style_id == "none", "The preset stays in the preview until Done")
-	for property in [&"skin_color", &"eye_type_id", &"eye_color", &"mouth_type_id",
+	for property in [&"skin_color", &"eye_type_id", &"eye_color", &"eyebrow_type_id", &"mouth_type_id",
 			&"hair_style_id", &"glasses_id", &"hair_accessory_id", &"face_sticker_id", &"wand_id"]:
 		if property == &"eye_type_id":
 			assert(customizer.options[property].size() == 4)
+		elif property == &"eyebrow_type_id":
+			assert(customizer.options[property].size() == CustomizationManager.EYEBROW_TYPES.size())
 		elif property == &"mouth_type_id":
 			assert(customizer.options[property].size() == 5)
 		else:
@@ -242,8 +260,9 @@ func _ready() -> void:
 		"skin_color": CustomizationManager.skin_colors[5].color,
 		"eye_color": CustomizationManager.eye_colors[4].color,
 		"eye_type_id": "wink", "mouth_type_id": "grin",
+		"eyebrow_type_id": "bold",
 		"hair_style_id": "hair_girl_twin_pigtails", "glasses_id": "gold_round",
-		"hair_accessory_id": "star_clip", "face_sticker_id": "heart", "wand_id": "elder",
+		"hair_accessory_id": "golden_snitch", "face_sticker_id": "dotted_freckles", "wand_id": "rowan",
 	}
 	for property in changes:
 		for option in customizer.options[property]:
@@ -271,6 +290,7 @@ func _ready() -> void:
 		else:
 			assert(reloaded == expected, "Customizations persist on reload")
 	assert(CustomizationManager.current_data.appearance_customized)
+	var custom_look := CustomizationManager.current_data.duplicate() as CharacterCustomizationData
 	var saved_portrait: PackedByteArray = auto_card.portrait_art.composite_image.get_data()
 	customizer.btn_default.pressed.emit()
 	assert(not customizer.draft.appearance_customized)
@@ -306,6 +326,20 @@ func _ready() -> void:
 	auto_card.btn_enter.pressed.emit()
 	assert(entered[0], "Enter Hogwarts emits the embedded return signal")
 	print("[PASS] Certificate email prompt, retry, confirmation, and Enter Hogwarts verified")
+
+	CustomizationManager.commit_appearance(custom_look)
+	GameManager.reset_game()
+	GameManager.accepted_house = GameManager.TrialHouse.SLYTHERIN
+	var restarted_overlay := NamecardOverlay.new()
+	add_child(restarted_overlay)
+	restarted_overlay.open_namecard()
+	var restarted_card = restarted_overlay.get_active_screen()
+	assert(restarted_card.portrait_art.composite_image.get_data() == original_card,
+		"The first certificate after a restart shows the default portrait")
+	assert(restarted_card.line_name.text == "Harry Potter" and restarted_card.selected_house == "Slytherin",
+		"A new portrait still uses the player name and the assigned house")
+	restarted_overlay.close_overlay()
+	print("[PASS] Restart restores the default certificate portrait")
 	
 	print("==================================================")
 	print("ALL TESTS PASSED: Character customizer and namecard!")
