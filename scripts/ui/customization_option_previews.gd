@@ -3,6 +3,7 @@ extends RefCounted
 const DIRECTORY := "res://assets/textures/storybook_2d/thumbs/"
 const GROUPS := {
 	&"eye_type_id": "eyes",
+	&"eyebrow_type_id": "brows",
 	&"mouth_type_id": "mouth",
 	&"hair_style_id": "hair",
 	&"glasses_id": "glasses",

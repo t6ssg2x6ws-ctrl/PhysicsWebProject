@@ -21,6 +21,7 @@ const PARCHMENT_EDGE := Color("cbb286")
 const BURGUNDY := Color(0.20, 0.024, 0.040, 0.93)
 const TrialClues := preload("res://scripts/triple_wand_clues.gd")
 const SCROLL_FRAME := preload("res://assets/materials/scroll_frame.tres")
+const GRYFFINDOR_CREST := preload("res://assets/textures/house_crest_gryffindor.png")
 
 var _modal_backdrop: ColorRect
 var _display: Control
@@ -348,14 +349,22 @@ func _on_wand_card_gui_input(event: InputEvent, index: int) -> void:
 func _build_start(root: Control) -> CenterContainer:
 	var center := CenterContainer.new()
 	_attach_full(root, center)
-	var panel := _card(center, true, Vector2(650, 0))
-	_add(panel, _label("CHAMBER I  ·  DUMBLEDORE'S TRIAL", 14, MUTED_INK))
-	_add(panel, _label("The Trial of Courage", 40, WINE))
-	_add(panel, _divider())
-	_instruction_step(panel, "I", "Read the voltage cores", "Explore the room and inspect all three obelisks. Two show a voltage; solve the calculation on the third. Use Back if you need another look.")
-	_instruction_step(panel, "II", "Match each symbol to a knob", "Align Moon, Star, and Diamond on the console. Drag or scroll a 3D knob, click −0.1 / +0.1 V, or press 1–3 with ← / →.")
-	_instruction_step(panel, "III", "Hold at the green glow", "Each wand lights up at the correct voltage. Leave the dial there for one second to lock it.")
-	_start_legend = _label("Extra dial movement costs 5 points per 0.10 V on each wand.", 16, MUTED_INK)
+	var scroll := _card(center, true, Vector2(650, 0))
+	var panel := _card(scroll)
+	panel.add_theme_constant_override("separation", 9)
+	var crest := TextureRect.new()
+	crest.texture = GRYFFINDOR_CREST
+	crest.custom_minimum_size = Vector2(64, 64)
+	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_add(panel, crest)
+	_add(panel, _label("GRYFFINDOR  ·  DUMBLEDORE'S WAND TRIAL", 14, PARCHMENT))
+	_add(panel, _label("The Trial of Courage", 40, BRIGHT_GOLD))
+	_instruction_step(panel, "I", "Find the three voltages", "Read two obelisks and solve the third. Select Back to look again.")
+	_instruction_step(panel, "II", "Tune Moon, Star, and Diamond", "Use the knobs or ±0.1 V buttons. On keyboard, pick 1–3 and use ← / →.")
+	_instruction_step(panel, "III", "Hold at the green glow", "Leave each glowing wand at its voltage for one second to lock it.")
+	_start_legend = _label("Every extra 0.10 V of dial travel costs 5 points.", 16, PARCHMENT)
 	_add(panel, _start_legend)
 	var buttons := _buttons(panel)
 	_button(buttons, "Back", func(): back_requested.emit())
@@ -399,7 +408,11 @@ func _divider() -> HSeparator:
 
 
 func _instruction_step(parent: VBoxContainer, number: String, title: String, detail: String) -> void:
-	var card := _inset(parent)
+	var card := PanelContainer.new()
+	var style := _style(DORMANT_CARD, Color("9f6d36"), 9.0)
+	style.set_border_width_all(1)
+	card.add_theme_stylebox_override("panel", style)
+	_add(parent, card)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 14)
 	_add(card, line)
@@ -419,10 +432,10 @@ func _instruction_step(parent: VBoxContainer, number: String, title: String, det
 	copy.add_theme_constant_override("separation", 2)
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add(line, copy)
-	var heading := _label(title, 23, WINE)
+	var heading := _label(title, 23, BRIGHT_GOLD)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_add(copy, heading)
-	var description := _label(detail, 17, INK)
+	var description := _label(detail, 17, LIGHT_PARCHMENT)
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_add(copy, description)

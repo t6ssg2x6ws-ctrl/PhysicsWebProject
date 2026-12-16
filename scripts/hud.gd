@@ -16,6 +16,7 @@ const TRIALS := [
 	"Flitwick's Steady Hand Test",
 	"Guess the Number",
 ]
+const HouseInfo := preload("res://scripts/house_info.gd")
 
 @onready var crosshair: Control = $Root/Crosshair
 @onready var prompt_panel: PanelContainer = $Root/PromptPanel
@@ -57,6 +58,8 @@ var _objective_markers: Array[Label] = []
 var _objective_titles: Array[Label] = []
 var _lumos_state_pill: Label
 var _score_values: Array[Label] = []
+var _score_times: Array[Label] = []
+var _score_bars: Array[ProgressBar] = []
 
 
 func _ready() -> void:
@@ -88,12 +91,8 @@ func _ready() -> void:
 	namecard_button.pressed.connect(_on_namecard_button_pressed)
 	scores_button.pressed.connect(_on_scores_button_pressed)
 	scores_back.pressed.connect(_close_trial_scores)
-	for trial in TRIALS:
-		var entry := VBoxContainer.new()
-		entry.add_theme_constant_override("separation", 2)
-		scores_rows.add_child(entry)
-		_text_label(entry, trial, 22, INK)
-		_score_values.append(_text_label(entry, "No recorded result", 19, WARNING_INK))
+	for house in range(TRIALS.size()):
+		_add_trial_score_card(house)
 	skip_mission_button.pressed.connect(_on_skip_mission_button_pressed)
 	restart_button.pressed.connect(_on_restart_button_pressed)
 	_build_trial_list($Root/MissionModal/Panel/Margin/VBox/TrialList)
@@ -458,9 +457,67 @@ func _on_scores_button_pressed() -> void:
 		trial_scores_requested.emit()
 
 
-func show_trial_scores(results: Array[String]) -> void:
-	for index in _score_values.size():
-		_score_values[index].text = results[index] if index < results.size() else "No recorded result"
+func _add_trial_score_card(house: int) -> void:
+	var accent: Color = HouseInfo.DATA[house]["ink"]
+	var card := PanelContainer.new()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("faf0d8").lerp(accent, 0.05)
+	frame.border_color = accent
+	frame.border_width_left = 4
+	frame.set_corner_radius_all(5)
+	frame.content_margin_left = 14
+	frame.content_margin_right = 16
+	frame.content_margin_top = 9
+	frame.content_margin_bottom = 9
+	card.add_theme_stylebox_override("panel", frame)
+	scores_rows.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	card.add_child(row)
+	var crest := TextureRect.new()
+	crest.texture = load(HouseInfo.CREST_PATH % GameManager.HOUSE_NAMES[house].to_lower())
+	crest.custom_minimum_size = Vector2(46, 46)
+	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(crest)
+	var score := VBoxContainer.new()
+	score.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score.add_theme_constant_override("separation", 4)
+	row.add_child(score)
+	_text_label(score, TRIALS[house], 22, INK)
+	_score_values.append(_text_label(score, "", 17, accent))
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size.y = 7
+	bar.show_percentage = false
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("d9c8a6")
+	track.set_corner_radius_all(3)
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = accent
+	bar.add_theme_stylebox_override("background", track)
+	bar.add_theme_stylebox_override("fill", fill)
+	score.add_child(bar)
+	_score_bars.append(bar)
+	var time := VBoxContainer.new()
+	time.custom_minimum_size.x = 116
+	time.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(time)
+	_text_label(time, "PLAY TIME", 14, accent).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var duration := _text_label(time, "—", 24, INK)
+	duration.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_score_times.append(duration)
+
+
+func show_trial_scores(wire_touches: int) -> void:
+	for house in range(_score_values.size()):
+		var result := GameManager.get_trial_result(house)
+		var score_text := GameManager.get_trial_score(house)
+		if house == GameManager.TrialHouse.RAVENCLAW and not result.is_empty() and wire_touches >= 0:
+			score_text += "   ·   %d wire %s" % [wire_touches, "touch" if wire_touches == 1 else "touches"]
+		_score_values[house].text = score_text
+		_score_bars[house].value = result.get("score", 0.0)
+		_score_times[house].text = GameManager.format_trial_duration(result.get("duration", -1.0))
 	SoundFX.play_ui(self, &"scroll_open", -6.5)
 	pause_menu.hide()
 	scores_panel.show()

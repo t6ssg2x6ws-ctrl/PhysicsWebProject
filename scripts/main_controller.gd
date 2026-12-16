@@ -68,18 +68,8 @@ func _on_wand_trial_result_accepted(_result: Dictionary) -> void:
 
 
 func _show_trial_scores() -> void:
-	var results: Array[String] = []
-	for house in range(GameManager.HOUSE_NAMES.size()):
-		results.append(GameManager.get_trial_score(house))
-	var wand := GameManager.get_wand_trial_result()
-	if wand.has("completion_time_seconds"):
-		results[0] += "  ·  %.1f s" % wand.completion_time_seconds
 	var steady: Dictionary = $RoomMission3_Flitwick/Station3_FlitwickMaze.get_best_result()
-	if not steady.is_empty():
-		results[2] += "  ·  %.1f s  ·  %d wire %s" % [
-			steady.time, steady.hits, "touch" if steady.hits == 1 else "touches"
-		]
-	hud.show_trial_scores(results)
+	hud.show_trial_scores(steady.get("hits", -1))
 
 
 func _on_cipher_result_accepted() -> void:

@@ -16,10 +16,23 @@ var skin_colors: Array[ColorSwatchData] = []
 var eye_colors: Array[ColorSwatchData] = []
 var hair_colors: Array[ColorSwatchData] = []
 const EYE_TYPES := {"round": "Original", "wink": "Wink", "smiling_closed": "Smiling Closed", "cat_eyes": "Cat Eyes"}
+const EYEBROW_TYPES := {"none": "No Eyebrows", "natural": "Natural", "straight": "Straight", "arched": "Arched", "bold": "Bold"}
 const MOUTH_TYPES := {"smile": "Smile", "gentle": "Gentle", "cat": "Cat", "grin": "Grin", "smirk": "Smirk"}
-const HAIR_ACCESSORIES := {"none": "None", "bow": "Velvet Bow", "star_clip": "Star Clip", "flower": "Daisy", "headband": "House Headband", "moon_clip": "Moon Clip"}
-const FACE_STICKERS := {"none": "None", "star": "Gold Star", "heart": "Pink Heart", "lightning": "Lightning Bolt", "freckles": "Freckles", "moon": "Silver Moon", "forehead_scar": "Forehead Lightning Scar"}
-const WANDS := {"none": "No Wand", "holly": "Harry's Holly Wand", "elder": "Elder Wand", "vine": "Vine Wand", "willow": "Willow Wand", "hawthorn": "Hawthorn Wand"}
+const HAIR_ACCESSORIES := {
+	"none": "None", "bow": "Velvet Bow", "star_clip": "Star Clip", "flower": "Daisy", "moon_clip": "Moon Clip",
+	"golden_snitch": "Golden Snitch Clip", "lightning_clip": "Lightning Clip", "owl_clip": "Owl Clip",
+	"potion_clip": "Potion Bottle Clip", "witch_hat_clip": "Witch Hat Clip",
+}
+const FACE_STICKERS := {
+	"none": "None", "star": "Gold Star", "heart": "Pink Heart", "lightning": "Lightning Bolt",
+	"freckles": "Freckles", "dotted_freckles": "Dotted Freckles", "moon": "Silver Moon",
+	"forehead_scar": "Forehead Lightning Scar",
+}
+const WANDS := {
+	"none": "No Wand", "holly": "Harry's Holly Wand", "elder": "Elder Wand", "vine": "Vine Wand",
+	"willow": "Willow Wand", "hawthorn": "Hawthorn Wand", "ash": "Ash Wand", "yew": "Yew Wand",
+	"blackthorn": "Blackthorn Wand", "rowan": "Rowan Wand", "silver_lime": "Silver Lime Wand",
+}
 
 # Complete hairstyles
 var hair_styles: Array[HairStyleData] = []
@@ -30,10 +43,15 @@ var glasses_styles: Array[Dictionary] = []
 func _ready() -> void:
 	_init_database()
 	current_data.load_from_file(SAVE_PATH)
+	reset_appearance()
 
 func commit_appearance(appearance: CharacterCustomizationData) -> void:
 	current_data.copy_appearance_from(appearance)
 	customization_changed.emit(current_data)
+
+
+func reset_appearance() -> void:
+	commit_appearance(CharacterCustomizationData.new())
 
 
 func update_hair_style(id: String) -> void:

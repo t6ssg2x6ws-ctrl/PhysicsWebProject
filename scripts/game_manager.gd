@@ -41,6 +41,7 @@ var namecard_open := false
 var trial_overlay_open := false
 var pending_skip_mission := false
 var _trial_scores: Dictionary = {}
+var _trial_durations: Dictionary = {}
 var _wand_trial_result: Dictionary = {}
 var _wand_trial_result_accepted := false
 
@@ -81,6 +82,7 @@ func reset_game() -> void:
 	accepted_house = -1
 	mission_completed = false
 	_trial_scores.clear()
+	_trial_durations.clear()
 	_wand_trial_result.clear()
 	_wand_trial_result_accepted = false
 	if wand_trial_open:
@@ -89,6 +91,7 @@ func reset_game() -> void:
 		set_namecard_open(false)
 	if trial_overlay_open:
 		set_trial_overlay_open(false)
+	CustomizationManager.reset_appearance()
 	emit_signal("state_changed", state)
 	emit_signal("quest_progress_changed", 0, TOTAL_PARTS)
 
@@ -169,7 +172,8 @@ func get_accepted_house_name() -> String:
 func record_wand_trial_result(result: Dictionary) -> void:
 	if _wand_trial_result.is_empty() and result.get("completed", false):
 		_wand_trial_result = result.duplicate()
-		record_trial_score(TrialHouse.GRYFFINDOR, result.get("performance_score", 1.0))
+		record_trial_score(TrialHouse.GRYFFINDOR, result.get("performance_score", 1.0),
+			result.get("completion_time_seconds", -1.0))
 
 
 func accept_wand_trial_result(result: Dictionary) -> void:
@@ -184,9 +188,28 @@ func get_wand_trial_result() -> Dictionary:
 	return _wand_trial_result.duplicate()
 
 
-func record_trial_score(house: TrialHouse, score: float) -> void:
+func record_trial_score(house: TrialHouse, score: float, duration: float = -1.0) -> void:
 	if not _trial_scores.has(house):
 		_trial_scores[house] = snappedf(clampf(score, 1.0, 100.0), 0.1)
+		if duration >= 0.0 and is_finite(duration):
+			_trial_durations[house] = duration
+
+
+func get_trial_result(house: int) -> Dictionary:
+	if not _trial_scores.has(house):
+		return {}
+	return {
+		"score": _trial_scores[house],
+		"duration": _trial_durations.get(house, -1.0),
+	}
+
+
+func format_trial_duration(seconds: float) -> String:
+	if seconds < 0.0:
+		return "—"
+	var tenths := roundi(seconds * 10.0)
+	@warning_ignore("integer_division")
+	return "%02d:%02d.%d" % [tenths / 600, (tenths / 10) % 60, tenths % 10]
 
 
 func get_trial_score(house: int) -> String:

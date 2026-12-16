@@ -8,6 +8,7 @@ extends Resource
 @export var skin_color: Color = Color(0.96, 0.82, 0.74, 1.0) # Warm Fair / Peach
 @export var eye_color: Color = Color(0.35, 0.22, 0.14)
 @export var eye_type_id: String = "none"
+@export var eyebrow_type_id: String = "none"
 @export var mouth_type_id: String = "none"
 @export var hair_color: Color = Color(0.38, 0.24, 0.17)
 @export var hair_style_id: String = "none"
@@ -30,6 +31,7 @@ func copy_appearance_from(source: CharacterCustomizationData) -> void:
 	skin_color = source.skin_color
 	eye_color = source.eye_color
 	eye_type_id = source.eye_type_id
+	eyebrow_type_id = source.eyebrow_type_id
 	mouth_type_id = source.mouth_type_id
 	hair_color = source.hair_color
 	hair_style_id = source.hair_style_id
@@ -45,6 +47,7 @@ func to_dict() -> Dictionary:
 		"skin_color": skin_color.to_html(true),
 		"eye_color": eye_color.to_html(true),
 		"eye_type_id": eye_type_id,
+		"eyebrow_type_id": eyebrow_type_id,
 		"mouth_type_id": mouth_type_id,
 		"hair_color": hair_color.to_html(true),
 		"hair_style_id": hair_style_id,
@@ -77,6 +80,7 @@ func from_dict(data: Dictionary) -> void:
 			eye_type_id = "cat_eyes"
 		_:
 			eye_type_id = "round"
+	eyebrow_type_id = str(data.get("eyebrow_type_id", "none"))
 	mouth_type_id = str(data.get("mouth_type_id", old_mouths.get(old_face, "none")))
 	if mouth_type_id == "neutral":
 		mouth_type_id = "gentle"
@@ -91,6 +95,8 @@ func from_dict(data: Dictionary) -> void:
 		if glasses_id in ["glasses_classic_square", "glasses_oversized_cozy", "glasses_tinted_shades"]:
 			glasses_id = "none"
 	hair_accessory_id = str(data.get("hair_accessory_id", "none"))
+	if hair_accessory_id == "headband":
+		hair_accessory_id = "none"
 	face_sticker_id = str(data.get("face_sticker_id", "none"))
 	wand_id = str(data.get("wand_id", "none"))
 	appearance_customized = bool(data["appearance_customized"]) if data.has("appearance_customized") else _has_legacy_appearance(data)
@@ -117,7 +123,7 @@ func _has_legacy_appearance(saved: Dictionary) -> bool:
 	# Earlier saves stored these face defaults even when the face was hidden.
 	defaults["eye_type_id"] = "round"
 	defaults["mouth_type_id"] = "smile"
-	for key: String in ["eye_type_id", "mouth_type_id", "hair_style_id", "glasses_id",
+	for key: String in ["eye_type_id", "eyebrow_type_id", "mouth_type_id", "hair_style_id", "glasses_id",
 			"hair_accessory_id", "face_sticker_id", "wand_id"]:
 		var value: String = get(key)
 		if value != "none" and value != defaults[key]:

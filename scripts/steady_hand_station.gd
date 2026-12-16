@@ -64,6 +64,7 @@ const CONTACT_PENALTY := 8
 
 const SCROLL_FRAME := preload("res://assets/materials/scroll_frame.tres")
 const WIZARD_SERIF := preload("res://assets/materials/wizard_serif.tres")
+const RAVENCLAW_CREST := preload("res://assets/textures/house_crest_ravenclaw.png")
 const OAK_MAT := preload("res://assets/materials/mat_oak_wood.tres")
 const BRASS_MAT := preload("res://assets/materials/mat_aged_brass.tres")
 
@@ -75,6 +76,8 @@ const INK := Color("38251b")
 const MUTED_INK := Color("614736")
 const WINE := Color("740001")
 const RAVEN_CARD := Color(0.055, 0.095, 0.21, 0.93)
+const RAVEN_BRONZE := Color("bf935e")
+const RAVEN_TEXT := Color("e2edff")
 const SAPPHIRE_GLOW := Color(0.45, 0.80, 1.0)
 const AMBER_WARN := Color(1.0, 0.62, 0.16)
 const CRIMSON_HIT := Color(1.0, 0.22, 0.18)
@@ -393,7 +396,7 @@ func _complete_run() -> void:
 	_last_score = computed.score
 	_last_grade = computed.grade
 
-	GameManager.record_trial_score(GameManager.TrialHouse.RAVENCLAW, _last_score)
+	GameManager.record_trial_score(GameManager.TrialHouse.RAVENCLAW, _last_score, _last_time)
 	_pending_unlock_toast = true
 	trial_completed.emit(step_number, hits)
 	progress = SAMPLES
@@ -1089,18 +1092,28 @@ func _build_start_overlay(root: Control) -> Control:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(630, 0)
-	panel.add_theme_stylebox_override("panel", SCROLL_FRAME)
+	var frame := _btn_style(RAVEN_CARD, RAVEN_BRONZE)
+	frame.content_margin_top = 16
+	frame.content_margin_bottom = 16
+	panel.add_theme_stylebox_override("panel", frame)
 	center.add_child(panel)
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
 
-	col.add_child(_ui_label("Flitwick's Steady Hand Test", 36, WINE))
-	col.add_child(_ui_label("CHARMS PRACTICAL  ·  TRIAL OF WIT & PRECISION", 14, MUTED_INK))
-	_instruction_step(col, "1", "Guide the conductive ring", "Move your mouse gently to steer the wand loop from the left Start Post\nacross all five copper coils to the right Goal Post.")
-	_instruction_step(col, "2", "Mind the Z-depth curve", "The enchanted spiral bends toward and away from you.\nUse W / S or the Mouse Wheel while watching the Depth Gauge.")
-	_instruction_step(col, "3", "Keep a steady wrist", "Each separate contact costs 8 points. Keep going until the goal\nto record your score and unlock Tom Riddle's Cipher.")
+	var crest := TextureRect.new()
+	crest.texture = RAVENCLAW_CREST
+	crest.custom_minimum_size = Vector2(64, 64)
+	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	col.add_child(crest)
+	col.add_child(_ui_label("RAVENCLAW  ·  CHARMS PRACTICAL", 14, PARCHMENT))
+	col.add_child(_ui_label("Flitwick's Steady Hand Test", 36, RAVEN_TEXT))
+	_instruction_step(col, "I", "Steer the ring", "Move the mouse to guide the ring from Start to Goal.")
+	_instruction_step(col, "II", "Match the wire’s depth", "Use W / S or the mouse wheel. Follow the depth gauge.")
+	_instruction_step(col, "III", "Reach the goal", "Each wire touch costs 8 points. Finish to record your score.")
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1185,8 +1198,8 @@ func _raven_card(parent: Control, minimum: Vector2, expand := false) -> VBoxCont
 func _instruction_step(parent: VBoxContainer, number: String, title: String, detail: String) -> void:
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = LIGHT_PARCHMENT
-	style.border_color = PARCHMENT_EDGE
+	style.bg_color = Color("162746")
+	style.border_color = RAVEN_BRONZE
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(5)
 	style.content_margin_left = 14.0
@@ -1200,8 +1213,9 @@ func _instruction_step(parent: VBoxContainer, number: String, title: String, det
 	line.add_theme_constant_override("separation", 12)
 	card.add_child(line)
 
-	var marker := _ui_label(number, 22, WINE)
+	var marker := _ui_label(number, 22, PARCHMENT)
 	marker.custom_minimum_size.x = 26
+	marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(marker)
 
 	var copy := VBoxContainer.new()
@@ -1209,11 +1223,11 @@ func _instruction_step(parent: VBoxContainer, number: String, title: String, det
 	copy.add_theme_constant_override("separation", 2)
 	line.add_child(copy)
 
-	var heading := _ui_label(title, 22, WINE)
+	var heading := _ui_label(title, 22, RAVEN_TEXT)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	copy.add_child(heading)
 
-	var body := _ui_label(detail, 17, INK)
+	var body := _ui_label(detail, 17, RAVEN_TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.add_child(body)
